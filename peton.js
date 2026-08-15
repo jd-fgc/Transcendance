@@ -1,3 +1,6 @@
+import { Button, ctx, canvas, play_state } from "/menu.js"
+
+
 class FootMan {
     constructor(x, y) {
         this.x = x
@@ -7,10 +10,8 @@ class FootMan {
     }
 }
 
-const canvas = document.getElementById("test")
-let size_x = 32*3 / Math.floor(canvas.width/1280)
-let size_y = 32*6 / Math.floor(canvas.height/720)
-let ctx = canvas.getContext("2d")
+let size_x = 32*3
+let size_y = 32*6
 let dt = 0
 const player = new FootMan(canvas.width/3, 720-2*size_y)
 const p2 = new FootMan(2*canvas.width/3, 720-2*size_y)
@@ -64,13 +65,15 @@ function ScreenRefresh(timestamp) {
     const deltaTime = (timestamp - lastFrame) / 1000
     dt = deltaTime
     lastFrame = timestamp
-    ctx.fillStyle = "black"
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    checkMove()
-    ctx.fillStyle = "white"
-    ctx.fillRect(player.x, player.y, size_x, size_y)
-    ctx.fillStyle = "gray"
-    ctx.fillRect(p2.x, p2.y, size_x, size_y)
+
+    play_state("main")
+    // ctx.fillStyle = "black"
+    // ctx.fillRect(0, 0, canvas.width, canvas.height)
+    // checkMove()
+    // ctx.fillStyle = "white"
+    // ctx.fillRect(player.x, player.y, size_x, size_y)
+    // ctx.fillStyle = "gray"
+    // ctx.fillRect(p2.x, p2.y, size_x, size_y)
 
     requestAnimationFrame(ScreenRefresh)
 }
