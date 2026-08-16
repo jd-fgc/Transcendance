@@ -1,6 +1,29 @@
 Apprendre le js et les frameworks
 
 
+## Base de donée a continuer
+model Friend {
+  id        Int      @id @default(autoincrement())
+  status    String
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String
+}
+
+model Auth {
+  id        Int      @id @default(autoincrement())
+}
+
+model Game {
+  id        Int      @id @default(autoincrement())
+  in_game   Boolean  @default(false)
+}
+
+
+
+## Routes
 🔐 Authentification (obligatoire)
     POST	/api/auth/register	Créer un compte (email + password)
     POST	/api/auth/login	    Se connecter, renvoie un token/session

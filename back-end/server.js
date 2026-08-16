@@ -6,14 +6,15 @@ import messageRoutes from './routes/messages.js'
 import games from './routes/games.js'
 
 const fastify = Fastify({
-  logger: true
+  logger: true,
+  ignoreTrailingSlash: true 
 })
 
-fastify.register(authRoutes, { prefix: "/api/"})
-fastify.register(userRoutes, { prefix: "/api/"})
-fastify.register(friendRoutes, { prefix: "/api/"})
-fastify.register(messageRoutes, { prefix: "/api/"})
-fastify.register(games, { prefix: "/api/"})
+// fastify.register(authRoutes, { prefix: "/api/"})
+fastify.register(userRoutes, { prefix: '/users' })
+// fastify.register(friendRoutes, { prefix: "/api/"})
+// fastify.register(messageRoutes, { prefix: "/api/"})
+// fastify.register(games, { prefix: "/api/"})
 
 
 try {

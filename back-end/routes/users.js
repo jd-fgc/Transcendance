@@ -1,3 +1,9 @@
+const user = [{
+  id: 1,
+  email: "test@mail.com",
+  password: "motdepasse123"
+}]
+
 export default async function userRoutes(fastify, opts) {
   const createUserSchema = {
     body: {
@@ -20,9 +26,13 @@ export default async function userRoutes(fastify, opts) {
     }
   }
 
+  fastify.get('/', async (request, reply) => {
+    return user
+  })
+
   fastify.post('/', { schema: createUserSchema }, async (request, reply) => {
     const { email, password } = request.body
     reply.code(201)
-    return { id: 1, email, password: 'ne sera pas renvoyé grâce au response schema' }
+    return { id: 1, email, password }
   })
 }
