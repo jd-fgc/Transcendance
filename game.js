@@ -5,6 +5,7 @@ class Character {
         this.left = false
         this.right = false
         this.facing = "right"
+        this.state = ""
     }
 }
 
@@ -44,6 +45,14 @@ document.addEventListener("keydown", function(event) {
     if (event.key === "ArrowLeft") {
         p1.left = true
     }
+
+    if (event.key === "A") {
+        p2.left = true
+    }
+
+    if (event.key === "D") {
+        p2.right = true
+    }
 })
 
 document.addEventListener("keyup", function(event) {
@@ -54,23 +63,31 @@ document.addEventListener("keyup", function(event) {
     if (event.key === "ArrowLeft") {
         p1.left = false
     }
+
+    if (event.key === "A") {
+        p2.left = false
+    }
+
+    if (event.key === "D") {
+        p2.right = false
+    }
 })
 
-function checkMove() {
-    if (p1.left && !p1.right) {
-        p1.x -= 240 * dt
+function checkMove(player, opponent) {
+    if (player.left && !player.right) {
+        player.x -= 240 * dt
     }
-    if (p1.right && !p1.left) {
-        p1.x += 260 * dt
+    if (player.right && !player.left) {
+        player.x += 260 * dt
     }
-    if (p1.x <= 0) {
-        p1.x = 0
+    if (player.x <= 0) {
+        player.x = 0
     }
-    if (p1.x + size_x >= canvas.width) {
-        p1.x = canvas.width - size_x
+    if (player.x + size_x >= canvas.width) {
+        player.x = canvas.width - size_x
     }
-    if (p1.x + size_x >= p2.x) {
-        p1.x = p2.x - size_x
+    if (player.x + size_x >= opponent.x) {
+        player.x = opponent.x - size_x
     }
 }
 
@@ -96,23 +113,33 @@ function ScreenRefresh(timestamp) {
     ctx.fillStyle = "white"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     updateFacing()
-    checkMove()
+    checkMove(p1, p2)
+    checkState(p1, p2)
     ctx.fillStyle = "black"
     ctx.fillRect(p1.x, p1.y, size_x, size_y)
     ctx.fillStyle = "gray"
     ctx.fillRect(p2.x, p2.y, size_x, size_y)
 
     debugPrint(p1, "p1", 20)
+    debugPrint(p2, "p2", 500)
 
     requestAnimationFrame(ScreenRefresh)
 }
 
 // State machine
-// function checkState(character, opponent) {
-//     if ((character.left == false || character.right == false) || (character.left == true && character.right == true)) {
-//         return "idle"
-//     } else if ()
-// }
+function checkState(character, opponent) {
+    if (character.left === character.right) {
+        character.state = "idle"
+    } else if (character.facing === "right" && character.right) {
+        character.state = "walkForward"
+    } else if (character.facing === "right" && character.left) {
+        character.state = "walkBackward"
+    } else if (character.facing === "left" && character.right) {
+        character.state = "walkBackward"
+    } else if (character.facing === "left" && character.left) {
+        character.state = "walkForward"
+    }
+}
 
 // Debug Fonction
 function debugPrint(character, label, startY) {
