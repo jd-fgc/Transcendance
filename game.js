@@ -6,6 +6,9 @@ class Character {
         this.right = false
         this.facing = "right"
         this.state = ""
+        this.isAttacking = false
+        this.attackTimer = 0
+        this.hitConfirmed = false
     }
 }
 
@@ -38,47 +41,147 @@ resizeCanvas()
 
 // Input
 document.addEventListener("keydown", function(event) {
-    if (event.key === "ArrowRight") {
-        p1.right = true
-    }
-
-    if (event.key === "ArrowLeft") {
+    if (event.key === "a") {
         p1.left = true
     }
 
-    if (event.key === "A") {
+    if (event.key === "d") {
+        p1.right = true
+    }
+
+    if (event.key === " " && p1.isAttacking === false) {
+        p1.isAttacking = true
+        p1.attackTimer = 0
+        p1.hitConfirmed = false
+        p1.state = "normalLight"
+    }
+
+    if (event.key === "ArrowRight") {
+        p2.right = true
+    }
+
+    if (event.key === "ArrowLeft") {
         p2.left = true
     }
 
-    if (event.key === "D") {
-        p2.right = true
+    if (event.key === "Shift") {
+        p2.isAttacking = true
     }
 })
 
 document.addEventListener("keyup", function(event) {
-    if (event.key === "ArrowRight") {
-        p1.right = false
-    }
-
-    if (event.key === "ArrowLeft") {
+    if (event.key === "a") {
         p1.left = false
     }
 
-    if (event.key === "A") {
+    if (event.key === "d") {
+        p1.right = false
+    }
+
+    if (event.key === ' ') {
+        p1.isAttacking = false
+    }
+
+    if (event.key === "ArrowRight") {
+        p2.right = false
+    }
+
+    if (event.key === "ArrowLeft") {
         p2.left = false
     }
 
-    if (event.key === "D") {
-        p2.right = false
+    if (event.key === "Shift") {
+        p2.isAttacking = false
     }
 })
 
+// Gestion de coups
+const moveData = {
+    normalLight: {
+        startup: 3,
+        active: 2,
+        recovery: 6,
+        hitbox: { offsetX: 40, width: 30, height: 25 },
+        damage: 3,
+        pushback: 8
+    }
+}
+
+function getAttackPhase(character, move) {
+    if (character.attackTimer < move.startup) {
+        return "startup"
+    } else if (character.attackTimer < move.startup + move.active) {
+        return "active"
+    } else if (character.attackTimer < move.startup + move.active + move.recovery) {
+        return "recovery"
+    } else {
+        return "done"
+    }
+}
+
+function updateAttack(character, opponent, dt) {
+    if (character.isAttacking == false) {
+        return
+    }
+
+    character.attackTimer += dt * 60
+    let move = moveData[character.state]
+    let phase = getAttackPhase(character, move)
+
+    if (phase === "active" && character.hitConfirmed === false) {
+        let hitbox = getHitboxPosition(character, move)
+        let opponentBox = { x: opponent.x, y: opponent.y, width: size_x, height: size_y }
+
+        if (checkCollision(hitbox, opponentBox)) {
+            // appliquer dégâts et pushback ici
+            character.hitConfirmed = true
+        }
+    }
+
+    if (phase === "done") {
+        character.isAttacking = false
+        character.state = "idle"
+        character.attackTimer = 0
+    }
+}
+
+function getHitboxPosition(character, move) {
+    let hitboxX
+    if (character.facing === "right") {
+        hitboxX = character.x + move.hitbox.offsetX
+    } else {
+        hitboxX = character.x - move.hitbox.offsetX
+    }
+
+    return { x: hitboxX, y: character.y, width: move.hitbox.width, height: move.hitbox.height }
+}
+
+function checkCollision(boxA, boxB) {
+    return (
+        boxA.x < boxB.x + boxB.width &&
+        boxA.x + boxA.width > boxB.x &&
+        boxA.y < boxB.y + boxB.height &&
+        boxA.y + boxA.height > boxB.y
+    )
+}
+
+// Check les deplacements
 function checkMove(player, opponent) {
+    const speedBackward = 240
+    const speedForward = 260
     if (player.left && !player.right) {
-        player.x -= 240 * dt
+        if (player.facing === "right") {
+            player.x -= speedBackward * dt
+        } else if (player.facing === "left") {
+            player.x -= speedForward * dt
+        }
     }
     if (player.right && !player.left) {
-        player.x += 260 * dt
+        if (player.facing === "left") {
+            player.x += speedBackward * dt
+        } else if (player.facing === "right") {
+            player.x += speedForward * dt
+        }
     }
     if (player.x <= 0) {
         player.x = 0
@@ -86,8 +189,15 @@ function checkMove(player, opponent) {
     if (player.x + size_x >= canvas.width) {
         player.x = canvas.width - size_x
     }
-    if (player.x + size_x >= opponent.x) {
-        player.x = opponent.x - size_x
+
+    if (player.facing === "left") {
+        if (player.x <= opponent.x + size_x) {
+            player.x = opponent.x + size_x
+        }
+    } else if (player.facing === "right") {
+        if (player.x + size_x >= opponent.x) {
+            player.x = opponent.x - size_x
+        }
     }
 }
 
@@ -113,8 +223,14 @@ function ScreenRefresh(timestamp) {
     ctx.fillStyle = "white"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     updateFacing()
+
     checkMove(p1, p2)
+    checkMove(p2, p1)
     checkState(p1, p2)
+    checkState(p2, p1)
+    updateAttack(p1, p2, dt)
+    updateAttack(p2, p1, dt)
+
     ctx.fillStyle = "black"
     ctx.fillRect(p1.x, p1.y, size_x, size_y)
     ctx.fillStyle = "gray"
@@ -128,6 +244,10 @@ function ScreenRefresh(timestamp) {
 
 // State machine
 function checkState(character, opponent) {
+    if (character.isAttacking) {
+        return
+    }
+
     if (character.left === character.right) {
         character.state = "idle"
     } else if (character.facing === "right" && character.right) {
