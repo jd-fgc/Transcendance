@@ -1,38 +1,63 @@
-const user = [{
-  id: 1,
-  email: "test@mail.com",
-  password: "motdepasse123"
-}]
+import prisma from "../lib/prisma.js"
+import bcrypt from 'bcrypt'
 
 export default async function userRoutes(fastify, opts) {
-  const createUserSchema = {
-    body: {
-      type: 'object',
-      required: ['email', 'password'],
-      properties: {
-        email: { type: 'string', format: 'email' },
-        password: { type: 'string', minLength: 8 }
-      },
-      additionalProperties: false
-    },
-    response: {
-      201: {
-        type: 'object',
-        properties: {
-          id: { type: 'integer' },
-          email: { type: 'string' }
-        }
-      }
-    }
-  }
 
   fastify.get('/', async (request, reply) => {
-    return user
+    const users = await prisma.user.findMany()
+    const safe_users = users.map(user => {
+      return {
+        id: user.id,
+        email: user.email,
+        username: user.username
+      };
+    });
+    return safeUsers
   })
 
-  fastify.post('/', { schema: createUserSchema }, async (request, reply) => {
-    const { email, password } = request.body
-    reply.code(201)
-    return { id: 1, email, password }
+  fastify.get('/:id', async (request, reply) => {
+    const { id } = request.params;
+
+    return await prisma.user.findUnique({where : { id: Number(id)}})
+  })
+
+  fastify.put('/:id', async (request, reply) => {
+    const { id } = request.params;
+    const { email, password } = request.body;
+    const hashpwd = await bcrypt.hash(password, 10)
+
+    try {
+      const update_user = await prisma.user.update({
+        where: { id : Number(id) },
+        data: {
+          email: email,
+          password: hashpwd
+        }
+      }
+      ) 
+      reply.code(201)
+      return {id : id, email: email}
+    } catch (error) {
+      return reply.code(404).send({error: "User not found"})
+    }
+    
+  })
+
+  fastify.delete('/:id', async (request, reply) => {
+    const { id } = request.params;
+
+    try {
+      const delete_user = await prisma.user.delete(
+        {
+          where: { id : Number(id)},
+        }
+      )
+      return reply.code(200).send({ 
+        message: "User has been deleted",
+        id: deletedUser.id 
+      });
+    } catch (error) {
+        return error
+    }
   })
 }
