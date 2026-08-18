@@ -8,10 +8,8 @@
 	import AppButton from './AppButton.vue'
 	import Modal from './Modal.vue'
 	import Chat from './Chat.vue'
-	const showModal = ref(false)
 	const showChat = ref(false)
 	const showModalIn = ref(false)
-	const showModalUp = ref(false)
 </script>
 
 <!-- HTML -->
@@ -48,9 +46,7 @@
 		</div>
 		<div v-else>
 			<AppButton variant="secondary" @click="showModalIn = true">sign in</AppButton>
-			<AppButton variant="secondary" @click="showModalUp = true">sign up</AppButton>
 			<Modal title="SIGN IN" v-if="showModalIn" @close="showModalIn = false"></Modal>
-			<Modal title="SIGN UP" v-if="showModalUp" @close="showModalUp = false"></Modal>
 		</div>
 	</div>
 

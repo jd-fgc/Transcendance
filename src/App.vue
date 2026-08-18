@@ -13,7 +13,7 @@ export default {
 			actual_screen: 'mainmenu',
 			on_pause: false,
 			backend_datas: {},
-			isLoggedIn: true
+			isLoggedIn: false
 		}
 	},
 	methods: {

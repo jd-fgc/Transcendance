@@ -9,15 +9,30 @@
 <template>
 	<div class="modal-overlay" @click.self="emit('close')">
 		<div class="modal-content">
-		<div class="header">
-			<h1>{{ title }}</h1>
-		</div>
-		<div class="body">
-			<slot />
-		</div>
-		<div class="footer">
-			<AppButton variant="secondary" @click="emit('close')">Close</AppButton>
-		</div>
+			<div class="modal-header">
+				<h1 class="modal-title">{{ title }}</h1>
+			</div>
+			<div class="modal-body">
+				<form action="#" class="login-form">
+					<div class="field">
+						<label for="login">Email or Phone</label>
+						<input id="login" type="text" required>
+					</div>
+					<div class="field">
+						<label for="password">Password</label>
+						<input id="password" type="password" required>
+					</div>
+					<div class="forgot-pass">
+						<a href="#">Forgot Password ?</a>
+					</div>
+					<div class="submit">
+						<button type="submit">Login</button>
+					</div>
+					<div class="signup-link">
+						<p>Don't have an account ? <a href="#">Sign up</a></p>
+					</div>
+				</form>
+			</div>
 		</div>
 	</div>
 </template>
@@ -36,22 +51,102 @@
 	.modal-content {
 		background-color: #e7e7e7;
 		min-width: 35vw;
-		width: calc(100vw - 750px);
+		width: calc(100vw - 850px);
 		text-align: center;
 		min-height: 35vh;
-		padding: calc(100vh - 750px);
+		padding: calc(100vh - 850px);
 		border-radius: 7px;
+		overflow: hidden;
 	}
 
-	.header {
-		background-color: rgb(185, 185, 197);
-		border-radius: 15px;
+	.modal-header {
 		text-align: center;
 	}
 
-	.footer {
-		position: absolute;
-		bottom: 130px;
+	.modal-title {
+		color: black;
+		font-size: 35px;
+		margin: 0;
+	}
+
+	.modal-body {
+		padding: 50px;
+	}
+
+	.field {
+		width: 100%;
+		margin-bottom: 30px;
+	}
+
+	.field label {
+		display: block;
+		font-size: 22px;
+		margin-bottom: 5px;
+	}
+
+	.field input {
+		width: 100%;
+		height: 40px;
+		padding-left: 10px;
+		font-size: 16px;
+		border: 1px solid rgb(91, 91, 91);
+		border-radius: 10px;
+	}
+
+	.field input:focus {
+		outline: none;
+	}
+
+	.forgot-pass {
+		align-self: flex-start;
+		margin-bottom: 10px;
+	}
+
+	.forgot-pass a,
+	.signup-link a {
+		color: blue;
+		text-decoration: none;
+		font-size: 15px;
+	}
+
+	.forgot-pass a:hover,
+	.signup-link a:hover {
+		transform: translateY(-2px);
+		color: rgb(15, 15, 70)
+	}
+
+	.submit {
+		height: 2px;
+		width: 100%;
+		margin-bottom: 1px;
+	}
+
+	.submit button {
+		height: 35px;
+		width: 80px;
+		background: #f7f6fb;
+		background-size: 100%;
+		color: rgb(0, 0, 0);
+		font-size: 18px;
+		font-weight: 800;
+		border-color: rgb(0, 0, 0);
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+
+	.submit button:hover {
+		background-color: #cecefc;
+		transform: translateY(-2px);
+	}
+
+	.submit button:active {
+		transform: translateY(0);
+	}
+
+	.signup-link {
+		text-align: center;
+		margin-top: 50px;
+		font-size: 14px;
 	}
 
 </style>
