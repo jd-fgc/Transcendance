@@ -1,0 +1,229 @@
+{
+  "_readme": "Toutes les valeurs sont en frames (à 60fps, donc 1 frame = ~16.6ms). hitbox: offset x/y depuis le point d'ancrage du perso (les pieds), w/h en pixels de jeu (pas pixels d'art). pushback = recul infligé à l'adversaire touché. advance = déplacement du perso lui-même pendant l'active (utile pour les specials qui avancent). invincible: [startFrame, endFrame] = fenêtre d'invincibilité totale pendant le move.",
+
+  "sharedAnimations": {
+    "note": "Ryu / Ken / Akuma / Sakura réutilisent le même squelette d'animation pour tout sauf les 2 specials. Seuls les timings/valeurs ci-dessous changent d'un perso à l'autre.",
+    "states": ["idle", "walkForward", "walkBackward", "hitstun", "blockstun", "ko"]
+  },
+
+  "moveTemplate": {
+    "normalLight": {
+      "displayName": "Jab",
+      "startup": 3,
+      "active": 2,
+      "recovery": 6,
+      "hitbox": { "offsetX": 40, "offsetY": 0, "width": 30, "height": 25 },
+      "damage": 3,
+      "pushback": 8,
+      "advance": 0,
+      "onBlock": -2,
+      "onHit": 4
+    },
+    "normalHeavy": {
+      "displayName": "Coup lourd",
+      "startup": 8,
+      "active": 3,
+      "recovery": 14,
+      "hitbox": { "offsetX": 70, "offsetY": 0, "width": 50, "height": 30 },
+      "damage": 8,
+      "pushback": 18,
+      "advance": 0,
+      "onBlock": -6,
+      "onHit": 2
+    }
+  },
+
+  "characters": [
+    {
+      "id": "ryu",
+      "specials": {
+        "special1": {
+          "displayName": "Shoryuken",
+          "startup": 4,
+          "active": 6,
+          "recovery": 20,
+          "invincible": [1, 6],
+          "hitbox": { "offsetX": 20, "offsetY": 0, "width": 35, "height": 40 },
+          "damage": 12,
+          "pushback": 25,
+          "advance": 0,
+          "onBlock": -18,
+          "onHit": -3
+        },
+        "special2": {
+          "displayName": "Tatsumaki Senpuu Kyaku",
+          "startup": 10,
+          "active": 4,
+          "recovery": 12,
+          "invincible": null,
+          "hitbox": { "offsetX": 90, "offsetY": 0, "width": 60, "height": 25 },
+          "damage": 7,
+          "pushback": 14,
+          "advance": 15,
+          "onBlock": -8,
+          "onHit": 1
+        }
+      }
+    },
+    {
+      "id": "ken",
+      "notes": "Rushdown : Shoryuken plus punitif mais plus de reward au hit, spécial 2 avance plus loin pour rester agressif.",
+      "specials": {
+        "special1": {
+          "displayName": "Shoryuken",
+          "startup": 4,
+          "active": 6,
+          "recovery": 22,
+          "invincible": [1, 6],
+          "hitbox": { "offsetX": 20, "offsetY": 0, "width": 35, "height": 40 },
+          "damage": 13,
+          "pushback": 25,
+          "advance": 0,
+          "onBlock": -20,
+          "onHit": -2
+        },
+        "special2": {
+          "displayName": "Naruto Kick",
+          "startup": 9,
+          "active": 4,
+          "recovery": 13,
+          "invincible": null,
+          "hitbox": { "offsetX": 90, "offsetY": 0, "width": 60, "height": 25 },
+          "damage": 7,
+          "pushback": 12,
+          "advance": 20,
+          "onBlock": -9,
+          "onHit": 2
+        }
+      }
+    },
+    {
+      "id": "akuma",
+      "notes": "Glass cannon : startup plus rapide et dégâts plus élevés, mais recovery plus long donc plus risqué.",
+      "specials": {
+        "special1": {
+          "displayName": "Goshoryuken",
+          "startup": 3,
+          "active": 6,
+          "recovery": 24,
+          "invincible": [1, 5],
+          "hitbox": { "offsetX": 20, "offsetY": 0, "width": 35, "height": 42 },
+          "damage": 15,
+          "pushback": 25,
+          "advance": 0,
+          "onBlock": -22,
+          "onHit": -4
+        },
+        "special2": {
+          "displayName": "Tatsumaki Zankuu Kyaku",
+          "startup": 9,
+          "active": 4,
+          "recovery": 14,
+          "invincible": null,
+          "hitbox": { "offsetX": 95, "offsetY": 0, "width": 65, "height": 25 },
+          "damage": 8,
+          "pushback": 14,
+          "advance": 15,
+          "onBlock": -10,
+          "onHit": 0
+        }
+      }
+    },
+    {
+      "id": "sakura",
+      "notes": "Plus rapide mais moins de dégâts que les autres shotos ; compense par des frames onBlock/onHit plus safe.",
+      "specials": {
+        "special1": {
+          "displayName": "Shouoken",
+          "startup": 4,
+          "active": 5,
+          "recovery": 18,
+          "invincible": [1, 5],
+          "hitbox": { "offsetX": 18, "offsetY": 0, "width": 32, "height": 38 },
+          "damage": 10,
+          "pushback": 22,
+          "advance": 0,
+          "onBlock": -14,
+          "onHit": -1
+        },
+        "special2": {
+          "displayName": "Haru Ichiban",
+          "startup": 8,
+          "active": 4,
+          "recovery": 11,
+          "invincible": null,
+          "hitbox": { "offsetX": 85, "offsetY": 0, "width": 55, "height": 25 },
+          "damage": 6,
+          "pushback": 13,
+          "advance": 15,
+          "onBlock": -6,
+          "onHit": 3
+        }
+      }
+    },
+    {
+      "id": "chunli",
+      "notes": "Normaux identiques au moveTemplate commun (même équilibrage footsies que les shotos), seules les specials sont propres au personnage. Special1 = anti-poke/punish invincible (rôle du Shoryuken), special2 = pressing multi-hit rapproché plutôt qu'un poke pur.",
+      "specials": {
+        "special1": {
+          "displayName": "Spinning Bird Kick",
+          "startup": 5,
+          "active": 8,
+          "recovery": 16,
+          "invincible": [1, 6],
+          "hitbox": { "offsetX": 25, "offsetY": 0, "width": 38, "height": 45 },
+          "damage": 11,
+          "pushback": 20,
+          "advance": 0,
+          "onBlock": -14,
+          "onHit": -1
+        },
+        "special2": {
+          "displayName": "Hyakuretsukyaku",
+          "startup": 6,
+          "active": 10,
+          "recovery": 14,
+          "invincible": null,
+          "hitbox": { "offsetX": 55, "offsetY": 0, "width": 45, "height": 25 },
+          "damage": 9,
+          "pushback": 10,
+          "advance": 8,
+          "onBlock": -6,
+          "onHit": 2
+        }
+      }
+    },
+    {
+      "id": "terry",
+      "notes": "Normaux identiques au moveTemplate commun. Special1 = anti-poke/punish invincible (rôle du Shoryuken), special2 = dash offensif pour fermer la distance, plus agressif qu'un simple poke.",
+      "specials": {
+        "special1": {
+          "displayName": "Power Dunk",
+          "startup": 5,
+          "active": 6,
+          "recovery": 21,
+          "invincible": [1, 5],
+          "hitbox": { "offsetX": 22, "offsetY": 0, "width": 34, "height": 40 },
+          "damage": 13,
+          "pushback": 24,
+          "advance": 0,
+          "onBlock": -16,
+          "onHit": -2
+        },
+        "special2": {
+          "displayName": "Burning Knuckle",
+          "startup": 11,
+          "active": 5,
+          "recovery": 13,
+          "invincible": null,
+          "hitbox": { "offsetX": 95, "offsetY": 0, "width": 65, "height": 22 },
+          "damage": 8,
+          "pushback": 15,
+          "advance": 22,
+          "onBlock": -8,
+          "onHit": 1
+        }
+      }
+    }
+  ]
+}

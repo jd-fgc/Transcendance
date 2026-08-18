@@ -16,6 +16,13 @@ class Button {
         )
     }
 
+    is_clicked() {
+        if (this.is_mouse_on() && click) {
+            click = false
+            change_state(this)
+        }
+    }
+
     draw() {
         ctx.fillStyle = this.color
         ctx.fillRect(this.x, this.y, this.size_x, this.size_y)
@@ -28,6 +35,7 @@ export
 let ctx = canvas.getContext("2d")
 let mx = 0
 let my = 0
+let click = false
 
 canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect()
@@ -36,13 +44,18 @@ canvas.addEventListener("mousemove", (e) => {
     my = (e.clientY - rect.top) * canvas.height / rect.height
 })
 
+canvas.addEventListener("click", (e) => {
+    click = true
+})
+
 const SOLO = new Button("Solo", canvas.width/2 - 60, canvas.height/2 - 20, "brown", 120, 40)
-const OPTION = new Button("option", canvas.width/2 - 60, 2*canvas.height/3 - 20, "brown", 120, 40)
+const OPTION = new Button("Option", canvas.width/2 - 60, 2*canvas.height/3 - 20, "brown", 120, 40)
 
 const Buttons = [
     SOLO, OPTION
 ]
 
+export
 function main_menu() {
     ctx.fillStyle = "black"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -56,14 +69,7 @@ function draw_buttons() {
         } else {
             Buttons[i].color = "brown"
         }
+        Buttons[i].is_clicked()
         Buttons[i].draw()
-    }
-}
-
-
-export
-function play_state(game_state) {
-    if (game_state === "main") {
-        main_menu()
     }
 }
