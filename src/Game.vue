@@ -4,7 +4,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { initGame } from './peton.js'
+import { initGame } from '../peton.js'
 
 const canvasRef = ref(null)
 

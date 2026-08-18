@@ -1,0 +1,27 @@
+<script>
+import Game from './Game.vue'
+import PauseMenu from './PauseMenu.vue'
+import AppButton from './AppButton.vue'
+import MainMenu from './MainMenu.vue'
+
+export default {
+	components: { MainMenu, Game, PauseMenu },
+	data() {
+		return {
+			actual_screen: 'mainmenu',
+			on_pause: false,
+			backend_datas: {},
+			isLoggedIn: true
+		}
+	},
+	methods: {
+
+	}
+}
+</script>
+
+<template>
+  <div>
+    <MainMenu :isLoggedIn="isLoggedIn" />
+  </div>
+</template>

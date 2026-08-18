@@ -14,3 +14,5 @@ Se renseigner sur les **components** en .vue
 Faire le sign in et le sign out
 Voir pour les API
 push sans node_modules
+
+Installer pinia pour g'erer l'authentification (savoir si le sign-in a réussi, afficher le pseudo de l'utilisateur ailleurs dans l'app)...
