@@ -5,9 +5,9 @@
 		isLoggedIn: { type: Boolean, required: true }
 	})
 	import { ref } from 'vue'
-	import AppButton from './AppButton.vue'
-	import Modal from './Modal.vue'
-	import Chat from './Chat.vue'
+	import AppButton from './Components/AppButton.vue'
+	import SignIn from './Components/SignIn.vue'
+	import Chat from './Components/Chat.vue'
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 </script>
@@ -27,6 +27,7 @@
 		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'">Multiplayer</AppButton>
 		<AppButton variant="secondary">Training</AppButton>
 		<AppButton variant="secondary">Options</AppButton>
+		<AppButton v-if="isLoggedIn" variant="secondary">Logout</AppButton>
 	</div>
 
 <!-- Chat -->
@@ -41,12 +42,10 @@
 <!-- Sign in and sign up buttons -->
 
 	<div class="sign">
-		<div v-if="isLoggedIn">
-			<AppButton variant="secondary">user pseudo</AppButton>
-		</div>
+		<AppButton v-if="isLoggedIn" variant="secondary">user pseudo</AppButton>
 		<div v-else>
 			<AppButton variant="secondary" @click="showModalIn = true">sign in</AppButton>
-			<Modal title="SIGN IN" v-if="showModalIn" @close="showModalIn = false"></Modal>
+			<SignIn title="SIGN IN" v-if="showModalIn" @close="showModalIn = false"></SignIn>
 		</div>
 	</div>
 

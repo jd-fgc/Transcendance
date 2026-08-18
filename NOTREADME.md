@@ -8,11 +8,20 @@ Main menu quand t'es log :
 - on remplace sign in et sign up par connected?
 
 Du coup dans App.vue nouvel etat : accueil quand t'es log != accueil quand t'es pas log
+=> c'est un true false au final
 
 Se renseigner sur les **components** en .vue
 
-Faire le sign in et le sign out
 Voir pour les API
-push sans node_modules
 
 Installer pinia pour g'erer l'authentification (savoir si le sign-in a réussi, afficher le pseudo de l'utilisateur ailleurs dans l'app)...
+
+Interfaces à faire :
+- chat
+- user pseudo (infos sur l'user)
+- options
+	- audio
+	- keybinding
+	- crédits
+- Multi (host / join)
+
