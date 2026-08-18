@@ -5,17 +5,24 @@ class Character {
         this.left = false
         this.right = false
         this.facing = "right"
+        this.isDashing = false
+        this.dashTimer = 0
+        this.dashType = null
         this.state = ""
         this.isAttacking = false
         this.attackTimer = 0
         this.hitConfirmed = false
-        this.isDashing = false
-        this.dashTimer = 0
-        this.dashType = null
         this.lastLeftPress = 0
         this.lastRightPress = 0
         this.chargingAttack = false
-    this.attackPressTime = 0
+        this.attackPressTime = 0
+        this.canCancel = false
+        this.cancelTimer = 0
+        this.isStunned = false
+        this.stunTimer = 0
+        this.isBlocking = false
+        this.shields = 3
+        this.isGuardBroken = false 
     }
 }
 
@@ -54,8 +61,8 @@ document.addEventListener("keydown", function(event) {
     // Player 1
     if (event.key === "a") {
         let now = performance.now()
-        if ((now - p1.lastLeftPress) < 300 && p1.isDashing == false && p1.isAttacking == false) {
-            startDash(p1, "left")
+        if ((now - p1.lastLeftPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.lastLeftPress > p1.lastRightPress) {
+            startDash(p1, "left", p2)
         }
         p1.lastLeftPress = now
         p1.left = true
@@ -63,29 +70,23 @@ document.addEventListener("keydown", function(event) {
 
     if (event.key === "d") {
         let now = performance.now()
-        if ((now - p1.lastRightPress) < 300 && p1.isDashing == false && p1.isAttacking == false) {
-            startDash(p1, "right")
+        if ((now - p1.lastRightPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.lastLeftPress < p1.lastRightPress) {
+            startDash(p1, "right", p2)
         }
         p1.lastRightPress = now
         p1.right = true
     }
 
-    if (event.key === " " && p1.isAttacking === false) {
-        p1.isAttacking = true
-        p1.attackTimer = 0
-        p1.hitConfirmed = false
-        if (p1.left == true || p1.right == true) {
-            p1.state = "normalDirectional"
-        } else {
-            p1.state = "normalNeutral"
-        }
+    if (event.key === " " && p1.isAttacking === false && p1.chargingAttack === false) {
+        p1.chargingAttack = true
+        p1.attackPressTime = performance.now()
     }
-
+    
     // Player 2
     if (event.key === "ArrowLeft") {
         let now = performance.now()
-        if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false) {
-            startDash(p2, "left")
+        if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.lastLeftPress > p2.lastRightPress) {
+            startDash(p2, "left", p1)
         }
         p2.lastLeftPress = now
         p2.left = true
@@ -93,8 +94,8 @@ document.addEventListener("keydown", function(event) {
 
     if (event.key === "ArrowRight") {
         let now = performance.now()
-        if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false) {
-            startDash(p2, "right")
+        if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.lastLeftPress < p2.lastRightPress) {
+            startDash(p2, "right", p1)
         }
         p2.lastRightPress = now
         p2.right = true
@@ -104,11 +105,18 @@ document.addEventListener("keydown", function(event) {
         p2.isAttacking = true
         p2.attackTimer = 0
         p2.hitConfirmed = false
+        p2.chargingAttack = true
+        p2.attackPressTime = performance.now()
         if (p2.left == true || p2.right == true) {
             p2.state = "normalDirectional"
         } else {
             p2.state = "normalNeutral"
         }
+    }
+
+    if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false) {
+        p2.chargingAttack = true
+        p2.attackPressTime = performance.now()
     }
 })
 
@@ -121,9 +129,37 @@ document.addEventListener("keyup", function(event) {
         p1.right = false
     }
 
-    if (event.key === ' ') {
-        p1.isAttacking = false
+    if (event.key === " ") {
+    if (p1.isAttacking === true && p1.canCancel === true) {
+        // DEBUG
+        console.log("cancel déclenché à", performance.now())
+        p1.state = "specialNeutral"
+        p1.attackTimer = 0
+        p1.hitConfirmed = false
+        p1.canCancel = false
+    } else if (p1.chargingAttack === true) {
+        p1.chargingAttack = false
+                    let holdDuration = performance.now() - p1.attackPressTime
+
+                    if (holdDuration < 1000) {
+                        if (p1.left || p1.right) {
+                            p1.state = "normalDirectional"
+                        } else {
+                            p1.state = "normalNeutral"
+                        }
+                    } else {
+                        if (p1.left || p1.right) {
+                            p1.state = "specialDirectional"
+                        } else {
+                            p1.state = "specialNeutral"
+                        }
+                    }
+
+                    p1.isAttacking = true
+                    p1.attackTimer = 0
+                    p1.hitConfirmed = false
     }
+}
 
     if (event.key === "ArrowRight") {
         p2.right = false
@@ -134,44 +170,61 @@ document.addEventListener("keyup", function(event) {
     }
 
     if (event.key === "Shift") {
-        p2.isAttacking = false
+        if (p2.isAttacking === true && p2.canCancel === true) {
+            p2.state = "specialNeutral"
+            p2.attackTimer = 0
+            p2.hitConfirmed = false
+            p2.canCancel = false
+        } else if (p2.chargingAttack === true) {
+            p2.chargingAttack = false
+            let holdDuration = performance.now() - p2.attackPressTime
+
+            if (holdDuration < 1000) {
+                if (p2.left || p2.right) {
+                    p2.state = "normalDirectional"
+                } else {
+                    p2.state = "normalNeutral"
+                }
+            } else {
+                if (p2.left || p2.right) {
+                    p2.state = "specialDirectional"
+                } else {
+                    p2.state = "specialNeutral"
+                }
+            }
+
+            p2.isAttacking = true
+            p2.attackTimer = 0
+            p2.hitConfirmed = false
+        }
     }
 })
 
 // Data brut en attendant
 const moveData = {
     normalNeutral: {
-        startup: 5,
-        active: 2,
-        recovery: 16,
-        hitbox: { offsetX: 60, offsetY: 70, width: 60, height: 40 },
-        damage: 3,
-        pushback: 8
+        startup: 5, active: 2, recovery: 16,
+        hitstun: 15, blockstun: 13,
+        hitbox: { offsetX: 90, offsetY: 142, width: 100, height: 50 },
+        damage: 3, pushback: 8
     },
     normalDirectional: {
-        startup: 4,
-        active: 3,
-        recovery: 15,
-        hitbox: { offsetX: 80, offsetY: 90, width: 70, height: 35 },
-        damage: 4,
-        pushback: 10
+        startup: 4, active: 3, recovery: 15,
+        hitstun: 14, blockstun: 12,
+        hitbox: { offsetX: 80, offsetY: 100, width: 70, height: 50 },
+        damage: 4, pushback: 10
     },
     specialNeutral: {
-    startup: 12,
-    active: 4,
-    recovery: 29,
-    hitbox: { offsetX: 50, offsetY: 40, width: 55, height: 60 },
-    damage: 6,
-    pushback: 15
+        startup: 12, active: 4, recovery: 29,
+        blockstun: 19,
+        hitbox: { offsetX: 90, offsetY: 40, width: 120, height: 60 },
+        damage: 6, pushback: 15
     },
     specialDirectional: {
-        startup: 3,
-        active: 6,
-        recovery: 47,
-        invincible: [1, 6],
-        hitbox: { offsetX: 30, offsetY: 20, width: 45, height: 70 },
-        damage: 10,
-        pushback: 22
+        startup: 3, active: 6, recovery: 47,
+        invincible: [1, 6], blockstun: 17,
+        hitbox: { offsetX: 60, offsetY: 60, width: 60, height: 70 },
+        damage: 10, pushback: 22
     }
 }
 const dashData = {
@@ -206,15 +259,54 @@ function updateAttack(character, opponent, dt) {
         let opponentBox = { x: opponent.x, y: opponent.y, width: size_x, height: size_y }
 
         if (checkCollision(hitbox, opponentBox)) {
+            // DEBUG
+            console.log("hit confirmé à", performance.now())
+            let isMoveSpecial = (character.state === "specialNeutral" || character.state === "specialDirectional")
+
+            if (opponent.isBlocking) {
+                if (isMoveSpecial) {
+                    opponent.isGuardBroken = true
+                } else {
+                    opponent.shields -= 1
+                    if (opponent.shields <= 0) {
+                        opponent.isGuardBroken = true
+                    }
+                }
+                opponent.isStunned = true
+                opponent.stunTimer = move.blockstun
+            } else {
+                if (isMoveSpecial) {
+                    // KO / mort
+                } else {
+                    opponent.isStunned = true
+                    opponent.stunTimer = move.hitstun
+                }
+            }
+
             opponent.x += move.pushback * (character.facing === "right" ? 1 : -1)
             character.hitConfirmed = true
+
+            if (!isMoveSpecial) {
+                character.canCancel = true
+                character.cancelTimer = 0
+            }
+        }
+    }
+
+    if (character.canCancel === true) {
+        character.cancelTimer += dt * 60
+        if (character.cancelTimer > 20) {
+            character.canCancel = false
         }
     }
 
     if (phase === "done") {
+        // DEBUG
+        console.log("attaque terminée à", performance.now())
         character.isAttacking = false
         character.state = "idle"
         character.attackTimer = 0
+        character.canCancel = false
     }
 }
 
@@ -243,8 +335,34 @@ function checkCollision(boxA, boxB) {
     )
 }
 
+function checkBlocking(character) {
+    if (character.facing === "right" && character.left) {
+        character.isBlocking = true
+    } else if (character.facing === "left" && character.right) {
+        character.isBlocking = true
+    } else {
+        character.isBlocking = false
+    }
+}
+
+function updateStun(character, dt) {
+    if (character.isStunned === false) {
+        return
+    }
+    character.stunTimer -= dt * 60
+    if (character.stunTimer <= 0) {
+        character.isStunned = false
+        // DEBUG
+        console.log("stun terminé à", performance.now())
+    }
+}
+
 // Check les deplacements
 function checkMove(player, opponent) {
+    if (player.isAttacking || player.isStunned) {
+        return
+    }
+
     const speedBackward = 240
     const speedForward = 260
     if (player.left && !player.right) {
@@ -261,22 +379,7 @@ function checkMove(player, opponent) {
             player.x += speedForward * dt
         }
     }
-    if (player.x <= 0) {
-        player.x = 0
-    }
-    if (player.x + size_x >= canvas.width) {
-        player.x = canvas.width - size_x
-    }
-
-    if (player.facing === "left") {
-        if (player.x <= opponent.x + size_x) {
-            player.x = opponent.x + size_x
-        }
-    } else if (player.facing === "right") {
-        if (player.x + size_x >= opponent.x) {
-            player.x = opponent.x - size_x
-        }
-    }
+    clampPosition(player, opponent)
 }
 
 function updateFacing() {
@@ -289,7 +392,7 @@ function updateFacing() {
     }
 }
 
-function startDash(character, rawDirection) {
+function startDash(character, rawDirection, opponent) {
     let estForward
     if ((rawDirection === "right" && character.facing === "right") || (rawDirection === "left" && character.facing === "left")) {
         estForward = true
@@ -316,7 +419,9 @@ function startDash(character, rawDirection) {
     }
 
     character.x += signe * dashData[type].distance
+    clampPosition(character, opponent)
 }
+
 function updateDash(character, dt) {
     if (character.isDashing == false) {
         return
@@ -325,6 +430,24 @@ function updateDash(character, dt) {
     if (character.dashTimer >= dashData[character.dashType].recovery) {
         character.isDashing = false
         character.dashTimer = 0
+    }
+}
+
+function clampPosition(player, opponent) {
+    if (player.x <= 0) {
+        player.x = 0
+    }
+    if (player.x + size_x >= canvas.width) {
+        player.x = canvas.width - size_x
+    }
+    if (player.facing === "left") {
+        if (player.x <= opponent.x + size_x) {
+            player.x = opponent.x + size_x
+        }
+    } else if (player.facing === "right") {
+        if (player.x + size_x >= opponent.x) {
+            player.x = opponent.x - size_x
+        }
     }
 }
 
@@ -341,14 +464,23 @@ function ScreenRefresh(timestamp) {
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     updateFacing()
 
+    updateDash(p1, dt)
+    updateDash(p2, dt)
+    updateAttack(p1, p2, dt)
+    updateAttack(p2, p1, dt)
+    checkBlocking(p1)
+    checkBlocking(p2)
+    updateStun(p1, dt)
+    updateStun(p2, dt)
+
     checkMove(p1, p2)
     checkMove(p2, p1)
     checkState(p1, p2)
     checkState(p2, p1)
-    updateAttack(p1, p2, dt)
-    updateAttack(p2, p1, dt)
-    updateDash(p1, dt)
-    updateDash(p2, dt)
+
+    if (p2.isStunned) {
+        console.log("p2.x =", p2.x.toFixed(2), "| isStunned =", p2.isStunned)
+    }
 
     ctx.fillStyle = "black"
     ctx.fillRect(p1.x, p1.y, size_x, size_y)
