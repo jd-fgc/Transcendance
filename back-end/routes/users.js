@@ -12,13 +12,18 @@ export default async function userRoutes(fastify, opts) {
         username: user.username
       };
     });
-    return safeUsers
+    return safe_users
   })
 
   fastify.get('/:id', async (request, reply) => {
     const { id } = request.params;
 
-    return await prisma.user.findUnique({where : { id: Number(id)}})
+    const user = await prisma.user.findUnique({where : { id: Number(id)}})
+      return {
+        id: user.id,
+        username: user.username
+      };
+    return safe_users
   })
 
   fastify.put('/:id', async (request, reply) => {
@@ -54,10 +59,17 @@ export default async function userRoutes(fastify, opts) {
       )
       return reply.code(200).send({ 
         message: "User has been deleted",
-        id: deletedUser.id 
+        id: id 
       });
     } catch (error) {
         return error
     }
   })
+
+  fastify.get('/:id/status', { preHandler: [fastify.authenticate]} , async (request, reply) => {
+    const { id } = request.params;
+    const user = await prisma.user.findUnique({where : { id: Number(id)}})
+    reply.code(200)
+    return { id: id, status: user.status }
+    })
 }

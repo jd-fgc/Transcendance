@@ -5,22 +5,26 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  username  String   @unique
-  password  String
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
 }
 
-model UsedToken {
-  id        String   @id @default(uuid())
-  token     String @unique
+model User {
+  id                  String           @id @default(uuid())
+  email               String           @unique
+  username            String           @unique
+  password            String
+  status              Boolean          @default(false)
+
+  sentFriendships     Friendship[]     @relation("FriendshipSender")
+  receivedFriendships Friendship[]     @relation("FriendshipReceiver")
+  createdAt           DateTime         @default(now())
 }

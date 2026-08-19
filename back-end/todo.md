@@ -29,7 +29,7 @@ model Game {
     POST	/api/auth/login	    Se connecter, renvoie un token/session ✅
     POST	/api/auth/logout	Se déconnecter 🚧
     POST	/api/auth/refresh	Renouveler un token expiré
-    GET     /api/auth/me	    Récupérer les infos de l'utilisateur connecté
+    GET     /api/auth/me	    Récupérer les infos de l'utilisateur connecté ✅
 
 
 👤 Utilisateurs & Profil (obligatoire) 🚧
@@ -37,9 +37,9 @@ model Game {
     GET	    /api/users	            Liste des utilisateurs ✅
     GET	    /api/users/:id	        Profil d'un utilisateur précis ✅
     PUT	    /api/users/:id	        Modifier son profil ✅
-    DELETE	/api/users/:id	        Supprimer son compte 🚧
+    DELETE	/api/users/:id	        Supprimer son compte ✅
     POST	/api/users/:id/avatar	Uploader un avatar ❌
-    GET	    /api/users/:id/status	Statut en ligne/hors ligne ❌
+    GET	    /api/users/:id/status	Statut en ligne/hors ligne ✅
 
 
 🤝 Amis (obligatoire — "User interaction" module)

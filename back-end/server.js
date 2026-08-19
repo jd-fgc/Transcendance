@@ -25,21 +25,14 @@ fastify.register(userRoutes, { prefix: '/api/users' })
 // fastify.register(messageRoutes, { prefix: "/api/"})
 // fastify.register(games, { prefix: "/api/"})
 
-// por les tokens ana tu dois recup le token et le stocker puis a chaque requete tu reutilise le token 
 fastify.decorate('authenticate', async function (request, reply) {
-  try {
-    const token = await request.jwtVerify({ onlyToken: true });
-
-    const InvalidToken = await prisma.UsedToken.findUnique({ where: {token: token}})
-    if (InvalidToken) {
-      reply.code(401)
-      return { error: "Token as expired"}
+    try {
+      const token = await request.jwtVerify({ onlyToken: true });
+  
+    } catch (err) {
+      reply.code(401).send({ error: 'Not authorized' })
     }
-
-  } catch (err) {
-    reply.code(401).send({ error: 'Not authorized' })
-  }
-})
+  })
 
 try {
     await fastify.listen({ port: 3000 })
