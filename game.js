@@ -451,6 +451,12 @@ function clampPosition(player, opponent) {
     }
 }
 
+function loadImage() {
+    let img = new Image()
+    img.src = path
+    return img
+}
+
 // Refresh screen
 function ScreenRefresh(timestamp) {
     if (!lastFrame) {
