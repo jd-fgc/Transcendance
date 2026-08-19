@@ -1,5 +1,5 @@
 {
-  "_readme": "Frame data pour le roster final. normalNeutral/normalDirectional communs via moveTemplate. specialNeutral/specialDirectional propres à chaque perso. Valeurs en frames à 60fps.",
+  "_readme": "Frame data pour le roster final (9 persos avec sprites récupérés). normalNeutral/normalDirectional communs via moveTemplate. specialNeutral/specialDirectional propres à chaque perso. Valeurs en frames à 60fps.",
   "moveTemplate": {
     "normalNeutral": {
       "startup": 5,
@@ -13,7 +13,6 @@
         "width": 100,
         "height": 50
       },
-      "damage": 3,
       "pushback": 8
     },
     "normalDirectional": {
@@ -28,7 +27,6 @@
         "width": 70,
         "height": 50
       },
-      "damage": 4,
       "pushback": 10
     }
   },
@@ -65,7 +63,6 @@
           "width": 35,
           "height": 42
         },
-        "damage": 15,
         "pushback": 25
       },
       "specialNeutral": {
@@ -80,7 +77,6 @@
           "width": 65,
           "height": 25
         },
-        "damage": 8,
         "pushback": 14
       }
     },
@@ -102,7 +98,6 @@
           "width": 38,
           "height": 45
         },
-        "damage": 11,
         "pushback": 20
       },
       "specialNeutral": {
@@ -117,7 +112,6 @@
           "width": 45,
           "height": 25
         },
-        "damage": 9,
         "pushback": 10
       }
     },
@@ -139,7 +133,6 @@
           "width": 45,
           "height": 50
         },
-        "damage": 16,
         "pushback": 26
       },
       "specialNeutral": {
@@ -154,7 +147,6 @@
           "width": 55,
           "height": 30
         },
-        "damage": 10,
         "pushback": 12
       }
     },
@@ -176,7 +168,6 @@
           "width": 40,
           "height": 45
         },
-        "damage": 12,
         "pushback": 22
       },
       "specialNeutral": {
@@ -191,7 +182,6 @@
           "width": 80,
           "height": 40
         },
-        "damage": 9,
         "pushback": 16,
         "advance": 30
       }
@@ -214,7 +204,6 @@
           "width": 35,
           "height": 42
         },
-        "damage": 9,
         "pushback": 18
       },
       "specialNeutral": {
@@ -229,7 +218,6 @@
           "width": 60,
           "height": 25
         },
-        "damage": 6,
         "pushback": 11
       }
     },
@@ -251,7 +239,6 @@
           "width": 32,
           "height": 38
         },
-        "damage": 10,
         "pushback": 22
       },
       "specialNeutral": {
@@ -266,7 +253,6 @@
           "width": 55,
           "height": 25
         },
-        "damage": 6,
         "pushback": 13
       }
     },
@@ -288,7 +274,6 @@
           "width": 36,
           "height": 40
         },
-        "damage": 11,
         "pushback": 21
       },
       "specialNeutral": {
@@ -303,7 +288,6 @@
           "width": 50,
           "height": 30
         },
-        "damage": 8,
         "pushback": 12
       }
     },
@@ -325,7 +309,6 @@
           "width": 34,
           "height": 40
         },
-        "damage": 13,
         "pushback": 24
       },
       "specialNeutral": {
@@ -340,7 +323,6 @@
           "width": 65,
           "height": 22
         },
-        "damage": 8,
         "pushback": 15,
         "advance": 22
       }
@@ -363,7 +345,6 @@
           "width": 25,
           "height": 30
         },
-        "damage": 22,
         "pushback": 0
       },
       "specialNeutral": {
@@ -378,7 +359,6 @@
           "width": 70,
           "height": 55
         },
-        "damage": 10,
         "pushback": 18,
         "advance": 15
       }

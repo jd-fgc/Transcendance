@@ -9,6 +9,7 @@ class Character {
         this.dashTimer = 0
         this.dashType = null
         this.state = ""
+        this.lastState = ""
         this.isAttacking = false
         this.attackTimer = 0
         this.hitConfirmed = false
@@ -25,66 +26,103 @@ class Character {
         this.isGuardBroken = false 
         this.currentFrame = 0
         this.frameTimer = 0
-        this.name = "Evil-Ryu" 
+        this.name = "" 
     }
 }
 
 const canvas = document.getElementById("game")
-let size_x = 32*4 / Math.floor(canvas.width/1280)
-let size_y = 32*8 / Math.floor(canvas.height/720)
+let size_x = 32*3 / Math.floor(canvas.width/1280)
+let size_y = 32*7 / Math.floor(canvas.height/720)
 let ctx = canvas.getContext("2d")
 ctx.imageSmoothingEnabled = false
 const aspectRatio = 1280 / 720
 let dt = 0
 const p1 = new Character(canvas.width/3, 720-2*size_y)
 const p2 = new Character(2*canvas.width/3, 720-2*size_y)
+p1.name = "Chun-Li"
+p2.name = "Terry"
 let lastFrame = 0
 const spdPerSec = 100
 
-// Data brut en attendant
-const moveData = {
-    normalNeutral: {
-        startup: 5, active: 2, recovery: 16,
-        hitstun: 15, blockstun: 13,
-        hitbox: { offsetX: 90, offsetY: 142, width: 100, height: 50 },
-        damage: 3, pushback: 8
-    },
-    normalDirectional: {
-        startup: 4, active: 3, recovery: 15,
-        hitstun: 14, blockstun: 12,
-        hitbox: { offsetX: 80, offsetY: 100, width: 70, height: 50 },
-        damage: 4, pushback: 10
-    },
-    specialNeutral: {
-        startup: 12, active: 4, recovery: 29,
-        blockstun: 19,
-        hitbox: { offsetX: 90, offsetY: 40, width: 120, height: 60 },
-        damage: 6, pushback: 15
-    },
-    specialDirectional: {
-        startup: 3, active: 6, recovery: 47,
-        invincible: [1, 6], blockstun: 17,
-        hitbox: { offsetX: 60, offsetY: 60, width: 60, height: 70 },
-        damage: 10, pushback: 22
-    }
+// Load data 
+let frameData = null
+let spriteData = null
+let dashData = null
+let sprite = null
+
+async function loadGameData() {
+    let frameResponse = await fetch("data/frame_data.json")
+    frameData = await frameResponse.json()
+
+    let spriteResponse = await fetch("data/sprite_manifest.json")
+    spriteData = await spriteResponse.json()
 }
 
-const dashData = {
-    forward: { recovery: 16, distance: 150 },
-    backward: { recovery: 22, distance: 150, invincible: [1, 4] }
+function getMoveData(characterName, moveName) {
+    if (moveName === "normalNeutral" || moveName === "normalDirectional") {
+        return frameData.moveTemplate[moveName]
+    }
+    return frameData.characters[characterName][moveName]
 }
+
+function buildSpriteTable() {
+    let table = {}
+    for (let charName in spriteData) {
+        table[charName] = {}
+        let anims = spriteData[charName].animations
+        for (let animName in anims) {
+            let range = anims[animName]
+            if (range) {
+                table[charName][animName] = frameRange(charName, range[0], range[1])
+            }
+        }
+    }
+    return table
+}
+
+// const moveData = {
+//     normalNeutral: {
+//         startup: 5, active: 2, recovery: 16,
+//         hitstun: 15, blockstun: 13,
+//         hitbox: { offsetX: 90, offsetY: 142, width: 100, height: 50 },
+//         damage: 3, pushback: 8
+//     },
+//     normalDirectional: {
+//         startup: 4, active: 3, recovery: 15,
+//         hitstun: 14, blockstun: 12,
+//         hitbox: { offsetX: 80, offsetY: 100, width: 70, height: 50 },
+//         damage: 4, pushback: 10
+//     },
+//     specialNeutral: {
+//         startup: 12, active: 4, recovery: 29,
+//         blockstun: 19,
+//         hitbox: { offsetX: 90, offsetY: 40, width: 120, height: 60 },
+//         damage: 6, pushback: 15
+//     },
+//     specialDirectional: {
+//         startup: 3, active: 6, recovery: 47,
+//         invincible: [1, 6], blockstun: 17,
+//         hitbox: { offsetX: 60, offsetY: 60, width: 60, height: 70 },
+//         damage: 10, pushback: 22
+//     }
+// }
+
+// const dashData = {
+//     forward: { recovery: 16, distance: 150 },
+//     backward: { recovery: 22, distance: 150, invincible: [1, 4] }
+// }
+
+// const sprite = {
+//     "Evil-Ryu": {
+//         idle: frameRange("Evil-Ryu", 0, 5),
+//         walkForward: frameRange("Evil-Ryu", 6, 9),
+//         walkBackward: frameRange("Evil-Ryu", 6, 9),
+//         normalDirectional: frameRange("Evil-Ryu", 38, 39) ,
+//         normalNeutral: frameRange("Evil-Ryu", 46, 47)
+//     }
+// }
 
 const backgroundImg = loadImage("data/Assets/background.png")
-
-const sprite = {
-    "Evil-Ryu": {
-        idle: frameRange("Evil-Ryu", 0, 5),
-        walkForward: frameRange("Evil-Ryu", 6, 9),
-        walkBackward: frameRange("Evil-Ryu", 6, 9),
-        normalDirectional: frameRange("Evil-Ryu", 38, 39) ,
-        normalNeutral: frameRange("Evil-Ryu", 46, 47)
-    }
-}
 
 // Aspect Ratio
 function resizeCanvas() {
@@ -260,14 +298,46 @@ function frameRange(character, start, end) {
 function updateSpriteFrame(character, dt) {
     let framesTable = sprite[character.name]
     let frames = framesTable ? framesTable[character.state] : null
+
+    if (character.state !== character.lastState) {
+        character.currentFrame = 0
+        character.frameTimer = 0
+        character.lastState = character.state
+    }
+
     if (!frames) {
         return
     }
-    character.frameTimer += dt * 60
-    if (character.frameTimer >= 6) {
-        character.frameTimer = 0
-        character.currentFrame = (character.currentFrame + 1) % frames.length
+
+    let isAttackState = (character.state === "normalNeutral" || character.state === "normalDirectional" ||
+                          character.state === "specialNeutral" || character.state === "specialDirectional")
+
+    if (isAttackState) {
+        let move = getMoveData(character.name, character.state)
+        let totalDuration = move.startup + move.active + move.recovery
+        let progress = character.attackTimer / totalDuration
+        let index = Math.floor(progress * frames.length)
+        if (index >= frames.length) {
+            index = frames.length - 1
+        }
+        character.currentFrame = index
+    } else {
+        character.frameTimer += dt * 60
+        if (character.frameTimer >= 6) {
+            character.frameTimer = 0
+            character.currentFrame = (character.currentFrame + 1) % frames.length
+        }
     }
+}
+
+function getCharacterScale(character) {
+    let framesTable = sprite[character.name]
+    let idleFrames = framesTable ? framesTable.idle : null
+    let referenceImg = idleFrames ? idleFrames[0] : null
+    if (referenceImg && referenceImg.complete && referenceImg.naturalHeight > 0) {
+        return size_y / referenceImg.naturalHeight
+    }
+    return null
 }
 
 function drawCharacter(character) {
@@ -281,11 +351,15 @@ function drawCharacter(character) {
         return
     }
 
-    let scale = size_y / img.naturalHeight
+    let scale = getCharacterScale(character)
+    if (!scale) {
+        scale = size_y / img.naturalHeight
+    }
+
     let drawWidth = img.naturalWidth * scale
-    let drawHeight = size_y
+    let drawHeight = img.naturalHeight * scale
     let drawX = character.x + (size_x - drawWidth) / 2
-    let drawY = character.y
+    let drawY = character.y + size_y - drawHeight
 
     ctx.save()
     if (character.facing === "left") {
@@ -317,7 +391,7 @@ function updateAttack(character, opponent, dt) {
     }
 
     character.attackTimer += dt * 60
-    let move = moveData[character.state]
+    let move = getMoveData(character.name, character.state)
     let phase = getAttackPhase(character, move)
 
     if (phase === "active" && character.hitConfirmed === false) {
@@ -463,33 +537,39 @@ function startDash(character, rawDirection, opponent) {
     let type
     if (estForward) {
         type = "forward"
+        character.state = "dashForward"
     } else {
         type = "backward"
+        character.state = "dashBackward"
     }
 
     character.isDashing = true
     character.dashTimer = 0
     character.dashType = type
 
-    let signe
     if (rawDirection === "right") {
-        signe = 1
+        character.dashSign = 1
     } else {
-        signe = -1
+        character.dashSign = -1
     }
-
-    character.x += signe * dashData[type].distance
-    clampPosition(character, opponent)
 }
 
-function updateDash(character, dt) {
+function updateDash(character, opponent, dt) {
     if (character.isDashing == false) {
         return
     }
+
+    let data = dashData[character.dashType]
+    let speedPerFrame = data.distance / data.recovery
+
+    character.x += character.dashSign * speedPerFrame * dt * 60
+    clampPosition(character, opponent)
+
     character.dashTimer += dt * 60
-    if (character.dashTimer >= dashData[character.dashType].recovery) {
+    if (character.dashTimer >= data.recovery) {
         character.isDashing = false
         character.dashTimer = 0
+        character.state = "idle"
     }
 }
 
@@ -535,8 +615,8 @@ function ScreenRefresh(timestamp) {
     }
     updateFacing()
 
-    updateDash(p1, dt)
-    updateDash(p2, dt)
+    updateDash(p1, p2, dt)
+    updateDash(p2, p1, dt)
     updateAttack(p1, p2, dt)
     updateAttack(p2, p1, dt)
     checkBlocking(p1)
@@ -558,12 +638,12 @@ function ScreenRefresh(timestamp) {
     drawCharacter(p2)
 
     // DEBUG CHARACTER DATA 
-    debugPrint(p1, "p1", 10, 20)
-    debugPrint(p2, "p2", canvas.width - 250, 20)
+    // debugPrint(p1, "p1", 10, 20)
+    // debugPrint(p2, "p2", canvas.width - 250, 20)
 
     // DEBUG HITBOX
     if (p1.isAttacking) {
-        let move = moveData[p1.state]
+        let move = getMoveData(p1.name, p1.state)
         let phase = getAttackPhase(p1, move)
         if (phase === "active") {
             let hitbox = getHitboxPosition(p1, move)
@@ -577,7 +657,7 @@ function ScreenRefresh(timestamp) {
 
 // State machine
 function checkState(character, opponent) {
-    if (character.isAttacking) {
+    if (character.isAttacking || character.isDashing) {
         return
     }
 
@@ -599,7 +679,7 @@ function debugPrint(character, label, startX, startY) {
     ctx.fillStyle = "red"
     ctx.font = "16px monospace"
     let y = startY
-    for (let key in character) {console.lo
+    for (let key in character) {
         let value = character[key]
         if (typeof value === "number") {
             value = value.toFixed(1)
@@ -610,7 +690,10 @@ function debugPrint(character, label, startX, startY) {
 }
 
 // Main
-function main() {
+async function main() {
+    await loadGameData()
+    sprite = buildSpriteTable()
+    dashData = frameData.dashData
     requestAnimationFrame(ScreenRefresh)
 }
 
