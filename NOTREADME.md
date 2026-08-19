@@ -19,9 +19,7 @@ Installer pinia pour g'erer l'authentification (savoir si le sign-in a réussi, 
 Interfaces à faire :
 - chat
 - user pseudo (infos sur l'user)
-- options
-	- audio
-	- keybinding
-	- crédits
-- Multi (host / join)
+- keybinding
+- crédits
+-  host + join
 

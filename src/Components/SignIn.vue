@@ -26,7 +26,7 @@
 						<a href="#">Forgot Password ?</a>
 					</div>
 					<div class="submit">
-						<button type="submit">Login</button>
+						<AppButton type="submit">Login</AppButton>
 					</div>
 					<div class="signup-link">
 						<p>Don't have an account ? <a href="#">Sign up</a></p>

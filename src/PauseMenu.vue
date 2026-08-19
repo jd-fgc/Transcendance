@@ -1,21 +1,46 @@
+<!-- JS -->
+
 <script setup>
 	import { ref } from 'vue'
-	const message = ref('test')
+	import AppButton from './Components/AppButton.vue'
 </script>
 
+<!-- HTML -->
+
 <template>
-  <div class="boite">
-    <h1>{{ message }}</h1>
-  </div>
+
+<!-- LOGO -->
+
+	<h1>PAUSE</h1>
+
+<!-- Menu buttons -->
+
+	<div class="buttons">
+		<AppButton variant="secondary">Resume</AppButton>
+		<AppButton variant="secondary">Options</AppButton>
+		<AppButton variant="secondary">Menu</AppButton>
+	</div>
+
 </template>
 
 <style scoped>
-.boite {
-  background-color: #e22222;
-  padding: 5px;
-  border-radius: 15px;
-}
-h1 {
-color: #42b883;
-}
+
+/* LOGO */
+
+	h1 {
+		color: #000000;
+		text-align: center;
+	}
+
+/* Menu buttons */
+
+	.buttons {
+		display: grid;
+		grid-template-columns: repeat(1, 115px);
+		grid-gap: 20px;
+		grid-auto-rows: minmax(75px, auto);
+		place-content: center;
+		min-height: 83vh;
+	}
+
 </style>

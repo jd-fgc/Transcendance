@@ -8,8 +8,10 @@
 	import AppButton from './Components/AppButton.vue'
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
+	import User from './Components/User.vue'
 	const showChat = ref(false)
 	const showModalIn = ref(false)
+	const showUser = ref(false)
 </script>
 
 <!-- HTML -->
@@ -18,13 +20,13 @@
 
 <!-- LOGO -->
 
-	<h1>LOGO</h1>
+	<h1>料理</h1>
 
 <!-- Menu buttons -->
 
 	<div class="buttons">
 		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'">Arcade mode</AppButton>
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'">Multiplayer</AppButton>
+		<AppButton variant="secondary">Multiplayer</AppButton>
 		<AppButton variant="secondary">Training</AppButton>
 		<AppButton variant="secondary">Options</AppButton>
 		<AppButton v-if="isLoggedIn" variant="secondary">Logout</AppButton>
@@ -42,7 +44,10 @@
 <!-- Sign in and sign up buttons -->
 
 	<div class="sign">
-		<AppButton v-if="isLoggedIn" variant="secondary">user pseudo</AppButton>
+		<div v-if="isLoggedIn">
+		<AppButton variant="secondary" @click="showUser = true">user pseudo</AppButton>
+		<User title="user pseudo" v-if="showUser" @close="showUser = false"></User>
+		</div>
 		<div v-else>
 			<AppButton variant="secondary" @click="showModalIn = true">sign in</AppButton>
 			<SignIn title="SIGN IN" v-if="showModalIn" @close="showModalIn = false"></SignIn>
@@ -58,6 +63,7 @@
 	h1 {
 		color: #000000;
 		text-align: center;
+		font-size: 60px;
 	}
 
 /* Menu buttons */
@@ -68,7 +74,7 @@
 		grid-gap: 20px;
 		grid-auto-rows: minmax(75px, auto);
 		place-content: center;
-		min-height: 83vh;
+		min-height: 72vh;
 	}
 
 /* <!-- Sign in and sign up buttons --> */
