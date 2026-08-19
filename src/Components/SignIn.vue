@@ -12,6 +12,7 @@
 <template>
 	<div class="modal-overlay" @click.self="emit('close')">
 		<div class="modal-content">
+			<template v-if="!showModalUp">
 			<div class="modal-header">
 				<h1 class="modal-title">{{ title }}</h1>
 			</div>
@@ -37,6 +38,8 @@
 					</div>
 				</form>
 			</div>
+			</template>
+			<SignUp v-else @close="emit('close')" />
 		</div>
 	</div>
 </template>

@@ -11,7 +11,7 @@
 	<div class="modal-overlay" @click.self="emit('close')">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h1 class="modal-title">{{ title }}</h1>
+				<h1 class="modal-title">SIGN UP</h1>
 			</div>
 			<div class="modal-body">
 				<form action="#" class="login-form">
