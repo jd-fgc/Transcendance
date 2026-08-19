@@ -1,0 +1,164 @@
+{
+  "Evil-Ryu": {
+    "totalFrames": 109,
+    "sourceFolder": "data/Assets/Evil-Ryu/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "Chun-Li": {
+    "totalFrames": 149,
+    "sourceFolder": "data/Assets/Chun-Li/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "Haohmaru": {
+    "totalFrames": 113,
+    "sourceFolder": "data/Assets/Haohmaru/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "M-Bison": {
+    "totalFrames": 87,
+    "sourceFolder": "data/Assets/M-Bison/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "Mai": {
+    "totalFrames": 122,
+    "sourceFolder": "data/Assets/Mai/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "Sakura": {
+    "totalFrames": 117,
+    "sourceFolder": "data/Assets/Sakura/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "Shermie": {
+    "totalFrames": 170,
+    "sourceFolder": "data/Assets/Shermie/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "Terry": {
+    "totalFrames": 134,
+    "sourceFolder": "data/Assets/Terry/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  },
+  "Zangief": {
+    "totalFrames": 109,
+    "sourceFolder": "data/Assets/Zangief/",
+    "animations": {
+      "idle": null,
+      "walkForward": null,
+      "walkBackward": null,
+      "normalNeutral": null,
+      "normalDirectional": null,
+      "specialNeutral": null,
+      "specialDirectional": null,
+      "hitstun": null,
+      "blockstun": null,
+      "dashForward": null,
+      "dashBackward": null,
+      "ko": null
+    }
+  }
+}
