@@ -22,6 +22,7 @@ Interfaces à faire :
 - keybinding
 - crédits
 -  host + join
+- SIGN UP
 
 Se renseigner vue.js :
 - arrow function ?

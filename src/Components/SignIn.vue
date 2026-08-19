@@ -1,9 +1,12 @@
 <script setup>
+	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
 	defineProps({
 	title: { type: String, required: true }
 	})
+	import SignUp from './SignUp.vue';
 	const emit = defineEmits(['close'])
+	const showModalUp = ref(false)
 </script>
 
 <template>
@@ -15,7 +18,7 @@
 			<div class="modal-body">
 				<form action="#" class="login-form">
 					<div class="field">
-						<label for="login">Email or Phone</label>
+						<label for="login">Email</label>
 						<input id="login" type="text" required>
 					</div>
 					<div class="field">
@@ -29,7 +32,8 @@
 						<AppButton type="submit">Login</AppButton>
 					</div>
 					<div class="signup-link">
-						<p>Don't have an account ? <a href="#">Sign up</a></p>
+						<p>Don't have an account ? <AppButton type="button" variant="secondary" @click="showModalUp = true">Sign up</AppButton></p>
+						<SignUp title="SIGN UP" v-if="showModalUp" @close="showModalUp = false"></SignUp>
 					</div>
 				</form>
 			</div>
@@ -143,10 +147,17 @@
 		transform: translateY(0);
 	}
 
-	.signup-link {
+	.signup-link p {
 		text-align: center;
-		margin-top: 50px;
+		margin-top: 60px;
 		font-size: 14px;
+	}
+
+	.signup-link button {
+		font-size: 14px;
+		height: 25px;
+		width: 75px;
+		margin-top: 10px;
 	}
 
 </style>

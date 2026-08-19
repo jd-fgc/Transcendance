@@ -9,6 +9,7 @@
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
 	import User from './Components/User.vue'
+	import SignUp from './Components/SignUp.vue'
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 	const showUser = ref(false)

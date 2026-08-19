@@ -10,6 +10,7 @@ import Options from './Options.vue'
 import Audio from './Audio.vue'
 import Multiplayer from './Multiplayer.vue'
 import Arcade from './Arcade.vue'
+import SignUp from './Components/SignUp.vue'
 
 export default {
 	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer, Arcade },
@@ -18,7 +19,7 @@ export default {
 			actual_screen: 'mainmenu',
 			on_pause: false,
 			backend_datas: {},
-			isLoggedIn: true
+			isLoggedIn: false
 		}
 	},
 	methods: {
