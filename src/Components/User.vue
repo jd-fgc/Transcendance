@@ -47,7 +47,7 @@
 
 	.modal-title {
 		color: black;
-		font-size: 35px;
+		font-size: 20px;
 		margin: 0;
 	}
 

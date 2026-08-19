@@ -14,12 +14,15 @@ Se renseigner sur les **components** en .vue
 
 Voir pour les API
 
-Installer pinia pour g'erer l'authentification (savoir si le sign-in a réussi, afficher le pseudo de l'utilisateur ailleurs dans l'app)...
+Installer pinia pour gérer l'authentification (savoir si le sign-in a réussi, afficher le pseudo de l'utilisateur ailleurs dans l'app)...
 
 Interfaces à faire :
 - chat
-- user pseudo (infos sur l'user)
+- user pseudo (infos sur l'user) -> stats win lose, choix d'avatar vite fait
 - keybinding
 - crédits
 -  host + join
 
+Se renseigner vue.js :
+- arrow function ?
+- bundler ?
