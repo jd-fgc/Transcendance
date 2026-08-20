@@ -1,10 +1,53 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
+
 	defineProps({
 	title: { type: String, required: true }
 	})
 	const emit = defineEmits(['close'])
+
+	const email = ref('')
+	const password = ref('')
+	const confirmpassword = ref('')
+	const username = ref('')
+	const errorMsg = ref('')
+
+	async function fetchSubmit() {
+		errorMsg.value = ''
+
+		if (password.value !== confirmpassword.value) {
+			errorMsg.value = "Invalid passwords"
+			return
+		}
+
+		try {
+			const r = await fetch(import.meta.env.VITE_API_URL + "api/auth/register", {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({email: email.value,
+										password: password.value,
+										username: username.value})
+			})
+
+			let data
+			try {
+				data = await r.json()
+			} catch {
+				throw new Error(`Invalid server response (status ${r.status})`)
+			}
+
+			if (!r.ok) {
+				throw new Error(data.error || "Unknown error")
+			}
+
+			localStorage.setItem('token', data.token)
+			localStorage.setItem('refreshtoken', data.refreshtoken)
+			emit('close')
+			} catch (err) {
+				errorMsg.value = err.message
+			}
+	}
 </script>
 
 <template>
@@ -14,23 +57,24 @@
 				<h1 class="modal-title">SIGN UP</h1>
 			</div>
 			<div class="modal-body">
-				<form action="#" class="login-form">
+				<form class="sign-up-form" @submit.prevent="fetchSubmit">
 					<div class="field">
-						<label for="login">Email</label>
-						<input id="login" type="text" required>
+						<label for="email">Email</label>
+						<input id="email" v-model="email" type="text" required>
 					</div>
 					<div class="field">
 						<label for="password">Password</label>
-						<input id="password" type="password" required>
+						<input id="password" v-model="password" type="password" required>
 					</div>
 					<div class="field">
-						<label for="password">Confirm Password</label>
-						<input id="password" type="password" required>
+						<label for="confirmpassword">Confirm Password</label>
+						<input id="confirmpassword" v-model="confirmpassword" type="password" required>
 					</div>
 					<div class="field">
-						<label for="pseudo">Pseudo</label>
-						<input id="pseudo" type="text" required>
+						<label for="username">Pseudo</label>
+						<input id="username" v-model="username" type="username" required>
 					</div>
+					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">
 						<AppButton type="submit">Submit</AppButton>
 					</div>
