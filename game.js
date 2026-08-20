@@ -26,7 +26,9 @@ class Character {
         this.isGuardBroken = false 
         this.currentFrame = 0
         this.frameTimer = 0
-        this.name = "" 
+        this.name = ""
+        this.roundsWon = 0
+        this.matchesWon = 0
     }
 }
 
@@ -37,12 +39,19 @@ let ctx = canvas.getContext("2d")
 ctx.imageSmoothingEnabled = false
 const aspectRatio = 1280 / 720
 let dt = 0
-const p1 = new Character(canvas.width/3, 720-2*size_y)
-const p2 = new Character(2*canvas.width/3, 720-2*size_y)
-p1.name = "Zangief"
-p2.name = "Terry"
 let lastFrame = 0
+let roundOver = false
+let roundWinner = null
+
+const ROUNDS_TO_WIN = 3
+const p1StartX = canvas.width/3
+const p2StartX = 2*canvas.width/3
+
+const p1 = new Character(p1StartX, 720-2*size_y)
+const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
+p1.name = "Haohmaru"
+p2.name = "Terry"
 
 // Load data 
 let frameData = null
@@ -79,8 +88,6 @@ function buildSpriteTable() {
     }
     return table
 }
-
-const backgroundImg = loadImage("data/Assets/background.png")
 
 // Aspect Ratio
 function resizeCanvas() {
@@ -351,6 +358,8 @@ function updateAttack(character, opponent, dt) {
     character.attackTimer += dt * 60
     let move = getMoveData(character.name, character.state)
     let phase = getAttackPhase(character, move)
+    let roundOver = false
+    let roundWinner = null
 
     if (phase === "active" && character.hitConfirmed === false) {
         let hitbox = getHitboxPosition(character, move)
@@ -372,7 +381,8 @@ function updateAttack(character, opponent, dt) {
                 opponent.stunTimer = move.blockstun
             } else {
                 if (isMoveSpecial) {
-                    // KO / mort
+                    roundOver = true
+                    roundWinner = character
                 } else {
                     opponent.isStunned = true
                     opponent.stunTimer = move.hitstun
@@ -430,6 +440,10 @@ function checkCollision(boxA, boxB) {
 }
 
 function checkBlocking(character) {
+    if (character.isGuardBroken) {
+        character.isBlocking = false
+        return
+    }
     if (character.facing === "right" && character.left) {
         character.isBlocking = true
     } else if (character.facing === "left" && character.right) {
@@ -549,10 +563,71 @@ function clampPosition(player, opponent) {
     }
 }
 
+const backgroundImg = loadImage("data/Assets/UI/background.png")
+const shieldIcon = loadImage("data/Assets/UI/Shield.png")
+const roundEmptyIcon = loadImage("data/Assets/UI/coche.png")
+const roundFullIcon = loadImage("data/Assets/UI/coche_pleine.png")
+
+const stages = loadStages(7)
+let currentBackground = null
+
+
 function loadImage(path) {
     let img = new Image()
     img.src = path
     return img
+}
+
+function drawIconRow(icon, count, startX, y, spacing, iconSize) {
+    for (let i = 0; i < count; i++) {
+        let x = startX + i * spacing
+        ctx.drawImage(icon, x, y, iconSize, iconSize)
+    }
+}
+
+function drawRoundIcons(roundsWon, startX, y, spacing, iconSize) {
+    for (let i = 0; i < ROUNDS_TO_WIN; i++) {
+        let icon = i < roundsWon ? roundFullIcon : roundEmptyIcon
+        let x = startX + i * spacing
+        ctx.drawImage(icon, x, y, iconSize, iconSize)
+    }
+}
+
+function loadStages(count) {
+    let stages = []
+    for (let i = 1; i <= count; i++) {
+        stages.push(loadImage(`data/Assets/Stages/stage_${i}.png`))
+    }
+    return stages
+}
+
+function pickRandomStage() {
+    let index = Math.floor(Math.random() * stages.length)
+    currentBackground = stages[index]
+}
+
+function endRound(winner, loser) {
+    winner.roundsWon += 1
+    if (winner.roundsWon >= ROUNDS_TO_WIN) {
+        winner.matchesWon += 1
+        winner.roundsWon = 0
+        loser.roundsWon = 0
+    }
+    resetForRound(p1, p1StartX)
+    resetForRound(p2, p2StartX)
+}
+
+function resetForRound(character, startX) {
+    character.x = startX
+    character.shields = 3
+    character.isGuardBroken = false
+    character.isAttacking = false
+    character.isStunned = false
+    character.isDashing = false
+    character.isBlocking = false
+    character.state = "idle"
+    character.hitConfirmed = false
+    character.canCancel = false
 }
 
 // Refresh screen
@@ -560,16 +635,28 @@ function ScreenRefresh(timestamp) {
     if (!lastFrame) {
         lastFrame = timestamp
     }
+
+    if (roundOver) {
+        endRound(roundWinner, roundWinner === p1 ? p2 : p1)
+        roundOver = false
+        roundWinner = null
+    }
+
     const deltaTime = (timestamp - lastFrame) / 1000
     dt = deltaTime 
     lastFrame = timestamp
+
     ctx.fillStyle = "white"
-    if (backgroundImg.complete) {
-        ctx.fillRect(0, 0, canvas.width, canvas.height)
-        ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height)
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    if (currentBackground && currentBackground.complete) {
+        ctx.drawImage(currentBackground, 0, 65, 1280, 480)
     } else {
         ctx.fillStyle = "white"
         ctx.fillRect(0, 0, canvas.width, canvas.height)
+    }
+
+    if (backgroundImg.complete) {
+        ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height)
     }
     updateFacing()
 
@@ -594,6 +681,12 @@ function ScreenRefresh(timestamp) {
     p2.fallbackColor = "gray"
     drawCharacter(p1)
     drawCharacter(p2)
+
+    drawIconRow(shieldIcon, p1.shields, 250, canvas.height - 120, 55, 45)
+    drawIconRow(shieldIcon, p2.shields, canvas.width - 400, canvas.height - 120, 55, 45)
+
+    drawRoundIcons(p1.roundsWon, canvas.width/2 - 390, 660, 55, 45)
+    drawRoundIcons(p2.roundsWon, canvas.width/2 + 240, 660, 55, 45)
 
     // DEBUG CHARACTER DATA 
     // debugPrint(p1, "p1", 10, 20)
@@ -650,6 +743,7 @@ function debugPrint(character, label, startX, startY) {
 // Main
 async function main() {
     await loadGameData()
+    pickRandomStage()
     sprite = buildSpriteTable()
     dashData = frameData.dashData
     requestAnimationFrame(ScreenRefresh)
