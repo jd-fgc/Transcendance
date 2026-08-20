@@ -1,0 +1,14 @@
+{
+  "name": "ft_transcendence",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend",
+    "game",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  }
+}
