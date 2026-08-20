@@ -2,10 +2,10 @@
   "name": "ft_transcendence",
   "private": true,
   "workspaces": [
-    "backend",
+    "backend/app",
     "game",
     "shared",
-    "frontend"
+    "frontend/app"
   ],
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",

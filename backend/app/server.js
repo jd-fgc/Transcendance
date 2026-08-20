@@ -2,6 +2,7 @@ import Fastify from 'fastify'
 import jwt from '@fastify/jwt'
 import dotenv from 'dotenv';
 import path from 'path';
+import cors from '@fastify/cors'
 
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
@@ -21,6 +22,12 @@ const fastify = Fastify({
 fastify.register(jwt, {
   secret: process.env.JWT_SECRET
 })
+
+fastify.register(cors, {
+  origin: true
+})
+
+
 fastify.register(authRoutes, { prefix: "/api/auth"})
 fastify.register(userRoutes, { prefix: '/api/users' })
 // fastify.register(friendRoutes, { prefix: "/api/"})
