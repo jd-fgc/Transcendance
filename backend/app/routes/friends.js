@@ -40,7 +40,7 @@ export default async function friendsRoutes(fastify, opts) {
         const { id } = request.params
         
     })
-    // fastify.delele('/:id', async (request, reply) => {})
+    // fastify.delete('/:id', async (request, reply) => {})
     // fastify.get('/requests', async (request, reply) => {})
-    // fastify.post('/:id/accept', async (request, reply) => {})
+    // fastify.post('/accept/:id', async (request, reply) => {})
 }

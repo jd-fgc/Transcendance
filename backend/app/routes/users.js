@@ -26,7 +26,7 @@ export default async function userRoutes(fastify, opts) {
     return safe_users
   })
 
-  fastify.put('/:id', async (request, reply) => {
+  fastify.put('/:id', { preHandler: [fastify.authenticate]} , async (request, reply) => {
     const { id } = request.params;
     const { email, password } = request.body;
     const hashpwd = await bcrypt.hash(password, 10)
