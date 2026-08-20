@@ -47,6 +47,7 @@ services:
       - ./backend/app:/app
     ports:
       - "3000:3000"
+      - "5555:5555"
     # Pas de port publié : le frontend (nginx) fait office de reverse-proxy
     # vers backend:3000 en interne. Rien n'accède au backend directement.
 
