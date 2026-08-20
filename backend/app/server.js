@@ -1,6 +1,8 @@
 import Fastify from 'fastify'
 import jwt from '@fastify/jwt'
-
+import dotenv from 'dotenv';
+import path from 'path';
+import cors from '@fastify/cors'
 
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
@@ -10,6 +12,7 @@ import games from './routes/games.js'
 import prisma from './lib/prisma.js'
 
 
+dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
 const fastify = Fastify({
   logger: true,
@@ -19,6 +22,12 @@ const fastify = Fastify({
 fastify.register(jwt, {
   secret: process.env.JWT_SECRET
 })
+
+fastify.register(cors, {
+  origin: true
+})
+
+
 fastify.register(authRoutes, { prefix: "/api/auth"})
 fastify.register(userRoutes, { prefix: '/api/users' })
 // fastify.register(friendRoutes, { prefix: "/api/"})
@@ -35,7 +44,7 @@ fastify.decorate('authenticate', async function (request, reply) {
   })
 
 try {
-    await fastify.listen({ port: 3000 })
+    await fastify.listen({ port: 3000, host: '0.0.0.0'})
   } catch (err) {
     fastify.log.error(err)
     process.exit(1)

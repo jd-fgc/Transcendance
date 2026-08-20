@@ -41,5 +41,3 @@ luac.out
 
 node_modules/
 .env
-generated/
-
