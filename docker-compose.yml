@@ -1,0 +1,11 @@
+services:
+  data_base:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: transcendence_user
+      POSTGRES_PASSWORD: transcendence_password
+      POSTGRES_DB: transcendence_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
