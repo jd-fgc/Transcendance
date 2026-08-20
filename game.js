@@ -31,15 +31,15 @@ class Character {
 }
 
 const canvas = document.getElementById("game")
-let size_x = 32*3 / Math.floor(canvas.width/1280)
-let size_y = 32*7 / Math.floor(canvas.height/720)
+let size_x = 32*2.5 / Math.floor(canvas.width/1280)
+let size_y = 32*6.5 / Math.floor(canvas.height/720)
 let ctx = canvas.getContext("2d")
 ctx.imageSmoothingEnabled = false
 const aspectRatio = 1280 / 720
 let dt = 0
 const p1 = new Character(canvas.width/3, 720-2*size_y)
 const p2 = new Character(2*canvas.width/3, 720-2*size_y)
-p1.name = "Chun-Li"
+p1.name = "Zangief"
 p2.name = "Terry"
 let lastFrame = 0
 const spdPerSec = 100
@@ -79,48 +79,6 @@ function buildSpriteTable() {
     }
     return table
 }
-
-// const moveData = {
-//     normalNeutral: {
-//         startup: 5, active: 2, recovery: 16,
-//         hitstun: 15, blockstun: 13,
-//         hitbox: { offsetX: 90, offsetY: 142, width: 100, height: 50 },
-//         damage: 3, pushback: 8
-//     },
-//     normalDirectional: {
-//         startup: 4, active: 3, recovery: 15,
-//         hitstun: 14, blockstun: 12,
-//         hitbox: { offsetX: 80, offsetY: 100, width: 70, height: 50 },
-//         damage: 4, pushback: 10
-//     },
-//     specialNeutral: {
-//         startup: 12, active: 4, recovery: 29,
-//         blockstun: 19,
-//         hitbox: { offsetX: 90, offsetY: 40, width: 120, height: 60 },
-//         damage: 6, pushback: 15
-//     },
-//     specialDirectional: {
-//         startup: 3, active: 6, recovery: 47,
-//         invincible: [1, 6], blockstun: 17,
-//         hitbox: { offsetX: 60, offsetY: 60, width: 60, height: 70 },
-//         damage: 10, pushback: 22
-//     }
-// }
-
-// const dashData = {
-//     forward: { recovery: 16, distance: 150 },
-//     backward: { recovery: 22, distance: 150, invincible: [1, 4] }
-// }
-
-// const sprite = {
-//     "Evil-Ryu": {
-//         idle: frameRange("Evil-Ryu", 0, 5),
-//         walkForward: frameRange("Evil-Ryu", 6, 9),
-//         walkBackward: frameRange("Evil-Ryu", 6, 9),
-//         normalDirectional: frameRange("Evil-Ryu", 38, 39) ,
-//         normalNeutral: frameRange("Evil-Ryu", 46, 47)
-//     }
-// }
 
 const backgroundImg = loadImage("data/Assets/background.png")
 

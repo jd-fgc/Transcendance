@@ -244,8 +244,8 @@
       "specialNeutral": {
         "displayName": "Haru Ichiban",
         "startup": 8,
-        "active": 4,
-        "recovery": 11,
+        "active": 8,
+        "recovery": 25,
         "blockstun": 6,
         "hitbox": {
           "offsetX": 85,
