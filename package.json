@@ -2,10 +2,10 @@
   "name": "ft_transcendence",
   "private": true,
   "workspaces": [
-    "frontend",
     "backend",
     "game",
-    "shared"
+    "shared",
+    "frontend"
   ],
   "scripts": {
     "dev": "npm run dev --workspaces --if-present",

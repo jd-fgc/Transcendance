@@ -1,6 +1,7 @@
 import Fastify from 'fastify'
 import jwt from '@fastify/jwt'
-
+import dotenv from 'dotenv';
+import path from 'path';
 
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
@@ -10,6 +11,7 @@ import games from './routes/games.js'
 import prisma from './lib/prisma.js'
 
 
+dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
 const fastify = Fastify({
   logger: true,
