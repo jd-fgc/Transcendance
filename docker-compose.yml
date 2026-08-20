@@ -2,6 +2,8 @@ services:
   data_base:
     image: postgres:16
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       POSTGRES_USER: transcendence_user
       POSTGRES_PASSWORD: transcendence_password
@@ -33,12 +35,18 @@ services:
     depends_on:
       data_base:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-transcendence_user}:${POSTGRES_PASSWORD:-transcendence_password}@data_base:5432/${POSTGRES_DB:-transcendence_db}?schema=public
+      DATABASE_URL: postgresql://transcendence_user:transcendence_password@data_base:5432/transcendence_db?schema=public
       JWT_SECRET: ${JWT_SECRET}
       NODE_ENV: production
     networks:
       - transcendence_net
+    volumes:
+      - ./backend/app:/app
+    ports:
+      - "3000:3000"
     # Pas de port publié : le frontend (nginx) fait office de reverse-proxy
     # vers backend:3000 en interne. Rien n'accède au backend directement.
 
@@ -50,12 +58,16 @@ services:
         VITE_API_URL: ${VITE_API_URL:-/api}
     container_name: transcendence_frontend
     restart: unless-stopped
+    env_file:
+      - .env
     depends_on:
       - backend
     ports:
-      - "8080:80"
+      - "5173:5173"
     networks:
       - transcendence_net
+    volumes:
+      - "./frontend/app:/app"
 
 networks:
   transcendence_net:

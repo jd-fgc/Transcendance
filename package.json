@@ -18,5 +18,8 @@
   },
   "devDependencies": {
     "concurrently": "^10.0.5"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.0"
   }
 }
