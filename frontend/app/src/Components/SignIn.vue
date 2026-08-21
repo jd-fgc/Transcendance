@@ -1,12 +1,46 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
+
 	defineProps({
 	title: { type: String, required: true }
 	})
 	import SignUp from './SignUp.vue';
+
 	const emit = defineEmits(['close'])
+
 	const showModalUp = ref(false)
+	const email = ref('')
+	const password = ref('')
+	const errorMsg = ref('')
+
+	async function fetchLogin() {
+		errorMsg.value = ''
+
+		try {
+			const r = await fetch(import.meta.env.VITE_API_URL + "api/auth/login", {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({email: email.value,
+									  password: password.value})
+			})
+			let data
+			try {
+				data = await r.json()
+			} catch {
+				throw new Error(`Invalid server response (status ${r.status})`)
+			}
+			if (!r.ok) {
+				throw new Error(data.error || "Unknown error")
+			}
+
+			localStorage.setItem('token', data.token)
+			localStorage.setItem('refreshtoken', data.refreshtoken)
+			emit('close')
+		} catch (err) {
+			errorMsg.value = err.message
+		}
+	}
 </script>
 
 <template>
@@ -17,20 +51,21 @@
 				<h1 class="modal-title">{{ title }}</h1>
 			</div>
 			<div class="modal-body">
-				<form action="#" class="login-form">
+				<form class="login-form" @submit.prevent="fetchLogin">
 					<div class="field">
-						<label for="login">Email</label>
-						<input id="login" type="text" required>
+						<label for="email">Email</label>
+						<input id="email" v-model="email" type="text" required>
 					</div>
 					<div class="field">
 						<label for="password">Password</label>
-						<input id="password" type="password" required>
+						<input id="password" v-model="password" type="password" required>
 					</div>
 					<div class="forgot-pass">
 						<a href="#">Forgot Password ?</a>
 					</div>
+					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">
-						<AppButton type="submit">Login</AppButton>
+						<AppButton type="submit">Submit</AppButton>
 					</div>
 					<div class="signup-link">
 						<p>Don't have an account ? <AppButton type="button" variant="secondary" @click="showModalUp = true">Sign up</AppButton></p>
@@ -130,7 +165,7 @@
 
 	.submit button {
 		height: 35px;
-		width: 80px;
+		width: 90px;
 		background: #f7f6fb;
 		background-size: 100%;
 		color: rgb(0, 0, 0);
