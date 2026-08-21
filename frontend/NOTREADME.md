@@ -16,14 +16,6 @@ Voir pour les API
 
 Installer pinia pour gérer l'authentification (savoir si le sign-in a réussi, afficher le pseudo de l'utilisateur ailleurs dans l'app)...
 
-Interfaces à faire :
-- chat
-- user pseudo (infos sur l'user) -> stats win lose, choix d'avatar vite fait
-- keybinding
-- crédits
--  host + join
-- SIGN UP
-
-Se renseigner vue.js :
-- arrow function ?
-- bundler ?
+- pour l'user pseudo voir le todo d'ethann
+- installer pinia
+- instaurer la verif de si ya un token ou pas (automatisation)
