@@ -10,11 +10,13 @@
 	import Chat from './Components/Chat.vue'
 	import User from './Components/User.vue'
 	import SignUp from './Components/SignUp.vue'
+	import { useTokenStore } from './Stores/token.js'
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 	const showUser = ref(false)
 
 	const errorMsg = ref('')
+	const TokenStore = useTokenStore()
 
 	async function fetchLogout() {
 		errorMsg.value = ''
@@ -34,9 +36,7 @@
 			if (!r.ok) {
 				throw new Error(data.error || "Unknown error")
 			}
-
-			localStorage.removeItem('token')
-			localStorage.removeItem('refreshtoken')
+			TokenStore.disconnect()
 		} catch (err) {
 			errorMsg.value = err.message
 		}

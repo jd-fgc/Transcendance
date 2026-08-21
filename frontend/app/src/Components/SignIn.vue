@@ -1,6 +1,7 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
+	import { useTokenStore } from '../Stores/token.js'
 
 	defineProps({
 	title: { type: String, required: true }
@@ -13,6 +14,7 @@
 	const email = ref('')
 	const password = ref('')
 	const errorMsg = ref('')
+	const TokenStore = useTokenStore()
 
 	async function fetchLogin() {
 		errorMsg.value = ''
@@ -33,9 +35,7 @@
 			if (!r.ok) {
 				throw new Error(data.error || "Unknown error")
 			}
-
-			localStorage.setItem('token', data.token)
-			localStorage.setItem('refreshtoken', data.refreshtoken)
+			TokenStore.connect(data)
 			emit('close')
 		} catch (err) {
 			errorMsg.value = err.message

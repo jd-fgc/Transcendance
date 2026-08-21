@@ -7,6 +7,7 @@ import Options from './Options.vue'
 import Audio from './Audio.vue'
 import Multiplayer from './Multiplayer.vue'
 import Arcade from './Arcade.vue'
+import { useTokenStore } from './Stores/token.js'
 
 export default {
 	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer, Arcade },
@@ -14,12 +15,13 @@ export default {
 		return {
 			actual_screen: 'mainmenu',
 			on_pause: false,
-			backend_datas: {}
+			backend_datas: {},
+			TokenStore: useTokenStore()
 		}
 	},
 	computed: {
 		isLoggedIn() {
-			return !!localStorage.getItem('token')
+			return !!this.TokenStore.token
 		}
 	},
 	methods: {
