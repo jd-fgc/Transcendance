@@ -12,7 +12,7 @@ class Character {
         this.dashTimer = 0
         this.dashCooldown = 0
         this.dashType = null
-        this.state = ""
+        this.state = "idle"
         this.lastState = ""
         this.isAttacking = false
         this.attackTimer = 0
@@ -39,7 +39,7 @@ class Character {
 export
 const canvas = document.getElementById("game")
 export
-let size_x = 32*2.5 / Math.floor(canvas.width/1280)
+let size_x = 75*2.5 / Math.floor(canvas.width/1280)
 export
 let size_y = 32*6.5 / Math.floor(canvas.height/720)
 export
@@ -50,16 +50,23 @@ let dt = 0
 let lastFrame = 0
 let roundOver = false
 let roundWinner = null
+let inCountdown = false
+let countdownTimer = 0
+let koPause = false
+let koTimer = 0
+let pendingWinner = null
+let pendingLoser = null
 
 const ROUNDS_TO_WIN = 3
-const p1StartX = canvas.width/3
+const p1StartX = canvas.width/5
 const p2StartX = 2*canvas.width/3
 
 const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
-p1.name = "Chun-Li"
-p2.name = "Terry"
+const PUSHBOX_WIDTH = size_x * 0.5
+p1.name = "M-Bison"
+p2.name = "M-Bison"
 
 // Load data 
 let frameData = null
@@ -80,9 +87,9 @@ function getMoveData(characterName, moveName) {
     return frameData.characters[characterName][moveName]
 }
 
-function buildSpriteTable() {
+function buildSpriteTable(namesToLoad) {
     let table = {}
-    for (let charName in spriteData) {
+    for (let charName of namesToLoad) {
         table[charName] = {}
         let anims = spriteData[charName].animations
         for (let animName in anims) {
@@ -119,7 +126,7 @@ document.addEventListener("keydown", function(event) {
     // Player 1
     if (event.key === "a") {
         let now = performance.now()
-        if ((now - p1.lastLeftPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && p1.lastLeftPress > p1.lastRightPress) {
+        if ((now - p1.lastLeftPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && inCountdown === false && p1.lastLeftPress > p1.lastRightPress) {
             startDash(p1, "left", p2)
         }
         p1.lastLeftPress = now
@@ -128,14 +135,14 @@ document.addEventListener("keydown", function(event) {
 
     if (event.key === "d") {
         let now = performance.now()
-        if ((now - p1.lastRightPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && p1.lastLeftPress < p1.lastRightPress) {
+        if ((now - p1.lastRightPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && inCountdown === false && p1.lastLeftPress < p1.lastRightPress) {
             startDash(p1, "right", p2)
         }
         p1.lastRightPress = now
         p1.right = true
     }
 
-    if (event.key === " " && p1.isAttacking === false && p1.chargingAttack === false && p1.isDashing === false) {
+    if (event.key === " " && p1.isAttacking === false && p1.chargingAttack === false && p1.isDashing === false && inCountdown === false) {
         p1.chargingAttack = true
         p1.attackPressTime = performance.now()
     }
@@ -143,7 +150,7 @@ document.addEventListener("keydown", function(event) {
     // Player 2
     if (event.key === "ArrowLeft") {
         let now = performance.now()
-        if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && p2.lastLeftPress > p2.lastRightPress) {
+        if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && inCountdown === false && p2.lastLeftPress > p2.lastRightPress) {
             startDash(p2, "left", p1)
         }
         p2.lastLeftPress = now
@@ -152,14 +159,14 @@ document.addEventListener("keydown", function(event) {
 
     if (event.key === "ArrowRight") {
         let now = performance.now()
-        if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && p2.lastLeftPress < p2.lastRightPress) {
+        if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && inCountdown === false && p2.lastLeftPress < p2.lastRightPress) {
             startDash(p2, "right", p1)
         }
         p2.lastRightPress = now
         p2.right = true
     }
 
-    if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false && p2.isDashing === false) {
+    if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false && p2.isDashing === false && inCountdown === false) {
         p2.chargingAttack = true
         p2.attackPressTime = performance.now()
     }
@@ -269,6 +276,7 @@ function updateSpriteFrame(character, dt) {
 
     let isAttackState = (character.state === "normalNeutral" || character.state === "normalDirectional" ||
                           character.state === "specialNeutral" || character.state === "specialDirectional")
+    let isStunState = (character.state === "hitstun" || character.state === "blockstun" || character.state === "ko")
 
     if (isAttackState) {
         let move = getMoveData(character.name, character.state)
@@ -277,6 +285,21 @@ function updateSpriteFrame(character, dt) {
         let index = Math.floor(progress * frames.length)
         if (index >= frames.length) {
             index = frames.length - 1
+        }
+        character.currentFrame = index
+    } else if (isStunState) {
+        let progress
+        if (character.state === "ko") {
+            progress = 1 - (koTimer / 1.5)   // 2 = la durée totale de koPause
+        } else {
+            progress = 1 - (character.stunTimer / character.stunTotal)
+        }
+        let index = Math.floor(progress * frames.length)
+        if (index >= frames.length) {
+            index = frames.length - 1
+        }
+        if (index < 0) {
+            index = 0
         }
         character.currentFrame = index
     } else {
@@ -348,7 +371,7 @@ function updateAttack(character, opponent, dt) {
     if (character.isAttacking == false) {
         return
     }
-
+    
     character.attackTimer += dt * 60
     let move = getMoveData(character.name, character.state)
     if (!move) {
@@ -356,17 +379,26 @@ function updateAttack(character, opponent, dt) {
         return
     }
     let phase = getAttackPhase(character, move)
-
+    
     if (phase === "active" && character.hitConfirmed === false) {
         let hitbox = getHitboxPosition(character, move)
-        let opponentBox = { x: opponent.x, y: opponent.y, width: size_x, height: size_y }
-
+        let opponentBox = getOpponentHurtbox(opponent)
+        
+        console.log(character.name, "- hitbox:", JSON.stringify(hitbox))
+        console.log(character.name, "| x:", character.x, "| facing:", character.facing, "| state:", character.state)
+        console.log(character.name, "| move.hitbox brut:", JSON.stringify(move.hitbox))
+        console.log(character.name, "- hitbox calculée:", JSON.stringify(hitbox))
         console.log("hitbox:", JSON.stringify(hitbox))
         console.log("opponentBox:", JSON.stringify(opponentBox))
         console.log("collision:", checkCollision(hitbox, opponentBox))
 
         if (checkCollision(hitbox, opponentBox)) {
             let isMoveSpecial = (character.state === "specialNeutral" || character.state === "specialDirectional")
+            if (opponent.isAttacking) {
+                opponent.isAttacking = false
+                opponent.attackTimer = 0
+                opponent.canCancel = false
+            }
 
             if (opponent.isBlocking) {
                 if (isMoveSpecial) {
@@ -379,15 +411,25 @@ function updateAttack(character, opponent, dt) {
                 }
                 opponent.isStunned = true
                 opponent.stunTimer = move.blockstun
+                opponent.stunTotal = move.blockstun
+                opponent.state = "blockstun"
             } else {
                 if (isMoveSpecial) {
-                    console.log("special en hit direct, avant assignation")
                     roundOver = true
                     roundWinner = character
-                    console.log("roundOver après assignation:", roundOver)
+                    opponent.state = "ko"
+                    opponent.isAttacking = false
+                    opponent.isStunned = false
+
+                    character.isAttacking = false
+                    character.state = "idle"
+                    character.attackTimer = 0
+                    character.canCancel = false
                 } else {
                     opponent.isStunned = true
                     opponent.stunTimer = move.hitstun
+                    opponent.stunTotal = move.hitstun
+                    opponent.state = "hitstun"
                 }
             }
 
@@ -422,7 +464,7 @@ function getHitboxPosition(character, move) {
     if (character.facing === "right") {
         hitboxX = character.x + move.hitbox.offsetX
     } else {
-        hitboxX = character.x - move.hitbox.offsetX - move.hitbox.width
+        hitboxX = character.x + size_x - move.hitbox.offsetX - move.hitbox.width
     }
 
     return {
@@ -431,6 +473,33 @@ function getHitboxPosition(character, move) {
         width: move.hitbox.width,
         height: move.hitbox.height
     }
+}
+
+function getOpponentHurtbox(opponent) {
+    let bodyBox = { x: opponent.x, y: opponent.y, width: size_x, height: size_y }
+
+    if (opponent.isAttacking === false) {
+        return bodyBox
+    }
+
+    let opponentMove = getMoveData(opponent.name, opponent.state)
+    if (!opponentMove) {
+        return bodyBox
+    }
+
+    let opponentPhase = getAttackPhase(opponent, opponentMove)
+    if (opponentPhase !== "recovery") {
+        return bodyBox
+    }
+
+    let limbBox = getHitboxPosition(opponent, opponentMove)
+
+    let x0 = Math.min(bodyBox.x, limbBox.x)
+    let y0 = Math.min(bodyBox.y, limbBox.y)
+    let x1 = Math.max(bodyBox.x + bodyBox.width, limbBox.x + limbBox.width)
+    let y1 = Math.max(bodyBox.y + bodyBox.height, limbBox.y + limbBox.height)
+
+    return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
 }
 
 export
@@ -464,6 +533,7 @@ function updateStun(character, dt) {
     character.stunTimer -= dt * 60
     if (character.stunTimer <= 0) {
         character.isStunned = false
+        character.state = "idle"
     }
 }
 
@@ -563,12 +633,12 @@ function clampPosition(player, opponent) {
         player.x = canvas.width - size_x
     }
     if (player.facing === "left") {
-        if (player.x <= opponent.x + size_x) {
-            player.x = opponent.x + size_x
+        if (player.x <= opponent.x + PUSHBOX_WIDTH) {
+            player.x = opponent.x + PUSHBOX_WIDTH
         }
     } else if (player.facing === "right") {
-        if (player.x + size_x >= opponent.x) {
-            player.x = opponent.x - size_x
+        if (player.x + PUSHBOX_WIDTH >= opponent.x) {
+            player.x = opponent.x - PUSHBOX_WIDTH
         }
     }
 }
@@ -617,9 +687,7 @@ function pickRandomStage() {
 }
 
 function endRound(winner, loser) {
-    console.log("endRound appelée, winner:", winner.name, "roundsWon avant:", winner.roundsWon)
     winner.roundsWon += 1
-    console.log("roundsWon après:", winner.roundsWon)
     if (winner.roundsWon >= ROUNDS_TO_WIN) {
         winner.matchesWon += 1
         winner.roundsWon = 0
@@ -627,7 +695,8 @@ function endRound(winner, loser) {
     }
     resetForRound(p1, p1StartX)
     resetForRound(p2, p2StartX)
-    console.log("reset terminé, p1.x:", p1.x, "p2.x:", p2.x)
+    inCountdown = true
+    countdownTimer = 3
 }
 
 function resetForRound(character, startX) {
@@ -650,9 +719,20 @@ function ScreenRefresh(timestamp) {
     }
 
     if (roundOver) {
-        endRound(roundWinner, roundWinner === p1 ? p2 : p1)
+        koPause = true
+        koTimer = 2.5
+        pendingWinner = roundWinner
+        pendingLoser = roundWinner === p1 ? p2 : p1
         roundOver = false
         roundWinner = null
+    }
+
+    if (koPause) {
+        koTimer -= dt
+        if (koTimer <= 0) {
+            koPause = false
+            endRound(pendingWinner, pendingLoser)
+        }
     }
 
     const deltaTime = (timestamp - lastFrame) / 1000
@@ -671,21 +751,29 @@ function ScreenRefresh(timestamp) {
         ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height)
     }
     // ai_opponent(p1, p2, dt)
+    if (inCountdown) {
+        countdownTimer -= dt
+        if (countdownTimer <= 0) {
+            inCountdown = false
+        }
+    }
+
     updateFacing()
 
-    updateDash(p1, p2, dt)
-    updateDash(p2, p1, dt)
-    updateAttack(p1, p2, dt)
-    updateAttack(p2, p1, dt)
-    checkBlocking(p1)
-    checkBlocking(p2)
-    updateStun(p1, dt)
-    updateStun(p2, dt)
-
-    checkMove(p1, p2)
-    checkMove(p2, p1)
-    checkState(p1, p2)
-    checkState(p2, p1)
+    if (!inCountdown && !koPause) {
+        updateDash(p1, p2, dt)
+        updateDash(p2, p1, dt)
+        updateAttack(p1, p2, dt)
+        updateAttack(p2, p1, dt)
+        checkBlocking(p1)
+        checkBlocking(p2)
+        updateStun(p1, dt)
+        updateStun(p2, dt)
+        checkMove(p1, p2)
+        checkMove(p2, p1)
+        checkState(p1, p2)
+        checkState(p2, p1)
+    }
 
     updateSpriteFrame(p1, dt)
     updateSpriteFrame(p2, dt)
@@ -694,6 +782,14 @@ function ScreenRefresh(timestamp) {
     p2.fallbackColor = "gray"
     drawCharacter(p1)
     drawCharacter(p2)
+
+    if (inCountdown) {
+        ctx.fillStyle = "black"
+        ctx.font = "80px monospace"
+        ctx.textAlign = "center"
+        ctx.fillText(Math.ceil(countdownTimer), canvas.width / 2, canvas.height / 2)
+        ctx.textAlign = "left"
+    }
 
     drawIconRow(shieldIcon, p1.shields, 250, canvas.height - 120, 55, 45)
     drawIconRow(shieldIcon, p2.shields, canvas.width - 400, canvas.height - 120, 55, 45)
@@ -713,20 +809,34 @@ function ScreenRefresh(timestamp) {
     // DEBUG HITBOX
     if (p1.isAttacking) {
         let move = getMoveData(p1.name, p1.state)
-        let phase = getAttackPhase(p1, move)
-        if (phase === "active") {
-            let hitbox = getHitboxPosition(p1, move)
-            ctx.fillStyle = "rgba(255, 0, 0)"
-            ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+        if (move) {
+            let phase = getAttackPhase(p1, move)
+            if (phase === "active") {
+                let hitbox = getHitboxPosition(p1, move)
+                ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
+                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+            }
+        }
     }
-}
+
+    if (p2.isAttacking) {
+        let move = getMoveData(p2.name, p2.state)
+        if (move) {
+            let phase = getAttackPhase(p2, move)
+            if (phase === "active") {
+                let hitbox = getHitboxPosition(p2, move)
+                ctx.fillStyle = "rgba(0, 100, 255, 0.5)"
+                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+            }
+        }
+    }
 
     requestAnimationFrame(ScreenRefresh)
 }
 
 // State machine
 function checkState(character, opponent) {
-    if (character.isAttacking || character.isDashing || character.isStunned) {
+    if (character.isAttacking || character.isDashing || character.isStunned || character.state === "ko") {
         return
     }
 
@@ -777,8 +887,10 @@ function updateFPS(dt) {
 async function main() {
     await loadGameData()
     pickRandomStage()
-    sprite = buildSpriteTable()
+    sprite = buildSpriteTable([p1.name, p2.name])
     dashData = frameData.dashData
+    inCountdown = true
+    countdownTimer = 3
     requestAnimationFrame(ScreenRefresh)
 }
 

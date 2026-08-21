@@ -1,4 +1,3 @@
 Mai manque son dash et la marche est bizarre
 
-- Attack pendant le dash a fixe
-- 
+- probleme range coup p2 
