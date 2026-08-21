@@ -356,12 +356,14 @@ function updateAttack(character, opponent, dt) {
         return
     }
     let phase = getAttackPhase(character, move)
-    let roundOver = false
-    let roundWinner = null
 
     if (phase === "active" && character.hitConfirmed === false) {
         let hitbox = getHitboxPosition(character, move)
         let opponentBox = { x: opponent.x, y: opponent.y, width: size_x, height: size_y }
+
+        console.log("hitbox:", JSON.stringify(hitbox))
+        console.log("opponentBox:", JSON.stringify(opponentBox))
+        console.log("collision:", checkCollision(hitbox, opponentBox))
 
         if (checkCollision(hitbox, opponentBox)) {
             let isMoveSpecial = (character.state === "specialNeutral" || character.state === "specialDirectional")
@@ -379,8 +381,10 @@ function updateAttack(character, opponent, dt) {
                 opponent.stunTimer = move.blockstun
             } else {
                 if (isMoveSpecial) {
+                    console.log("special en hit direct, avant assignation")
                     roundOver = true
                     roundWinner = character
+                    console.log("roundOver après assignation:", roundOver)
                 } else {
                     opponent.isStunned = true
                     opponent.stunTimer = move.hitstun
@@ -500,7 +504,6 @@ function updateFacing() {
 
 export
 function startDash(character, rawDirection, opponent) {
-    console.log("dash déclenché")
     let estForward
     if ((rawDirection === "right" && character.facing === "right") || (rawDirection === "left" && character.facing === "left")) {
         estForward = true
@@ -614,7 +617,9 @@ function pickRandomStage() {
 }
 
 function endRound(winner, loser) {
+    console.log("endRound appelée, winner:", winner.name, "roundsWon avant:", winner.roundsWon)
     winner.roundsWon += 1
+    console.log("roundsWon après:", winner.roundsWon)
     if (winner.roundsWon >= ROUNDS_TO_WIN) {
         winner.matchesWon += 1
         winner.roundsWon = 0
@@ -622,6 +627,7 @@ function endRound(winner, loser) {
     }
     resetForRound(p1, p1StartX)
     resetForRound(p2, p2StartX)
+    console.log("reset terminé, p1.x:", p1.x, "p2.x:", p2.x)
 }
 
 function resetForRound(character, startX) {
@@ -695,14 +701,14 @@ function ScreenRefresh(timestamp) {
     drawRoundIcons(p1.roundsWon, canvas.width/2 - 390, 660, 55, 45)
     drawRoundIcons(p2.roundsWon, canvas.width/2 + 240, 660, 55, 45)
 
-    // DEBUG CHARACTER DATA 
-    // debugPrint(p1, "p1", 10, 20, dt)
-    // debugPrint(p2, "p2", canvas.width - 250, 20)
     updateFPS(dt)
 
     ctx.fillStyle = "red"
     ctx.font = "20px monospace"
     ctx.fillText(`FPS: ${fps}`, 10, 27)
+    // DEBUG CHARACTER DATA 
+    // debugPrint(p1, "p1", 10, 20, dt)
+    // debugPrint(p2, "p2", canvas.width - 250, 20)
 
     // DEBUG HITBOX
     if (p1.isAttacking) {
@@ -720,7 +726,7 @@ function ScreenRefresh(timestamp) {
 
 // State machine
 function checkState(character, opponent) {
-    if (character.isAttacking || character.isDashing) {
+    if (character.isAttacking || character.isDashing || character.isStunned) {
         return
     }
 
