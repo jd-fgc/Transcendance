@@ -87,10 +87,10 @@
         "hitstun": 15,
         "blockstun": 13,
         "hitbox": {
-          "offsetX": 90,
-          "offsetY": 142,
-          "width": 100,
-          "height": 50
+          "offsetX": 100,
+          "offsetY": 50,
+          "width": 110,
+          "height": 100
         },
         "pushback": 8
       },
@@ -102,9 +102,9 @@
         "blockstun": 12,
         "hitbox": {
           "offsetX": 80,
-          "offsetY": 100,
-          "width": 70,
-          "height": 50
+          "offsetY": 70,
+          "width": 110,
+          "height": 110
         },
         "pushback": 10
       },
@@ -120,9 +120,9 @@
         "blockstun": 14,
         "hitbox": {
           "offsetX": 25,
-          "offsetY": 0,
-          "width": 38,
-          "height": 45
+          "offsetY": 30,
+          "width": 80,
+          "height": 100
         },
         "pushback": 20
       },

@@ -58,8 +58,8 @@ const p2StartX = 2*canvas.width/3
 const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
-p1.name = "Shermie"
-p2.name = "Mai"
+p1.name = "Chun-Li"
+p2.name = "Terry"
 
 // Load data 
 let frameData = null
@@ -135,11 +135,11 @@ document.addEventListener("keydown", function(event) {
         p1.right = true
     }
 
-    if (event.key === " " && p1.isAttacking === false && p1.chargingAttack === false) {
+    if (event.key === " " && p1.isAttacking === false && p1.chargingAttack === false && p1.isDashing === false) {
         p1.chargingAttack = true
         p1.attackPressTime = performance.now()
     }
-    
+
     // Player 2
     if (event.key === "ArrowLeft") {
         let now = performance.now()
@@ -159,20 +159,7 @@ document.addEventListener("keydown", function(event) {
         p2.right = true
     }
 
-    if (event.key === "Shift" && p2.isAttacking === false) {
-        p2.isAttacking = true
-        p2.attackTimer = 0
-        p2.hitConfirmed = false
-        p2.chargingAttack = true
-        p2.attackPressTime = performance.now()
-        if (p2.left == true || p2.right == true) {
-            p2.state = "normalDirectional"
-        } else {
-            p2.state = "normalNeutral"
-        }
-    }
-
-    if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false) {
+    if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false && p2.isDashing === false) {
         p2.chargingAttack = true
         p2.attackPressTime = performance.now()
     }
@@ -364,6 +351,10 @@ function updateAttack(character, opponent, dt) {
 
     character.attackTimer += dt * 60
     let move = getMoveData(character.name, character.state)
+    if (!move) {
+        character.isAttacking = false
+        return
+    }
     let phase = getAttackPhase(character, move)
     let roundOver = false
     let roundWinner = null
@@ -709,9 +700,9 @@ function ScreenRefresh(timestamp) {
     // debugPrint(p2, "p2", canvas.width - 250, 20)
     updateFPS(dt)
 
-    ctx.fillStyle = "lime"
+    ctx.fillStyle = "red"
     ctx.font = "20px monospace"
-    ctx.fillText(`FPS: ${fps}`, 10, canvas.height - 10)
+    ctx.fillText(`FPS: ${fps}`, 10, 27)
 
     // DEBUG HITBOX
     if (p1.isAttacking) {
@@ -752,14 +743,14 @@ function debugPrint(character, label, startX, startY, dt) {
     ctx.font = "16px monospace"
     let y = startY
     ctx.fillText(dt, startX, y)
-    // for (let key in character) {
-    //     let value = character[key]
-    //     if (typeof value === "number") {
-    //         value = value.toFixed(1)
-    //     }
-    //     ctx.fillText(`${label}.${key}: ${value}`, startX, y)
-    //     y += 20
-    // }
+    for (let key in character) {
+        let value = character[key]
+        if (typeof value === "number") {
+            value = value.toFixed(1)
+        }
+        ctx.fillText(`${label}.${key}: ${value}`, startX, y)
+        y += 20
+    }
 }
 
 let fps = 0
