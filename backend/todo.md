@@ -44,11 +44,11 @@ model Game {
 
 
 🤝 Amis (obligatoire — "User interaction" module)
-    GET	    /api/friends	        Liste de mes amis
-    POST	/api/friends/:id	    Ajouter un ami
-    DELETE	/api/friends/:id	    Retirer un ami
-    GET	    /api/friends/requests	Demandes d'amis en attente
-    POST	/api/friends/:id/accept	Accepter une demande
+    GET	    /api/friends	        Liste de mes amis ✅
+    POST	/api/friends/:id	    Ajouter un ami ✅ 
+    DELETE	/api/friends/:id	    Retirer un ami ✅
+    GET	    /api/friends/requests	Demandes d'amis en attente ✅
+    POST	/api/friends/:id/accept	Accepter une demande ✅
 
 
 💬 Chat (si module "User interaction / Chat")

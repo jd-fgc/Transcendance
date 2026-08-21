@@ -8,7 +8,7 @@ import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
 import friendRoutes from './routes/friends.js'
 import messageRoutes from './routes/messages.js'
-import games from './routes/games.js'
+import games from './routes/games_r.js'
 import prisma from './lib/prisma.js'
 
 
@@ -30,7 +30,7 @@ fastify.register(cors, {
 
 fastify.register(authRoutes, { prefix: "/api/auth"})
 fastify.register(userRoutes, { prefix: '/api/users' })
-// fastify.register(friendRoutes, { prefix: "/api/"})
+fastify.register(friendRoutes, { prefix: "/api/friends"})
 // fastify.register(messageRoutes, { prefix: "/api/"})
 // fastify.register(games, { prefix: "/api/"})
 
