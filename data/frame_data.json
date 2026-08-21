@@ -1,35 +1,5 @@
 {
-  "_readme": "Frame data pour le roster final (9 persos avec sprites récupérés). normalNeutral/normalDirectional communs via moveTemplate. specialNeutral/specialDirectional propres à chaque perso. Valeurs en frames à 60fps.",
-  "moveTemplate": {
-    "normalNeutral": {
-      "startup": 5,
-      "active": 2,
-      "recovery": 16,
-      "hitstun": 15,
-      "blockstun": 13,
-      "hitbox": {
-        "offsetX": 90,
-        "offsetY": 142,
-        "width": 100,
-        "height": 50
-      },
-      "pushback": 8
-    },
-    "normalDirectional": {
-      "startup": 4,
-      "active": 3,
-      "recovery": 15,
-      "hitstun": 14,
-      "blockstun": 12,
-      "hitbox": {
-        "offsetX": 80,
-        "offsetY": 100,
-        "width": 70,
-        "height": 50
-      },
-      "pushback": 10
-    }
-  },
+  "_readme": "Frame data pour le roster final (9 persos). Chaque perso a ses 4 moves complets (normalNeutral, normalDirectional, specialNeutral, specialDirectional) car les animations diffèrent d'un perso à l'autre. Valeurs en frames à 60fps.",
   "dashData": {
     "forward": {
       "recovery": 16,
@@ -47,6 +17,34 @@
   "characters": {
     "Evil-Ryu": {
       "notes": "Glass cannon, dérivé de Ryu/Akuma : dégâts élevés, recovery punitif.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 142,
+          "width": 100,
+          "height": 50
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 100,
+          "width": 70,
+          "height": 50
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Metsu Shoryuken",
         "startup": 3,
@@ -82,6 +80,34 @@
     },
     "Chun-Li": {
       "notes": "Normaux communs, specials orientés pression/anti-poke, pas de projectile.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 142,
+          "width": 100,
+          "height": 50
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 100,
+          "width": 70,
+          "height": 50
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Spinning Bird Kick",
         "startup": 5,
@@ -117,6 +143,34 @@
     },
     "Haohmaru": {
       "notes": "Personnage lourd à l'arme blanche : gros dégâts, animations plus lentes.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 142,
+          "width": 100,
+          "height": 50
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 100,
+          "width": 70,
+          "height": 50
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Kogetsuzan",
         "startup": 6,
@@ -152,6 +206,34 @@
     },
     "M-Bison": {
       "notes": "Rushdown agressif, avance beaucoup pour fermer la distance.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 142,
+          "width": 100,
+          "height": 50
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 100,
+          "width": 70,
+          "height": 50
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Devil Reverse",
         "startup": 5,
@@ -188,6 +270,34 @@
     },
     "Mai": {
       "notes": "Rapide et agile, dégâts plus faibles compensés par des specials sûres.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 142,
+          "width": 100,
+          "height": 50
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 100,
+          "width": 70,
+          "height": 50
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Ryuenbu",
         "startup": 4,
@@ -223,6 +333,34 @@
     },
     "Sakura": {
       "notes": "Plus rapide mais moins de dégâts que les shotos ; specials plus safe.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 142,
+          "width": 100,
+          "height": 50
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 100,
+          "width": 70,
+          "height": 50
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Shouoken",
         "startup": 4,
@@ -244,8 +382,8 @@
       "specialNeutral": {
         "displayName": "Haru Ichiban",
         "startup": 8,
-        "active": 8,
-        "recovery": 25,
+        "active": 4,
+        "recovery": 11,
         "blockstun": 6,
         "hitbox": {
           "offsetX": 85,
@@ -258,6 +396,34 @@
     },
     "Shermie": {
       "notes": "Technique, pression rapprochée multi-hits.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 50,
+          "width": 115,
+          "height": 50
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 140,
+          "width": 150,
+          "height": 50
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Super Shermie Kick",
         "startup": 5,
@@ -269,10 +435,10 @@
         ],
         "blockstun": 17,
         "hitbox": {
-          "offsetX": 24,
+          "offsetX": 60,
           "offsetY": 0,
-          "width": 36,
-          "height": 40
+          "width": 70,
+          "height": 230
         },
         "pushback": 21
       },
@@ -283,16 +449,44 @@
         "recovery": 13,
         "blockstun": 7,
         "hitbox": {
-          "offsetX": 45,
-          "offsetY": 0,
-          "width": 50,
-          "height": 30
+          "offsetX": 100,
+          "offsetY": 80,
+          "width": 120,
+          "height": 90
         },
         "pushback": 12
       }
     },
     "Terry": {
       "notes": "Normaux communs, specials orientées agression/dash offensif.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 150,
+          "width": 120,
+          "height": 80
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 90,
+          "width": 90,
+          "height": 65
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Power Dunk",
         "startup": 5,
@@ -304,10 +498,10 @@
         ],
         "blockstun": 16,
         "hitbox": {
-          "offsetX": 22,
-          "offsetY": 0,
-          "width": 34,
-          "height": 40
+          "offsetX": 0,
+          "offsetY": -30,
+          "width": 130,
+          "height": 130
         },
         "pushback": 24
       },
@@ -319,9 +513,9 @@
         "blockstun": 8,
         "hitbox": {
           "offsetX": 95,
-          "offsetY": 0,
-          "width": 65,
-          "height": 22
+          "offsetY": -10,
+          "width": 120,
+          "height": 100
         },
         "pushback": 15,
         "advance": 22
@@ -329,6 +523,34 @@
     },
     "Zangief": {
       "notes": "Grappler : gros risque/gros reward, très punissable si whiffé.",
+      "normalNeutral": {
+        "startup": 5,
+        "active": 2,
+        "recovery": 16,
+        "hitstun": 15,
+        "blockstun": 13,
+        "hitbox": {
+          "offsetX": 90,
+          "offsetY": 30,
+          "width": 125,
+          "height": 80
+        },
+        "pushback": 8
+      },
+      "normalDirectional": {
+        "startup": 4,
+        "active": 3,
+        "recovery": 15,
+        "hitstun": 14,
+        "blockstun": 12,
+        "hitbox": {
+          "offsetX": 80,
+          "offsetY": 100,
+          "width": 120,
+          "height": 130
+        },
+        "pushback": 10
+      },
       "specialDirectional": {
         "displayName": "Spinning Piledriver",
         "startup": 4,
@@ -340,24 +562,24 @@
         ],
         "blockstun": 0,
         "hitbox": {
-          "offsetX": 15,
-          "offsetY": 0,
-          "width": 25,
-          "height": 30
+          "offsetX": 0,
+          "offsetY": 20,
+          "width": 230,
+          "height": 90
         },
         "pushback": 0
       },
       "specialNeutral": {
         "displayName": "Double Lariat",
         "startup": 6,
-        "active": 12,
+        "active": 14,
         "recovery": 15,
         "blockstun": 9,
         "hitbox": {
-          "offsetX": 30,
-          "offsetY": 0,
-          "width": 70,
-          "height": 55
+          "offsetX": 90,
+          "offsetY": 55,
+          "width": 120,
+          "height": 80
         },
         "pushback": 18,
         "advance": 15

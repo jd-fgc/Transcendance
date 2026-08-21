@@ -1,3 +1,6 @@
+import { AI, ai_opponent } from "/ennemy.js"
+
+
 class Character {
     constructor(x, y) {
         this.x = x
@@ -7,6 +10,7 @@ class Character {
         this.facing = "right"
         this.isDashing = false
         this.dashTimer = 0
+        this.dashCooldown = 0
         this.dashType = null
         this.state = ""
         this.lastState = ""
@@ -32,9 +36,13 @@ class Character {
     }
 }
 
+export
 const canvas = document.getElementById("game")
+export
 let size_x = 32*2.5 / Math.floor(canvas.width/1280)
+export
 let size_y = 32*6.5 / Math.floor(canvas.height/720)
+export
 let ctx = canvas.getContext("2d")
 ctx.imageSmoothingEnabled = false
 const aspectRatio = 1280 / 720
@@ -50,8 +58,8 @@ const p2StartX = 2*canvas.width/3
 const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
-p1.name = "Haohmaru"
-p2.name = "Terry"
+p1.name = "Shermie"
+p2.name = "Mai"
 
 // Load data 
 let frameData = null
@@ -67,10 +75,8 @@ async function loadGameData() {
     spriteData = await spriteResponse.json()
 }
 
+export
 function getMoveData(characterName, moveName) {
-    if (moveName === "normalNeutral" || moveName === "normalDirectional") {
-        return frameData.moveTemplate[moveName]
-    }
     return frameData.characters[characterName][moveName]
 }
 
@@ -113,7 +119,7 @@ document.addEventListener("keydown", function(event) {
     // Player 1
     if (event.key === "a") {
         let now = performance.now()
-        if ((now - p1.lastLeftPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.lastLeftPress > p1.lastRightPress) {
+        if ((now - p1.lastLeftPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && p1.lastLeftPress > p1.lastRightPress) {
             startDash(p1, "left", p2)
         }
         p1.lastLeftPress = now
@@ -122,7 +128,7 @@ document.addEventListener("keydown", function(event) {
 
     if (event.key === "d") {
         let now = performance.now()
-        if ((now - p1.lastRightPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.lastLeftPress < p1.lastRightPress) {
+        if ((now - p1.lastRightPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && p1.lastLeftPress < p1.lastRightPress) {
             startDash(p1, "right", p2)
         }
         p1.lastRightPress = now
@@ -137,7 +143,7 @@ document.addEventListener("keydown", function(event) {
     // Player 2
     if (event.key === "ArrowLeft") {
         let now = performance.now()
-        if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.lastLeftPress > p2.lastRightPress) {
+        if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && p2.lastLeftPress > p2.lastRightPress) {
             startDash(p2, "left", p1)
         }
         p2.lastLeftPress = now
@@ -146,7 +152,7 @@ document.addEventListener("keydown", function(event) {
 
     if (event.key === "ArrowRight") {
         let now = performance.now()
-        if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.lastLeftPress < p2.lastRightPress) {
+        if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && p2.lastLeftPress < p2.lastRightPress) {
             startDash(p2, "right", p1)
         }
         p2.lastRightPress = now
@@ -182,34 +188,34 @@ document.addEventListener("keyup", function(event) {
     }
 
     if (event.key === " ") {
-    if (p1.isAttacking === true && p1.canCancel === true) {
-        p1.state = "specialNeutral"
-        p1.attackTimer = 0
-        p1.hitConfirmed = false
-        p1.canCancel = false
-    } else if (p1.chargingAttack === true) {
-        p1.chargingAttack = false
-                    let holdDuration = performance.now() - p1.attackPressTime
+        if (p1.isAttacking === true && p1.canCancel === true) {
+            p1.state = "specialNeutral"
+            p1.attackTimer = 0
+            p1.hitConfirmed = false
+            p1.canCancel = false
+        } else if (p1.chargingAttack === true) {
+            p1.chargingAttack = false
+            let holdDuration = performance.now() - p1.attackPressTime
 
-                    if (holdDuration < 1000) {
-                        if (p1.left || p1.right) {
-                            p1.state = "normalDirectional"
-                        } else {
-                            p1.state = "normalNeutral"
-                        }
-                    } else {
-                        if (p1.left || p1.right) {
-                            p1.state = "specialDirectional"
-                        } else {
-                            p1.state = "specialNeutral"
-                        }
-                    }
+            if (holdDuration < 1000) {
+                if (p1.left || p1.right) {
+                    p1.state = "normalDirectional"
+                } else {
+                    p1.state = "normalNeutral"
+                }
+            } else {
+                if (p1.left || p1.right) {
+                    p1.state = "specialDirectional"
+                } else {
+                    p1.state = "specialNeutral"
+                }
+            }
 
-                    p1.isAttacking = true
-                    p1.attackTimer = 0
-                    p1.hitConfirmed = false
+            p1.isAttacking = true
+            p1.attackTimer = 0
+            p1.hitConfirmed = false
+        }
     }
-}
 
     if (event.key === "ArrowRight") {
         p2.right = false
@@ -338,6 +344,7 @@ function drawCharacter(character) {
 }
 
 // Gestion de coups
+export
 function getAttackPhase(character, move) {
     if (character.attackTimer < move.startup) {
         return "startup"
@@ -414,6 +421,7 @@ function updateAttack(character, opponent, dt) {
     }
 }
 
+export
 function getHitboxPosition(character, move) {
     let hitboxX
     if (character.facing === "right") {
@@ -430,6 +438,7 @@ function getHitboxPosition(character, move) {
     }
 }
 
+export
 function checkCollision(boxA, boxB) {
     return (
         boxA.x < boxB.x + boxB.width &&
@@ -498,7 +507,9 @@ function updateFacing() {
     }
 }
 
+export
 function startDash(character, rawDirection, opponent) {
+    console.log("dash déclenché")
     let estForward
     if ((rawDirection === "right" && character.facing === "right") || (rawDirection === "left" && character.facing === "left")) {
         estForward = true
@@ -527,6 +538,10 @@ function startDash(character, rawDirection, opponent) {
 }
 
 function updateDash(character, opponent, dt) {
+    if (character.dashCooldown > 0) {
+        character.dashCooldown -= dt * 60
+    }
+
     if (character.isDashing == false) {
         return
     }
@@ -542,6 +557,7 @@ function updateDash(character, opponent, dt) {
         character.isDashing = false
         character.dashTimer = 0
         character.state = "idle"
+        character.dashCooldown = 20   // ~330ms avant de pouvoir redasher
     }
 }
 
@@ -645,7 +661,6 @@ function ScreenRefresh(timestamp) {
     const deltaTime = (timestamp - lastFrame) / 1000
     dt = deltaTime 
     lastFrame = timestamp
-
     ctx.fillStyle = "white"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     if (currentBackground && currentBackground.complete) {
@@ -658,6 +673,7 @@ function ScreenRefresh(timestamp) {
     if (backgroundImg.complete) {
         ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height)
     }
+    // ai_opponent(p1, p2, dt)
     updateFacing()
 
     updateDash(p1, p2, dt)
@@ -689,8 +705,13 @@ function ScreenRefresh(timestamp) {
     drawRoundIcons(p2.roundsWon, canvas.width/2 + 240, 660, 55, 45)
 
     // DEBUG CHARACTER DATA 
-    // debugPrint(p1, "p1", 10, 20)
+    // debugPrint(p1, "p1", 10, 20, dt)
     // debugPrint(p2, "p2", canvas.width - 250, 20)
+    updateFPS(dt)
+
+    ctx.fillStyle = "lime"
+    ctx.font = "20px monospace"
+    ctx.fillText(`FPS: ${fps}`, 10, canvas.height - 10)
 
     // DEBUG HITBOX
     if (p1.isAttacking) {
@@ -698,7 +719,7 @@ function ScreenRefresh(timestamp) {
         let phase = getAttackPhase(p1, move)
         if (phase === "active") {
             let hitbox = getHitboxPosition(p1, move)
-            ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
+            ctx.fillStyle = "rgba(255, 0, 0)"
             ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
     }
 }
@@ -726,17 +747,32 @@ function checkState(character, opponent) {
 }
 
 // Debug Fonction
-function debugPrint(character, label, startX, startY) {
+function debugPrint(character, label, startX, startY, dt) {
     ctx.fillStyle = "red"
     ctx.font = "16px monospace"
     let y = startY
-    for (let key in character) {
-        let value = character[key]
-        if (typeof value === "number") {
-            value = value.toFixed(1)
-        }
-        ctx.fillText(`${label}.${key}: ${value}`, startX, y)
-        y += 20
+    ctx.fillText(dt, startX, y)
+    // for (let key in character) {
+    //     let value = character[key]
+    //     if (typeof value === "number") {
+    //         value = value.toFixed(1)
+    //     }
+    //     ctx.fillText(`${label}.${key}: ${value}`, startX, y)
+    //     y += 20
+    // }
+}
+
+let fps = 0
+let frameCount = 0
+let fpsTimer = 0
+
+function updateFPS(dt) {
+    frameCount += 1
+    fpsTimer += dt
+    if (fpsTimer >= 1) {
+        fps = frameCount
+        frameCount = 0
+        fpsTimer = 0
     }
 }
 
