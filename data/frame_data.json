@@ -56,12 +56,13 @@
         ],
         "blockstun": 22,
         "hitbox": {
-          "offsetX": 25,
+          "offsetX": 105,
           "offsetY": -20,
-          "width": 190,
+          "width": 170,
           "height": 200
         },
-        "pushback": 25
+        "pushback": 25,
+        "riseHeight": 65
       },
       "specialNeutral": {
         "displayName": "Metsu Tenma Kuujinkyaku",
@@ -75,7 +76,8 @@
           "width": 160,
           "height": 130
         },
-        "pushback": 14
+        "pushback": 14,
+        "advance": 40
       }
     },
     "Chun-Li": {
@@ -124,7 +126,8 @@
           "width": 100,
           "height": 100
         },
-        "pushback": 20
+        "pushback": 20,
+        "riseHeight": 55
       },
       "specialNeutral": {
         "displayName": "Hyakuretsukyaku",
@@ -138,7 +141,8 @@
           "width": 55,
           "height": 25
         },
-        "pushback": 10
+        "pushback": 10,
+        "advance": 12
       }
     },
     "Haohmaru": {
@@ -187,7 +191,8 @@
           "width": 110,
           "height": 200
         },
-        "pushback": 26
+        "pushback": 26,
+        "riseHeight": 70
       },
       "specialNeutral": {
         "displayName": "Sanren Zan",
@@ -201,7 +206,8 @@
           "width": 100,
           "height": 200
         },
-        "pushback": 12
+        "pushback": 12,
+        "advance": 25
       }
     },
     "M-Bison": {
@@ -250,7 +256,8 @@
           "width": 100,
           "height": 160
         },
-        "pushback": 22
+        "pushback": 22,
+        "riseHeight": 60
       },
       "specialNeutral": {
         "displayName": "Psycho Crusher",
@@ -314,7 +321,8 @@
           "width": 125,
           "height": 120
         },
-        "pushback": 18
+        "pushback": 18,
+        "riseHeight": 55
       },
       "specialNeutral": {
         "displayName": "Kacho Sen",
@@ -328,7 +336,8 @@
           "width": 160,
           "height": 180
         },
-        "pushback": 11
+        "pushback": 11,
+        "advance": 18
       }
     },
     "Sakura": {
@@ -377,7 +386,8 @@
           "width": 40,
           "height": 38
         },
-        "pushback": 22
+        "pushback": 22,
+        "riseHeight": 50
       },
       "specialNeutral": {
         "displayName": "Haru Ichiban",
@@ -391,7 +401,8 @@
           "width": 70,
           "height": 25
         },
-        "pushback": 13
+        "pushback": 13,
+        "advance": 15
       }
     },
     "Shermie": {
@@ -440,7 +451,8 @@
           "width": 90,
           "height": 230
         },
-        "pushback": 21
+        "pushback": 21,
+        "riseHeight": 60
       },
       "specialNeutral": {
         "displayName": "Shermie Clutch",
@@ -454,7 +466,8 @@
           "width": 150,
           "height": 90
         },
-        "pushback": 12
+        "pushback": 12,
+        "advance": 10
       }
     },
     "Terry": {
@@ -503,7 +516,8 @@
           "width": 175,
           "height": 140
         },
-        "pushback": 24
+        "pushback": 24,
+        "riseHeight": 60
       },
       "specialNeutral": {
         "displayName": "Burning Knuckle",

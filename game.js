@@ -5,6 +5,7 @@ class Character {
     constructor(x, y) {
         this.x = x
         this.y = y
+        this.verticalOffset = 0
         this.left = false
         this.right = false
         this.facing = "right"
@@ -65,7 +66,7 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
-p1.name = "M-Bison"
+p1.name = "Evil-Ryu"
 p2.name = "M-Bison"
 
 // Load data 
@@ -340,7 +341,7 @@ function drawCharacter(character) {
     let drawWidth = img.naturalWidth * scale
     let drawHeight = img.naturalHeight * scale
     let drawX = character.x + (size_x - drawWidth) / 2
-    let drawY = character.y + size_y - drawHeight
+    let drawY = character.y + size_y - drawHeight - character.verticalOffset
 
     ctx.save()
     if (character.facing === "left") {
@@ -371,27 +372,38 @@ function updateAttack(character, opponent, dt) {
     if (character.isAttacking == false) {
         return
     }
-    
     character.attackTimer += dt * 60
     let move = getMoveData(character.name, character.state)
     if (!move) {
         character.isAttacking = false
         return
     }
-    let phase = getAttackPhase(character, move)
-    
+    let phase = getAttackPhase(character, move)   // ← doit être déclarée AVANT le bloc suivant
+
+    let totalDuration = move.startup + move.active + move.recovery
+    let framesTable = sprite[character.name]
+    let frames = framesTable ? framesTable[character.state] : null
+
+    if (move.riseHeight && frames) {
+        let frameProgress = frames.length > 1 ? character.currentFrame / (frames.length - 1) : 0
+        character.verticalOffset = Math.sin(frameProgress * Math.PI) * move.riseHeight
+    } else {
+        character.verticalOffset = 0
+    }
+
+    if (move.advance && phase === "active" && frames) {
+        let frameProgress = frames.length > 1 ? character.currentFrame / (frames.length - 1) : 0
+        let targetAdvance = move.advance * frameProgress
+        let alreadyAdvanced = character.advanceApplied || 0
+        let delta = targetAdvance - alreadyAdvanced
+        let signe = character.facing === "right" ? 1 : -1
+        character.x += delta * signe
+        character.advanceApplied = targetAdvance
+    }
+
     if (phase === "active" && character.hitConfirmed === false) {
         let hitbox = getHitboxPosition(character, move)
         let opponentBox = getOpponentHurtbox(opponent)
-        
-        //BEBUG
-        // console.log(character.name, "- hitbox:", JSON.stringify(hitbox))
-        // console.log(character.name, "| x:", character.x, "| facing:", character.facing, "| state:", character.state)
-        // console.log(character.name, "| move.hitbox brut:", JSON.stringify(move.hitbox))
-        // console.log(character.name, "- hitbox calculée:", JSON.stringify(hitbox))
-        // console.log("hitbox:", JSON.stringify(hitbox))
-        // console.log("opponentBox:", JSON.stringify(opponentBox))
-        // console.log("collision:", checkCollision(hitbox, opponentBox))
 
     if (checkCollision(hitbox, opponentBox)) {
         let isMoveSpecial = (character.state === "specialNeutral" || character.state === "specialDirectional")
@@ -842,7 +854,7 @@ function ScreenRefresh(timestamp) {
     
     if (inCountdown) {
         ctx.fillStyle = "black"
-        ctx.font = "80px KOFont"
+        ctx.font = "120px KOFont"
         ctx.textAlign = "center"
         ctx.fillText(Math.ceil(countdownTimer), canvas.width / 2, canvas.height / 2)
         ctx.textAlign = "left"
