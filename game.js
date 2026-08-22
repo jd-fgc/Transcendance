@@ -290,7 +290,7 @@ function updateSpriteFrame(character, dt) {
     } else if (isStunState) {
         let progress
         if (character.state === "ko") {
-            progress = 1 - (koTimer / 1.5)   // 2 = la durée totale de koPause
+            progress = 1 - (koTimer / 2.5)
         } else {
             progress = 1 - (character.stunTimer / character.stunTotal)
         }
@@ -384,79 +384,94 @@ function updateAttack(character, opponent, dt) {
         let hitbox = getHitboxPosition(character, move)
         let opponentBox = getOpponentHurtbox(opponent)
         
-        console.log(character.name, "- hitbox:", JSON.stringify(hitbox))
-        console.log(character.name, "| x:", character.x, "| facing:", character.facing, "| state:", character.state)
-        console.log(character.name, "| move.hitbox brut:", JSON.stringify(move.hitbox))
-        console.log(character.name, "- hitbox calculée:", JSON.stringify(hitbox))
-        console.log("hitbox:", JSON.stringify(hitbox))
-        console.log("opponentBox:", JSON.stringify(opponentBox))
-        console.log("collision:", checkCollision(hitbox, opponentBox))
+        //BEBUG
+        // console.log(character.name, "- hitbox:", JSON.stringify(hitbox))
+        // console.log(character.name, "| x:", character.x, "| facing:", character.facing, "| state:", character.state)
+        // console.log(character.name, "| move.hitbox brut:", JSON.stringify(move.hitbox))
+        // console.log(character.name, "- hitbox calculée:", JSON.stringify(hitbox))
+        // console.log("hitbox:", JSON.stringify(hitbox))
+        // console.log("opponentBox:", JSON.stringify(opponentBox))
+        // console.log("collision:", checkCollision(hitbox, opponentBox))
 
-        if (checkCollision(hitbox, opponentBox)) {
-            let isMoveSpecial = (character.state === "specialNeutral" || character.state === "specialDirectional")
-            if (opponent.isAttacking) {
-                opponent.isAttacking = false
-                opponent.attackTimer = 0
-                opponent.canCancel = false
-            }
+    if (checkCollision(hitbox, opponentBox)) {
+        let isMoveSpecial = (character.state === "specialNeutral" || character.state === "specialDirectional")
 
-            if (opponent.isBlocking) {
-                if (isMoveSpecial) {
-                    opponent.isGuardBroken = true
-                } else {
-                    opponent.shields -= 1
-                    if (opponent.shields <= 0) {
-                        opponent.isGuardBroken = true
-                    }
-                }
-                opponent.isStunned = true
-                opponent.stunTimer = move.blockstun
-                opponent.stunTotal = move.blockstun
-                opponent.state = "blockstun"
-            } else {
-                if (isMoveSpecial) {
-                    roundOver = true
-                    roundWinner = character
-                    opponent.state = "ko"
-                    opponent.isAttacking = false
-                    opponent.isStunned = false
-
-                    character.isAttacking = false
-                    character.state = "idle"
-                    character.attackTimer = 0
-                    character.canCancel = false
-                } else {
-                    opponent.isStunned = true
-                    opponent.stunTimer = move.hitstun
-                    opponent.stunTotal = move.hitstun
-                    opponent.state = "hitstun"
-                }
-            }
-
-            opponent.x += move.pushback * (character.facing === "right" ? 1 : -1)
-            character.hitConfirmed = true
-
-            if (!isMoveSpecial) {
-                character.canCancel = true
-                character.cancelTimer = 0
+        let opponentWasAttacking = opponent.isAttacking
+        let opponentPhase = null
+        if (opponentWasAttacking) {
+            let opponentMove = getMoveData(opponent.name, opponent.state)
+            if (opponentMove) {
+                opponentPhase = getAttackPhase(opponent, opponentMove)
             }
         }
+        let isCounterHit = opponentWasAttacking && (opponentPhase === "startup" || opponentPhase === "active")
+        let isPunish = opponentWasAttacking && opponentPhase === "recovery"
+
+        if (opponent.isAttacking) {
+            opponent.isAttacking = false
+            opponent.attackTimer = 0
+            opponent.canCancel = false
+        }
+
+        if (opponent.isBlocking) {
+            if (isMoveSpecial) {
+            } else {
+                opponent.shields -= 1
+                if (opponent.shields <= 0) {
+                    opponent.isGuardBroken = true
+                }
+            }
+            opponent.isStunned = true
+            opponent.stunTimer = move.blockstun
+            opponent.stunTotal = move.blockstun
+            opponent.state = "blockstun"
+        } else {
+            if (isMoveSpecial) {
+                roundOver = true
+                roundWinner = character
+                opponent.state = "ko"
+                opponent.isStunned = false
+
+            } else {
+                opponent.isStunned = true
+                opponent.stunTimer = move.hitstun
+                opponent.stunTotal = move.hitstun
+                opponent.state = "hitstun"
+
+                if (isCounterHit) {
+                    opponent.stunTimer += 10
+                    opponent.stunTotal += 10
+                    showPopup(counterIcon, 1, character)
+                } else if (isPunish) {
+                    showPopup(punishIcon, 1, character)
+                }
+            }
+        }
+
+        opponent.x += move.pushback * (character.facing === "right" ? 1 : -1)
+        character.hitConfirmed = true
+
+        if (!isMoveSpecial) {
+            character.canCancel = true
+            character.cancelTimer = 0
+        }
+    }
     }
 
-    if (character.canCancel === true) {
-        character.cancelTimer += dt * 60
-        if (character.cancelTimer > 20) {
+        if (character.canCancel === true) {
+            character.cancelTimer += dt * 60
+            if (character.cancelTimer > 20) {
+                character.canCancel = false
+            }
+        }
+
+        if (phase === "done") {
+            character.isAttacking = false
+            character.state = "idle"
+            character.attackTimer = 0
             character.canCancel = false
         }
     }
-
-    if (phase === "done") {
-        character.isAttacking = false
-        character.state = "idle"
-        character.attackTimer = 0
-        character.canCancel = false
-    }
-}
 
 export
 function getHitboxPosition(character, move) {
@@ -647,10 +662,15 @@ const backgroundImg = loadImage("data/Assets/UI/background.png")
 const shieldIcon = loadImage("data/Assets/UI/Shield.png")
 const roundEmptyIcon = loadImage("data/Assets/UI/coche.png")
 const roundFullIcon = loadImage("data/Assets/UI/coche_pleine.png")
-
+const confirmIcon = loadImage("data/Assets/UI/confirm.png")
+const counterIcon = loadImage("data/Assets/UI/counter.png")
+const punishIcon = loadImage("data/Assets/UI/punish.png")
 const stages = loadStages(7)
-let currentBackground = null
 
+let currentBackground = null
+let popupImg = null
+let popupTimer = 0
+let popupOwner = null
 
 function loadImage(path) {
     let img = new Image()
@@ -684,6 +704,12 @@ function loadStages(count) {
 function pickRandomStage() {
     let index = Math.floor(Math.random() * stages.length)
     currentBackground = stages[index]
+}
+
+function showPopup(img, duration, owner) {
+    popupImg = img
+    popupTimer = duration
+    popupOwner = owner
 }
 
 function endRound(winner, loser) {
@@ -727,6 +753,10 @@ function ScreenRefresh(timestamp) {
         roundWinner = null
     }
 
+    const deltaTime = (timestamp - lastFrame) / 1000
+    dt = deltaTime
+    lastFrame = timestamp
+
     if (koPause) {
         koTimer -= dt
         if (koTimer <= 0) {
@@ -735,22 +765,15 @@ function ScreenRefresh(timestamp) {
         }
     }
 
-    const deltaTime = (timestamp - lastFrame) / 1000
-    dt = deltaTime 
-    lastFrame = timestamp
     ctx.fillStyle = "white"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     if (currentBackground && currentBackground.complete) {
         ctx.drawImage(currentBackground, 0, 65, 1280, 480)
-    } else {
-        ctx.fillStyle = "white"
-        ctx.fillRect(0, 0, canvas.width, canvas.height)
     }
-
     if (backgroundImg.complete) {
         ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height)
     }
-    // ai_opponent(p1, p2, dt)
+
     if (inCountdown) {
         countdownTimer -= dt
         if (countdownTimer <= 0) {
@@ -778,17 +801,58 @@ function ScreenRefresh(timestamp) {
     updateSpriteFrame(p1, dt)
     updateSpriteFrame(p2, dt)
 
+    if (koPause) {
+        let bgWidth = 770
+        let bgHeight = 230
+        let bgX
+        let bgY = canvas.height/2 - bgHeight/2 + 35
+        if (pendingWinner === p1) {
+            bgX = 20
+        } else {
+            bgX = canvas.width - bgWidth - 20
+        }
+        ctx.drawImage(confirmIcon, bgX, bgY, bgWidth, bgHeight)
+    }
+
+    if (popupImg && popupImg.complete && koPause === false) {
+        let popupWidth = 770
+        let popupHeight = 230
+        let popupX
+        let popupY = canvas.height/2 - popupHeight/2 + 35
+        if (popupOwner === p1) {
+            popupX = 20
+        } else {
+            popupX = canvas.width - popupWidth - 20
+        }
+        ctx.drawImage(popupImg, popupX, popupY, popupWidth, popupHeight)
+    }
+
     p1.fallbackColor = "black"
     p2.fallbackColor = "gray"
     drawCharacter(p1)
     drawCharacter(p2)
 
+    if (koPause) {
+        ctx.fillStyle = "black"
+        ctx.font = "120px KOFont"
+        ctx.textAlign = "center"
+        ctx.fillText("K.O.", canvas.width / 2, 150)
+        ctx.textAlign = "left"
+    }
+    
     if (inCountdown) {
         ctx.fillStyle = "black"
-        ctx.font = "80px monospace"
+        ctx.font = "80px KOFont"
         ctx.textAlign = "center"
         ctx.fillText(Math.ceil(countdownTimer), canvas.width / 2, canvas.height / 2)
         ctx.textAlign = "left"
+    }
+
+    if (popupTimer > 0 && koPause === false) {
+        popupTimer -= dt
+        if (popupTimer <= 0) {
+            popupImg = null
+        }
     }
 
     drawIconRow(shieldIcon, p1.shields, 250, canvas.height - 120, 55, 45)
@@ -797,11 +861,20 @@ function ScreenRefresh(timestamp) {
     drawRoundIcons(p1.roundsWon, canvas.width/2 - 390, 660, 55, 45)
     drawRoundIcons(p2.roundsWon, canvas.width/2 + 240, 660, 55, 45)
 
+    ctx.fillStyle = "black"
+    ctx.font = "85px KOFont"
+    ctx.textAlign = "left"
+    ctx.fillText(String(p1.matchesWon).padStart(3, "0"), 50, canvas.height - 50)
+    ctx.textAlign = "right"
+    ctx.fillText(String(p2.matchesWon).padStart(3, "0"), canvas.width - 50, canvas.height - 50)
+    ctx.textAlign = "left"
+
     updateFPS(dt)
 
     ctx.fillStyle = "red"
     ctx.font = "20px monospace"
     ctx.fillText(`FPS: ${fps}`, 10, 27)
+
     // DEBUG CHARACTER DATA 
     // debugPrint(p1, "p1", 10, 20, dt)
     // debugPrint(p2, "p2", canvas.width - 250, 20)
@@ -830,6 +903,7 @@ function ScreenRefresh(timestamp) {
             }
         }
     }
+
 
     requestAnimationFrame(ScreenRefresh)
 }
@@ -886,6 +960,7 @@ function updateFPS(dt) {
 // Main
 async function main() {
     await loadGameData()
+    await document.fonts.load("60px KOFont")
     pickRandomStage()
     sprite = buildSpriteTable([p1.name, p2.name])
     dashData = frameData.dashData
