@@ -35,6 +35,9 @@ class Character {
         this.roundsWon = 0
         this.matchesWon = 0
         this.whiffSoundPlayed = false
+        this.pendingPunish = false
+        this.pendingCounter = false
+        this.punishRangeBonus = 0
     }
 }
 
@@ -185,6 +188,14 @@ document.addEventListener("keyup", function(event) {
 
     if (event.key === " ") {
         if (p1.isAttacking === true && p1.canCancel === true) {
+            if (p1.pendingCounter) {
+                showPopup(counterIcon, 1, p1)
+            } else if (p1.pendingPunish) {
+                showPopup(punishIcon, 1, p1)
+            }
+            p1.pendingCounter = false
+            p1.pendingPunish = false
+
             p1.state = "specialNeutral"
             p1.attackTimer = 0
             p1.hitConfirmed = false
@@ -223,6 +234,14 @@ document.addEventListener("keyup", function(event) {
 
     if (event.key === "Shift") {
         if (p2.isAttacking === true && p2.canCancel === true) {
+            if (p2.pendingCounter) {
+                showPopup(counterIcon, 1, p2)
+            } else if (p2.pendingPunish) {
+                showPopup(punishIcon, 1, p2)
+            }
+            p2.pendingCounter = false
+            p2.pendingPunish = false
+
             p2.state = "specialNeutral"
             p2.attackTimer = 0
             p2.hitConfirmed = false
@@ -447,7 +466,6 @@ function updateAttack(character, opponent, dt) {
                 roundWinner = character
                 opponent.state = "ko"
                 opponent.isStunned = false
-
             } else {
                 playSound(hit_S)
                 opponent.isStunned = true
@@ -458,9 +476,12 @@ function updateAttack(character, opponent, dt) {
                 if (isCounterHit) {
                     opponent.stunTimer += 10
                     opponent.stunTotal += 10
-                    showPopup(counterIcon, 1, character)
+                    character.pendingCounter = true
+                    character.pendingPunish = false
                 } else if (isPunish) {
-                    showPopup(punishIcon, 1, character)
+                    character.pendingPunish = true
+                    character.pendingCounter = false
+                    character.punishRangeBonus = 300
                 }
             }
         }
@@ -493,22 +514,28 @@ function updateAttack(character, opponent, dt) {
             character.attackTimer = 0
             character.canCancel = false
             character.whiffSoundPlayed = false
+            character.pendingPunish = false
+            character.pendingCounter = false
+            character.punishRangeBonus = 0
         }
     }
 
 export
 function getHitboxPosition(character, move) {
+    let bonus = character.punishRangeBonus || 0
+    let extendedWidth = move.hitbox.width + bonus
+
     let hitboxX
     if (character.facing === "right") {
         hitboxX = character.x + move.hitbox.offsetX
     } else {
-        hitboxX = character.x + size_x - move.hitbox.offsetX - move.hitbox.width
+        hitboxX = character.x + size_x - move.hitbox.offsetX - extendedWidth
     }
 
     return {
         x: hitboxX,
         y: character.y + move.hitbox.offsetY,
-        width: move.hitbox.width,
+        width: extendedWidth,
         height: move.hitbox.height
     }
 }
@@ -850,19 +877,22 @@ function ScreenRefresh(timestamp) {
     updateSpriteFrame(p2, dt)
 
     if (koPause) {
-        let bgWidth = 770
-        let bgHeight = 230
-        let bgX
-        let bgY = canvas.height/2 - bgHeight/2 + 35
-        if (pendingWinner === p1) {
-            bgX = 20
-        } else {
-            bgX = canvas.width - bgWidth - 20
+        let showConfirm = !(popupImg && popupOwner === pendingWinner)
+        if (showConfirm) {
+            let bgWidth = 770
+            let bgHeight = 230
+            let bgX
+            let bgY = canvas.height/2 - bgHeight/2 + 35
+            if (pendingWinner === p1) {
+                bgX = 20
+            } else {
+                bgX = canvas.width - bgWidth - 20
+            }
+            ctx.drawImage(confirmIcon, bgX, bgY, bgWidth, bgHeight)
         }
-        ctx.drawImage(confirmIcon, bgX, bgY, bgWidth, bgHeight)
     }
 
-    if (popupImg && popupImg.complete && koPause === false) {
+    if (popupImg && popupImg.complete) {
         let popupWidth = 770
         let popupHeight = 230
         let popupX
@@ -896,7 +926,7 @@ function ScreenRefresh(timestamp) {
         ctx.textAlign = "left"
     }
 
-    if (popupTimer > 0 && koPause === false) {
+    if (popupTimer > 0) {
         popupTimer -= dt
         if (popupTimer <= 0) {
             popupImg = null
@@ -928,29 +958,29 @@ function ScreenRefresh(timestamp) {
     // debugPrint(p2, "p2", canvas.width - 250, 20)
 
     // DEBUG HITBOX
-    if (p1.isAttacking) {
-        let move = getMoveData(p1.name, p1.state)
-        if (move) {
-            let phase = getAttackPhase(p1, move)
-            if (phase === "active") {
-                let hitbox = getHitboxPosition(p1, move)
-                ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
-                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
-            }
-        }
-    }
+    // if (p1.isAttacking) {
+    //     let move = getMoveData(p1.name, p1.state)
+    //     if (move) {
+    //         let phase = getAttackPhase(p1, move)
+    //         if (phase === "active") {
+    //             let hitbox = getHitboxPosition(p1, move)
+    //             ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
+    //             ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+    //         }
+    //     }
+    // }
 
-    if (p2.isAttacking) {
-        let move = getMoveData(p2.name, p2.state)
-        if (move) {
-            let phase = getAttackPhase(p2, move)
-            if (phase === "active") {
-                let hitbox = getHitboxPosition(p2, move)
-                ctx.fillStyle = "rgba(0, 100, 255, 0.5)"
-                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
-            }
-        }
-    }
+    // if (p2.isAttacking) {
+    //     let move = getMoveData(p2.name, p2.state)
+    //     if (move) {
+    //         let phase = getAttackPhase(p2, move)
+    //         if (phase === "active") {
+    //             let hitbox = getHitboxPosition(p2, move)
+    //             ctx.fillStyle = "rgba(0, 100, 255, 0.5)"
+    //             ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+    //         }
+    //     }
+    // }
 
 
     requestAnimationFrame(ScreenRefresh)
