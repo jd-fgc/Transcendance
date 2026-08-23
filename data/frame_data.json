@@ -77,7 +77,7 @@
           "height": 130
         },
         "pushback": 14,
-        "advance": 40
+        "advance": 60
       }
     },
     "Chun-Li": {
@@ -121,10 +121,10 @@
         ],
         "blockstun": 14,
         "hitbox": {
-          "offsetX": 30,
-          "offsetY": 30,
-          "width": 100,
-          "height": 100
+          "offsetX": 50,
+          "offsetY": 0,
+          "width": 170,
+          "height": 200
         },
         "pushback": 20,
         "riseHeight": 55
@@ -136,13 +136,13 @@
         "recovery": 14,
         "blockstun": 6,
         "hitbox": {
-          "offsetX": 70,
-          "offsetY": 0,
-          "width": 55,
-          "height": 25
+          "offsetX": 60,
+          "offsetY": 30,
+          "width": 170,
+          "height": 120
         },
         "pushback": 10,
-        "advance": 12
+        "advance": 80
       }
     },
     "Haohmaru": {
@@ -207,7 +207,7 @@
           "height": 200
         },
         "pushback": 12,
-        "advance": 25
+        "advance": 80
       }
     },
     "M-Bison": {
@@ -257,7 +257,7 @@
           "height": 160
         },
         "pushback": 22,
-        "riseHeight": 60
+        "advance": 500
       },
       "specialNeutral": {
         "displayName": "Psycho Crusher",
@@ -272,7 +272,7 @@
           "height": 200
         },
         "pushback": 16,
-        "advance": 30
+        "advance": 150
       }
     },
     "Mai": {
@@ -337,7 +337,7 @@
           "height": 180
         },
         "pushback": 11,
-        "advance": 18
+        "advance": 120
       }
     },
     "Sakura": {
@@ -402,72 +402,7 @@
           "height": 25
         },
         "pushback": 13,
-        "advance": 15
-      }
-    },
-    "Shermie": {
-      "notes": "Technique, pression rapprochée multi-hits.",
-      "normalNeutral": {
-        "startup": 5,
-        "active": 2,
-        "recovery": 16,
-        "hitstun": 15,
-        "blockstun": 13,
-        "hitbox": {
-          "offsetX": 110,
-          "offsetY": 50,
-          "width": 145,
-          "height": 50
-        },
-        "pushback": 8
-      },
-      "normalDirectional": {
-        "startup": 4,
-        "active": 3,
-        "recovery": 15,
-        "hitstun": 14,
-        "blockstun": 12,
-        "hitbox": {
-          "offsetX": 100,
-          "offsetY": 140,
-          "width": 190,
-          "height": 50
-        },
-        "pushback": 10
-      },
-      "specialDirectional": {
-        "displayName": "Super Shermie Kick",
-        "startup": 5,
-        "active": 6,
-        "recovery": 21,
-        "invincible": [
-          1,
-          4
-        ],
-        "blockstun": 17,
-        "hitbox": {
-          "offsetX": 75,
-          "offsetY": 0,
-          "width": 90,
-          "height": 230
-        },
-        "pushback": 21,
-        "riseHeight": 60
-      },
-      "specialNeutral": {
-        "displayName": "Shermie Clutch",
-        "startup": 7,
-        "active": 8,
-        "recovery": 13,
-        "blockstun": 7,
-        "hitbox": {
-          "offsetX": 125,
-          "offsetY": 80,
-          "width": 150,
-          "height": 90
-        },
-        "pushback": 12,
-        "advance": 10
+        "advance": 300
       }
     },
     "Terry": {
@@ -532,7 +467,7 @@
           "height": 100
         },
         "pushback": 15,
-        "advance": 22
+        "advance": 500
       }
     },
     "Zangief": {
@@ -596,7 +531,7 @@
           "height": 80
         },
         "pushback": 18,
-        "advance": 15
+        "advance": 150
       }
     }
   }

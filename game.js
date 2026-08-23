@@ -67,7 +67,7 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
-p1.name = "Evil-Ryu"
+p1.name = "Chun-Li"
 p2.name = "M-Bison"
 
 // Load data 
