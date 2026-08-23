@@ -34,6 +34,7 @@ class Character {
         this.name = ""
         this.roundsWon = 0
         this.matchesWon = 0
+        this.whiffSoundPlayed = false
     }
 }
 
@@ -378,7 +379,7 @@ function updateAttack(character, opponent, dt) {
         character.isAttacking = false
         return
     }
-    let phase = getAttackPhase(character, move)   // ← doit être déclarée AVANT le bloc suivant
+    let phase = getAttackPhase(character, move)
 
     let totalDuration = move.startup + move.active + move.recovery
     let framesTable = sprite[character.name]
@@ -426,6 +427,8 @@ function updateAttack(character, opponent, dt) {
         }
 
         if (opponent.isBlocking) {
+            playSound(block_S)
+
             if (isMoveSpecial) {
             } else {
                 opponent.shields -= 1
@@ -439,12 +442,14 @@ function updateAttack(character, opponent, dt) {
             opponent.state = "blockstun"
         } else {
             if (isMoveSpecial) {
+                playSound(ko_S)
                 roundOver = true
                 roundWinner = character
                 opponent.state = "ko"
                 opponent.isStunned = false
 
             } else {
+                playSound(hit_S)
                 opponent.isStunned = true
                 opponent.stunTimer = move.hitstun
                 opponent.stunTotal = move.hitstun
@@ -477,11 +482,17 @@ function updateAttack(character, opponent, dt) {
             }
         }
 
+        if (phase === "recovery" && character.hitConfirmed === false && character.whiffSoundPlayed === false) {
+            playSound(normal_n_S)
+            character.whiffSoundPlayed = true
+        }
+
         if (phase === "done") {
             character.isAttacking = false
             character.state = "idle"
             character.attackTimer = 0
             character.canCancel = false
+            character.whiffSoundPlayed = false
         }
     }
 
@@ -612,9 +623,11 @@ function startDash(character, rawDirection, opponent) {
     if (estForward) {
         type = "forward"
         character.state = "dashForward"
+        playSound(f_dash_S)
     } else {
         type = "backward"
         character.state = "dashBackward"
+        playSound(b_Dash_S)
     }
 
     character.isDashing = true
@@ -670,6 +683,29 @@ function clampPosition(player, opponent) {
     }
 }
 
+//Sound Assets
+const b_Dash_S = loadSound("data/Assets/UI/backDash.mp3")
+const break_S = loadSound("data/Assets/UI/.mp3")
+const hit_S = loadSound("data/Assets/UI/dmg.mp3")
+const f_dash_S = loadSound("data/Assets/UI/forwardDash.mp3")
+const block_S = loadSound("data/Assets/UI/guard.mp3")
+const ko_S = loadSound("data/Assets/UI/KO.mp3")
+const normal_d_S = loadSound("data/Assets/UI/normalDirectionnel.mp3")
+const normal_n_S = loadSound("data/Assets/UI/normalNeutral.mp3")
+const special_d_S = loadSound("data/Assets/UI/specialDirectionnel.mp3")
+const special_n_S = loadSound("data/Assets/UI/specialNeutral.mp3")
+
+function loadSound(path) {
+    let audio = new Audio(path)
+    return audio
+}
+
+function playSound(audio) {
+    audio.currentTime = 0
+    audio.play()
+}
+
+//UI sprite
 const backgroundImg = loadImage("data/Assets/UI/background.png")
 const shieldIcon = loadImage("data/Assets/UI/Shield.png")
 const roundEmptyIcon = loadImage("data/Assets/UI/coche.png")
