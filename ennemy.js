@@ -1,4 +1,4 @@
-import {ctx, canvas, size_x, size_y, moveData, getAttackPhase, startDash,
+import {ctx, canvas, size_x, size_y, getMoveData, getAttackPhase, startDash,
     getHitboxPosition, checkCollision
 } from "/game.js"
 
@@ -7,10 +7,12 @@ class AI {
     constructor(x, y) {
         this.x = x
         this.y = y
+        this.verticalOffset = 0
         this.left = false
         this.right = false
         this.facing = "right"
-        this.state = ""
+        this.state = "idle"
+        this.lastState = ""
         this.isAttacking = false
         this.attackTimer = 0
         this.hitConfirmed = false
@@ -21,6 +23,22 @@ class AI {
         this.lastRightPress = 0
         this.chargingAttack = false
         this.attackPressTime = 0
+        this.canCancel = false
+        this.cancelTimer = 0
+        this.isStunned = false
+        this.stunTimer = 0
+        this.isBlocking = false
+        this.shields = 3
+        this.isGuardBroken = false 
+        this.currentFrame = 0
+        this.frameTimer = 0
+        this.name = ""
+        this.roundsWon = 0
+        this.matchesWon = 0
+        this.whiffSoundPlayed = false
+        this.pendingPunish = false
+        this.pendingCounter = false
+        this.punishRangeBonus = 0
         this.decisionTimer = 0
     }
 }
@@ -58,6 +76,11 @@ function analyzeSituation(ai, opponent) {
 }
 
 function decide_situation(ai, opponent, situation) {
+    if (ai.isAttacking && ai.canCancel) {
+        confirmAttack(ai, opponent)
+        return
+    }
+
     if (situation.aiAttacking || situation.aiDashing) {
         return
     }
@@ -113,6 +136,9 @@ function attack(ai_player, real_player, range) {
         return
     }
     ai_player.isAttacking = true
+    ai_player.attackTimer = 0
+    ai_player.hitConfirmed = false
+    ai_player.canCancel = false
     var hit = Math.random()
     if (hit < 0.5) {
         ai_player.state = "normalNeutral"
@@ -149,18 +175,15 @@ function retreat(ai, opponent) {
 }
 
 function react(ai, opponent, situation) {
-    const move = moveData[opponent.state]
+    const move = getMoveData(opponent.name, opponent.state)
     if (!move) {
         return
     }
     const phase = getAttackPhase(opponent, move)
 
     const threat = isAttackThreatening(ai, opponent)
-    if (!threat) {
-        return
-    }
 
-    if (phase === "startup" || phase === "active") {
+    if (phase === "startup" || phase === "active" || threat) {
         block(ai)
         return
     }
@@ -174,7 +197,7 @@ function react(ai, opponent, situation) {
 }
 
 function isAttackThreatening(ai, opponent) {
-    const move = moveData[opponent.state]
+    const move = getMoveData(opponent.name, opponent.state)
     if (!move) {
         return false
     }
@@ -186,4 +209,23 @@ function isAttackThreatening(ai, opponent) {
         height: size_y
     }
     return checkCollision(hitbox, aiBox)
+}
+
+function confirmAttack(ai, opponent) {
+    // On peut confirmer uniquement pendant la fenêtre
+    if (!ai.canCancel) {
+        return
+    }
+
+    // Ici on décide si l'IA veut confirmer
+    const confirm = Math.random()
+
+    if (confirm < 0.8) {
+        ai.state = "specialNeutral"
+        ai.attackTimer = 0
+        ai.hitConfirmed = false
+        ai.canCancel = false
+        ai.cancelTimer = 0
+        ai.isAttacking = true
+    }
 }
