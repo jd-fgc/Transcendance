@@ -70,7 +70,7 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
-p1.name = "Chun-Li"
+p1.name = "Sakura"
 p2.name = "M-Bison"
 
 // Load data 
@@ -200,6 +200,7 @@ document.addEventListener("keyup", function(event) {
             p1.attackTimer = 0
             p1.hitConfirmed = false
             p1.canCancel = false
+            p1.advanceApplied = 0
         } else if (p1.chargingAttack === true) {
             p1.chargingAttack = false
             let holdDuration = performance.now() - p1.attackPressTime
@@ -221,6 +222,7 @@ document.addEventListener("keyup", function(event) {
             p1.isAttacking = true
             p1.attackTimer = 0
             p1.hitConfirmed = false
+            p1.advanceApplied = 0
         }
     }
 
@@ -246,6 +248,7 @@ document.addEventListener("keyup", function(event) {
             p2.attackTimer = 0
             p2.hitConfirmed = false
             p2.canCancel = false
+            p2.advanceApplied = 0
         } else if (p2.chargingAttack === true) {
             p2.chargingAttack = false
             let holdDuration = performance.now() - p2.attackPressTime
@@ -267,6 +270,7 @@ document.addEventListener("keyup", function(event) {
             p2.isAttacking = true
             p2.attackTimer = 0
             p2.hitConfirmed = false
+            p2.advanceApplied = 0
         }
     }
 })
@@ -337,7 +341,10 @@ function getCharacterScale(character) {
     let idleFrames = framesTable ? framesTable.idle : null
     let referenceImg = idleFrames ? idleFrames[0] : null
     if (referenceImg && referenceImg.complete && referenceImg.naturalHeight > 0) {
-        return size_y / referenceImg.naturalHeight
+        let baseScale = size_y / referenceImg.naturalHeight
+        let charData = spriteData[character.name]
+        let adjust = (charData && charData.scaleMultiplier) || 1
+        return baseScale * adjust
     }
     return null
 }
@@ -958,29 +965,29 @@ function ScreenRefresh(timestamp) {
     // debugPrint(p2, "p2", canvas.width - 250, 20)
 
     // DEBUG HITBOX
-    // if (p1.isAttacking) {
-    //     let move = getMoveData(p1.name, p1.state)
-    //     if (move) {
-    //         let phase = getAttackPhase(p1, move)
-    //         if (phase === "active") {
-    //             let hitbox = getHitboxPosition(p1, move)
-    //             ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
-    //             ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
-    //         }
-    //     }
-    // }
+    if (p1.isAttacking) {
+        let move = getMoveData(p1.name, p1.state)
+        if (move) {
+            let phase = getAttackPhase(p1, move)
+            if (phase === "active") {
+                let hitbox = getHitboxPosition(p1, move)
+                ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
+                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+            }
+        }
+    }
 
-    // if (p2.isAttacking) {
-    //     let move = getMoveData(p2.name, p2.state)
-    //     if (move) {
-    //         let phase = getAttackPhase(p2, move)
-    //         if (phase === "active") {
-    //             let hitbox = getHitboxPosition(p2, move)
-    //             ctx.fillStyle = "rgba(0, 100, 255, 0.5)"
-    //             ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
-    //         }
-    //     }
-    // }
+    if (p2.isAttacking) {
+        let move = getMoveData(p2.name, p2.state)
+        if (move) {
+            let phase = getAttackPhase(p2, move)
+            if (phase === "active") {
+                let hitbox = getHitboxPosition(p2, move)
+                ctx.fillStyle = "rgba(0, 100, 255, 0.5)"
+                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+            }
+        }
+    }
 
 
     requestAnimationFrame(ScreenRefresh)
