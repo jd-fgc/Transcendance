@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 
-export const useTokenStore = defineStore({
-	id: 'tokenstore',
+export const useTokenStore = defineStore('tokenstore', {
 	state: () => ({
 		token: localStorage.getItem('token'),
 		refreshtoken: localStorage.getItem('refreshtoken')
@@ -16,6 +15,8 @@ export const useTokenStore = defineStore({
 		disconnect() {
 			localStorage.removeItem('token')
 			localStorage.removeItem('refreshtoken')
+			this.token = null
+            this.refreshtoken = null
 		}
 	}
 })
