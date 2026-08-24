@@ -31,7 +31,7 @@
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">Multiplayer</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Options</AppButton>

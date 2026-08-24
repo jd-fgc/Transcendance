@@ -26,7 +26,7 @@
 		</form>
 		<form class="field">
 			<div class="buttons">
-				<AppButton type="button">Test sound</AppButton>
+				<AppButton type="button" variant="secondary">Test sound</AppButton>
 				<br>
 				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Options</AppButton>
 			</div>
@@ -73,19 +73,9 @@
 		place-content: center;
 		height: 50px;
 		width: 90px;
-		background: #f7f6fb;
 		text-transform: uppercase;
 		cursor: pointer;
 		margin-top: 5px;
-	}
-
-	.buttons button:hover {
-		background-color: #cecefc;
-		transform: translateY(-2px);
-	}
-
-	.buttons button:active {
-		transform: translateY(0);
 	}
 
 </style>
