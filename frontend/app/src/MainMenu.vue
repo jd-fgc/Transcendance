@@ -12,11 +12,14 @@
 	import SignUp from './Components/SignUp.vue'
 	import { useTokenStore } from './Stores/token.js'
 	import { userPlace } from './Stores/UserPlace.js'
+	import { UserName } from './Stores/Username.js'
+
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 	const showUser = ref(false)
 	const TokenStore = useTokenStore()
 	const CurrentPlace = userPlace()
+	const UName = UserName()
 
 </script>
 
@@ -52,8 +55,8 @@
 
 	<div class="sign">
 		<div v-if="isLoggedIn">
-		<AppButton variant="secondary" @click="showUser = true">user pseudo</AppButton>
-		<User title="user pseudo" v-if="showUser" @close="showUser = false"></User>
+			<AppButton variant="secondary" @click="showUser = true">{{UName.name}}</AppButton>
+			<User v-if="showUser" @close="showUser = false"></User>
 		</div>
 		<div v-else>
 			<AppButton variant="secondary" @click="showModalIn = true">sign in</AppButton>

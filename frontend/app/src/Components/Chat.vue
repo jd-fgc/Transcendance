@@ -57,6 +57,7 @@
 	.footer {
 		position: absolute;
 		bottom: 15px;
+		left: 5px;
 	}
 
 	.close_chat {

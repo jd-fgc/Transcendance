@@ -1,54 +1,26 @@
-Main Menu pas log in :
-- arcade mode, chat et multi pas cliquable et grisé
-- logout n'est pas la
+Interface user :
+- quand on clique, petit engrenage pour les paramètres du style changer mdp, mail, et pseudo
+- puis liste d'amis connectés, et ajout d'autres amis.
+- pour la recherche d'amis quand l'user entre un pseudo ca doit afficher les gens dont le pseudo ressemble
 
-Main menu quand t'es log :
-- degrisage
-- logout apparait
-- on remplace sign in et sign up par connected?
+Audio :
+- ajouter le son bizarre
+- gerer l'augmentation des differents sons
 
-Du coup dans App.vue nouvel etat : accueil quand t'es log != accueil quand t'es pas log
-=> c'est un true false au final
+Chat :
+- pouvoir ecrire et que ca affiche dedans
+- puis pouvoir communiquer en meme temps avec d'autres users
 
-Se renseigner sur les **components** en .vue
+Arcade Mode :
+- que ca lance le jeu en appuyant sur play
 
-Voir pour les API
+Multiplayer :
+- faire un menu pour host
+- faire un menu pour join -> pouvoir se créer un pseudo juste le temps du serv ? ou pseudo aleatoire ?
 
-Installer pinia pour gérer l'authentification (savoir si le sign-in a réussi, afficher le pseudo de l'utilisateur ailleurs dans l'app)...
+Training :
+- que ca lance le training quand on appuie sur play
 
-- pour l'user pseudo voir le todo d'ethann
-- installer pinia
-- instaurer la verif de si ya un token ou pas (automatisation)
-
-
-Fonctionne :
-- sign up
-- sign in
-- logout
-
-A faire :
-- connecté :
-	- user pseudo
-	- chat
-	- multi -> host
-	- arcade mode
-- non connecté :
-	- multi -> join only
-- osef de connecté ou non :
-	- options
-	- training
-	- multiplayer
-
-
-Circuler de menus en menus :
-1- creer un store pour store où on est
-2- une action oú on est ?
-3- une string qui dit ou on est
-4- exemple si on est dans option on appelle la fonction du store pinia et on ecrit qu'on est dans option
-5- dans app.vue on dit si t'es dans options alors montre option
-6- sinon montre le menu principal
-7- et osef de si la personne est log ou non car c'est déjà géré ca normalement
-
-un register place pour enregistrer l'endroit où on se trouve
-
-un get place pour savoir où on se trouve
+Options :
+- faire le menu de keybinding
+- faire les crédits

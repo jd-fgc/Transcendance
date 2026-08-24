@@ -2,7 +2,6 @@
 import Game from './Game.vue'
 import PauseMenu from './PauseMenu.vue'
 import MainMenu from './MainMenu.vue'
-import User from './Components/User.vue'
 import Options from './Options.vue'
 import Audio from './Audio.vue'
 import Multiplayer from './Multiplayer.vue'
@@ -12,7 +11,8 @@ import { useTokenStore } from './Stores/token.js'
 import { userPlace } from './Stores/UserPlace.js'
 
 export default {
-	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer, Arcade, Training },
+	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer,
+		          Arcade, Training },
 	data() {
 		return {
 			actual_screen: 'mainmenu',

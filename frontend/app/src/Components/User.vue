@@ -1,18 +1,38 @@
 <script setup>
 	import AppButton from './AppButton.vue'
+	import { UserName } from '../Stores/Username.js'
+
 	defineProps({
 	title: { type: String, required: true }
 	})
 	const emit = defineEmits(['close'])
+	const UName = UserName()
 </script>
 
 <template>
 	<div class="modal-overlay" @click.self="emit('close')">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h1 class="modal-title">{{ title }}</h1>
+				<h1 class="modal-title">{{UName.name}}</h1>
 			</div>
 			<div class="modal-body">
+				<div class=field>
+					<AppButton variant="secondary">Change username</AppButton>
+					<AppButton variant="secondary">Change email</AppButton>
+					<AppButton variant="secondary">Change password</AppButton>
+					<AppButton variant="secondary">Delete account</AppButton>
+				</div>
+				<div class=field>
+					<div class="field-header">
+						<h2>Friends</h2>
+					</div>
+					<div class="field-body">
+
+					</div>
+					<div class="field-footer">
+						<input id="message" type="text" name="message" placeholder="Search for a friend">
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -47,12 +67,19 @@
 
 	.modal-title {
 		color: black;
-		font-size: 20px;
-		margin: 0;
+		font-size: 30px;
 	}
 
-	.modal-body {
-		padding: 50px;
+	.field {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin-top: 50px;
+		grid-gap: 25px;
+	}
+
+	.field-footer {
+		margin-top: 280px;
 	}
 
 </style>
