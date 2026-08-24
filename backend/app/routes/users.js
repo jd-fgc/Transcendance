@@ -39,13 +39,13 @@ export default async function userRoutes(fastify, opts) {
           password: hashpwd
         }
       }
-      ) 
+      )
       reply.code(201)
       return {id : id, email: email}
     } catch (error) {
       return reply.code(404).send({error: "User not found"})
     }
-    
+
   })
 
   fastify.delete('/:id', async (request, reply) => {
@@ -57,9 +57,9 @@ export default async function userRoutes(fastify, opts) {
           where: { id : Number(id)},
         }
       )
-      return reply.code(200).send({ 
+      return reply.code(200).send({
         message: "User has been deleted",
-        id: id 
+        id: id
       });
     } catch (error) {
         return error

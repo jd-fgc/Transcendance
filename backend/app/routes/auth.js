@@ -42,13 +42,19 @@ export default async function authRoutes(fastify, opts) {
     }
   }
 
-  fastify.post('/register', {schema: createUserSchema }, async (request, reply) => {
+  fastify.post('/register', { schema: createUserSchema }, async (request, reply) => {
       const { email, password, username } = request.body
 
-      const exist = await prisma.user.findUnique({where: {email : email}})
-      if (exist) {
-        reply.code(409)
-        return { error: "Email already used"}
+      const existEmail = await prisma.user.findUnique({ where: { email } })
+      if (existEmail) {
+          reply.code(409)
+          return { error: "Email already used" }
+      }
+
+      const existUsername = await prisma.user.findUnique({ where: { username } })
+      if (existUsername) {
+          reply.code(409)
+          return { error: "Username already used" }
       }
       const hashpwd = await bcrypt.hash(password, 10)
 
@@ -88,7 +94,7 @@ export default async function authRoutes(fastify, opts) {
 
   fastify.post('/logout', async (request, reply) => {
       try {
-        const token = await request.jwtVerify({ onlyToken: true });
+        const token = await request.jwtVerify();
 
         await prisma.user.update({
           where: { id: request.user.id },
@@ -101,6 +107,23 @@ export default async function authRoutes(fastify, opts) {
     }
   });
 
+  fastify.post('/refresh', async (request, reply) => {
+    const { refreshtoken } = request.body
+
+    if (!refreshtoken) {
+        return reply.code(400).send({ error: "Refresh token unavailable" })
+    }
+
+    try {
+      const verifToken = fastify.jwtVerify(refreshtoken)
+      const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username}, { expiresIn: "15min"})
+
+      return { new_token }
+    } catch (err) {
+      return reply.code(401).send({ error: "Refresh token expired or invalid"})
+    }
+  })
+
   fastify.get('/me', { preHandler: [fastify.authenticate] }, async (request, reply) => {
       try {
         const user = await prisma.user.findUnique(
@@ -111,7 +134,7 @@ export default async function authRoutes(fastify, opts) {
         )
         return user
       } catch (err) {
-        return reply.code(400).send({ error: "Invalid Token" });
+        return reply.code(400).send({ error: "Internal Server Error" });
       }
   })
 }
