@@ -12,21 +12,21 @@ defineProps({
 
 <style scoped>
 .btn-primary {
-  background-color: #c5c3ca;
+  background-color: #8a8a8a;
   font-size: 1.0rem;
   font-weight: bold;
   border-radius: 8px;
 }
 
 .btn-secondary {
-  background-color:  #d7d7d7;;
+  background-color:  #d7d7d7;
   font-size: 1.0rem;
   font-weight: bold;
   border-radius: 8px;
 }
 
 .btn-secondary:hover {
-  background-color: #cecefc;
+  background-color: #ffffff;
   transform: translateY(-2px);
 }
 
