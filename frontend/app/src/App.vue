@@ -7,21 +7,27 @@ import Options from './Options.vue'
 import Audio from './Audio.vue'
 import Multiplayer from './Multiplayer.vue'
 import Arcade from './Arcade.vue'
+import Training from './Training.vue'
 import { useTokenStore } from './Stores/token.js'
+import { userPlace } from './Stores/UserPlace.js'
 
 export default {
-	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer, Arcade },
+	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer, Arcade, Training },
 	data() {
 		return {
 			actual_screen: 'mainmenu',
 			on_pause: false,
 			backend_datas: {},
-			TokenStore: useTokenStore()
+			TokenStore: useTokenStore(),
+			userPlaceStore: userPlace(),
 		}
 	},
 	computed: {
 		isLoggedIn() {
 			return !!this.TokenStore.token
+		},
+		currentPlace() {
+			return this.userPlaceStore.place
 		}
 	},
 	methods: {
@@ -32,11 +38,12 @@ export default {
 
 <template>
   <div>
-    <MainMenu :isLoggedIn="isLoggedIn" />
-	<!-- <PauseMenu/> -->
-	<!-- <Multiplayer :isLoggedIn="isLoggedIn"/> -->
-	<!-- <Options/> -->
-	<!-- <Audio/> -->
-	<!-- <Arcade/> -->
+	<Options v-if="currentPlace === 'Options'"/>
+	<PauseMenu v-else-if="currentPlace === 'Pause'"/>
+	<Multiplayer v-else-if="currentPlace === 'Multiplayer'" :isLoggedIn="isLoggedIn"/>
+	<MainMenu v-else-if="currentPlace === 'MainMenu'" :isLoggedIn="isLoggedIn"/>
+	<Arcade v-else-if="currentPlace === 'Arcade'" :isLoggedIn="isLoggedIn"/>
+	<Training v-else-if="currentPlace === 'Training'" :isLoggedIn="isLoggedIn"/>
+	<Audio v-else-if="currentPlace === 'Audio'" :isLoggedIn="isLoggedIn"/>
   </div>
 </template>

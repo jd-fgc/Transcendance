@@ -3,6 +3,18 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './Components/AppButton.vue'
+	import App from './App.vue';
+	import { userPlace } from './Stores/UserPlace.js'
+
+	const CurrentPlace = userPlace()
+	const toggleFullscreen = () => {
+		if (!document.fullscreenElement) {
+			document.documentElement.requestFullscreen().catch(err => {console.error(`Activation Error : ${err.message}`);
+			});
+		} else {
+			document.exitFullscreen();
+		}
+	}
 </script>
 
 <!-- HTML -->
@@ -16,10 +28,11 @@
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton variant="secondary">Audio</AppButton>
-		<AppButton variant="secondary">Fullscreen</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Audio')">Audio</AppButton>
+		<AppButton variant="secondary" @click="toggleFullscreen">Fullscreen</AppButton>
 		<AppButton variant="secondary">Keybinding</AppButton>
 		<AppButton variant="secondary">Credits</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 	</div>
 
 </template>
@@ -29,8 +42,9 @@
 /* LOGO */
 
 	h1 {
-		color: #000000;
+		color: #ece9e9;
 		text-align: center;
+		font-size: 42px;
 	}
 
 /* Menu buttons */

@@ -3,6 +3,8 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './Components/AppButton.vue'
+	import { userPlace } from './Stores/UserPlace.js'
+	const CurrentPlace = userPlace()
 </script>
 
 <!-- HTML -->
@@ -15,7 +17,6 @@
 
 	<div class="body">
 		<form class="field">
-			<h2>Volume :</h2>
 			<label>SFX :</label>
 			<input type="range" value="20" min="0" max="100"/>
 			<label>Music :</label>
@@ -24,8 +25,10 @@
 			<input type="range" value="20" min="0" max="100"/>
 		</form>
 		<form class="field">
-			<div class="test">
+			<div class="buttons">
 				<AppButton type="button">Test sound</AppButton>
+				<br>
+				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Options</AppButton>
 			</div>
 		</form>
 	</div>
@@ -39,8 +42,9 @@
 /* LOGO */
 
 	h1 {
-		color: #000000;
+		color: #ece9e9;
 		text-align: center;
+		font-size: 42px;
 	}
 
 	.body {
@@ -50,17 +54,14 @@
 	.field {
 		width: 100%;
 		margin-top: 200px;
-	}
-
-	.field h2 {
-		font-size: 40px;
-		margin-bottom: 50px;
+		margin-top: 200px;
 	}
 
 	.field label {
 		display: block;
 		font-size: 30px;
 		margin-bottom: 5px;
+		color: #ece9e9;
 	}
 
 	.field input {
@@ -68,26 +69,22 @@
 		height: 40px;
 	}
 
-	.test button {
+	.buttons button {
+		place-content: center;
 		height: 50px;
 		width: 90px;
 		background: #f7f6fb;
-		background-size: 100%;
-		color: rgb(0, 0, 0);
-		font-size: 18px;
-		font-weight: 800;
-		border-color: rgb(0, 0, 0);
 		text-transform: uppercase;
 		cursor: pointer;
 		margin-top: 5px;
 	}
 
-	.test button:hover {
+	.buttons button:hover {
 		background-color: #cecefc;
 		transform: translateY(-2px);
 	}
 
-	.test button:active {
+	.buttons button:active {
 		transform: translateY(0);
 	}
 

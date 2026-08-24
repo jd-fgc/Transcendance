@@ -3,6 +3,8 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './Components/AppButton.vue'
+	import { userPlace } from './Stores/UserPlace.js'
+	const CurrentPlace = userPlace()
 </script>
 
 <!-- HTML -->
@@ -19,6 +21,7 @@
 		<AppButton variant="secondary">Resume</AppButton>
 		<AppButton variant="secondary">Options</AppButton>
 		<AppButton variant="secondary">Menu</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 	</div>
 
 </template>
@@ -28,8 +31,9 @@
 /* LOGO */
 
 	h1 {
-		color: #000000;
+		color: #ece9e9;
 		text-align: center;
+		font-size: 42px;
 	}
 
 /* Menu buttons */

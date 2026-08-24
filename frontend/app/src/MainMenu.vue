@@ -11,10 +11,12 @@
 	import User from './Components/User.vue'
 	import SignUp from './Components/SignUp.vue'
 	import { useTokenStore } from './Stores/token.js'
+	import { userPlace } from './Stores/UserPlace.js'
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 	const showUser = ref(false)
 	const TokenStore = useTokenStore()
+	const CurrentPlace = userPlace()
 
 </script>
 
@@ -29,10 +31,10 @@
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'">Arcade mode</AppButton>
-		<AppButton variant="secondary">Multiplayer</AppButton>
-		<AppButton variant="secondary">Training</AppButton>
-		<AppButton variant="secondary">Options</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">Multiplayer</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Options</AppButton>
 		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
 		<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 	</div>

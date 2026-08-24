@@ -38,3 +38,17 @@ A faire :
 	- options
 	- training
 	- multiplayer
+
+
+Circuler de menus en menus :
+1- creer un store pour store où on est
+2- une action oú on est ?
+3- une string qui dit ou on est
+4- exemple si on est dans option on appelle la fonction du store pinia et on ecrit qu'on est dans option
+5- dans app.vue on dit si t'es dans options alors montre option
+6- sinon montre le menu principal
+7- et osef de si la personne est log ou non car c'est déjà géré ca normalement
+
+un register place pour enregistrer l'endroit où on se trouve
+
+un get place pour savoir où on se trouve
