@@ -25,11 +25,11 @@ model Game {
 
 
 ## Routes
-🔐 Authentification (obligatoire) 🚧
+🔐 Authentification (obligatoire) ✅
     POST	/api/auth/register	Créer un compte (email + password) ✅
     POST	/api/auth/login	    Se connecter, renvoie un token/session ✅
-    POST	/api/auth/logout	Se déconnecter 🚧
-    POST	/api/auth/refresh	Renouveler un token expiré
+    POST	/api/auth/logout	Se déconnecter ✅
+    POST	/api/auth/refresh	Renouveler un token expiré ✅
     GET     /api/auth/me	    Récupérer les infos de l'utilisateur connecté ✅
 
 
@@ -43,15 +43,15 @@ model Game {
     GET	    /api/users/:id/status	Statut en ligne/hors ligne ✅
 
 
-🤝 Amis (obligatoire — "User interaction" module)
+🤝 Amis (obligatoire — "User interaction" module) ✅
     GET	    /api/friends	        Liste de mes amis ✅
     POST	/api/friends/:id	    Ajouter un ami ✅ 
     DELETE	/api/friends/:id	    Retirer un ami ✅
     GET	    /api/friends/requests	Demandes d'amis en attente ✅
-    POST	/api/friends/:id/accept	Accepter une demande ✅
+    POST	/api/friends/accept/:id	Accepter une demande ✅
 
 
-💬 Chat (si module "User interaction / Chat")
+💬 Chat (si module "User interaction / Chat") 🚧
     GET	    /api/messages/:userId	Historique des messages avec un user
     POST	/api/messages	        Envoyer un message
     DELETE	/api/messages/:id	    Supprimer un message

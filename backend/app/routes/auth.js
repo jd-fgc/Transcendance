@@ -107,6 +107,23 @@ export default async function authRoutes(fastify, opts) {
     }
   });
 
+  fastify.post('/refresh', async (request, reply) => {
+    const { refreshtoken } = request.body
+
+    if (!refreshtoken) {
+        return reply.code(400).send({ error: "Refresh token unavailable" })
+    }
+
+    try {
+      const verifToken = fastify.jwtVerify(refreshtoken)
+      const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username}, { expiresIn: "15min"})
+
+      return { new_token }
+    } catch (err) {
+      return reply.code(401).send({ error: "Refresh token expired or invalid"})
+    }
+  })
+
   fastify.get('/me', { preHandler: [fastify.authenticate] }, async (request, reply) => {
       try {
         const user = await prisma.user.findUnique(
