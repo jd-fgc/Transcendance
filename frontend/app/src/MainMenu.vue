@@ -14,33 +14,8 @@
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 	const showUser = ref(false)
-
-	const errorMsg = ref('')
 	const TokenStore = useTokenStore()
 
-	async function fetchLogout() {
-		errorMsg.value = ''
-
-		try {
-			const r = await fetch(import.meta.env.VITE_API_URL + "api/auth/logout", {
-				method: 'POST',
-				headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}`
-				 }
-			})
-			let data
-			try {
-				data = await r.json()
-			} catch {
-				throw new Error(`Invalid server response (status ${r.status})`)
-			}
-			if (!r.ok) {
-				throw new Error(data.error || "Unknown error")
-			}
-			TokenStore.disconnect()
-		} catch (err) {
-			errorMsg.value = err.message
-		}
-	}
 </script>
 
 <!-- HTML -->
@@ -58,7 +33,7 @@
 		<AppButton variant="secondary">Multiplayer</AppButton>
 		<AppButton variant="secondary">Training</AppButton>
 		<AppButton variant="secondary">Options</AppButton>
-		<AppButton v-if="isLoggedIn" variant="secondary" @click="fetchLogout">Logout</AppButton>
+		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
 		<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 	</div>
 
@@ -91,7 +66,7 @@
 /* LOGO */
 
 	h1 {
-		color: #000000;
+		color: #ece9e9;
 		text-align: center;
 		font-size: 60px;
 	}

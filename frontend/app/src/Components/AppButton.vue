@@ -19,7 +19,7 @@ defineProps({
 }
 
 .btn-secondary {
-  background-color: #f1f0f7;
+  background-color:  #d7d7d7;;
   font-size: 1.0rem;
   font-weight: bold;
   border-radius: 8px;

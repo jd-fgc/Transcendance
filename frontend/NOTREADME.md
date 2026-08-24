@@ -19,3 +19,22 @@ Installer pinia pour gérer l'authentification (savoir si le sign-in a réussi, 
 - pour l'user pseudo voir le todo d'ethann
 - installer pinia
 - instaurer la verif de si ya un token ou pas (automatisation)
+
+
+Fonctionne :
+- sign up
+- sign in
+- logout
+
+A faire :
+- connecté :
+	- user pseudo
+	- chat
+	- multi -> host
+	- arcade mode
+- non connecté :
+	- multi -> join only
+- osef de connecté ou non :
+	- options
+	- training
+	- multiplayer
