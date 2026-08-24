@@ -32,7 +32,7 @@ export default async function friendsRoutes(fastify, opts) {
                     }
                 }
             });
-            return safe_users
+            return reply.code(200).send(safe_users)
         } catch (err) {
             return reply.code(500).send({ 
                 error: "Internal Server Error", 
@@ -134,7 +134,7 @@ export default async function friendsRoutes(fastify, opts) {
                     username: r.sender.username
                 }
             }))
-            return safe_users
+            return reply.code(200).send(safe_users)
         } catch (err) {
             return reply.code(500).send( { error: "Internal Server Error" })
         }

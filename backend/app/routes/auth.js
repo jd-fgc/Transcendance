@@ -47,14 +47,12 @@ export default async function authRoutes(fastify, opts) {
 
       const existEmail = await prisma.user.findUnique({ where: { email } })
       if (existEmail) {
-          reply.code(409)
-          return { error: "Email already used" }
+          return reply.code(409).send({ error: "Email already used" })
       }
 
       const existUsername = await prisma.user.findUnique({ where: { username } })
       if (existUsername) {
-          reply.code(409)
-          return { error: "Username already used" }
+          return reply.code(409).send({ error: "Username already used" })
       }
       const hashpwd = await bcrypt.hash(password, 10)
 
@@ -62,8 +60,7 @@ export default async function authRoutes(fastify, opts) {
         data: { email: email, password: hashpwd, username: username}
       })
 
-      reply.code(201)
-      return { id: new_user.id, email: new_user.email }
+      return reply.code(201).send({ id: new_user.id, email: new_user.email })
   })
 
   fastify.post('/login', { schema: loginUserSchema }, async (request, reply) => {
@@ -71,14 +68,12 @@ export default async function authRoutes(fastify, opts) {
 
     const exist = await prisma.user.findUnique({ where: { email: email }})
     if (!exist) {
-      reply.code(401)
-      return { error: "Email or password incorrect"}
+      return reply.code(401).send({ error: "Email or password incorrect"})
     }
       
     const validPWD = await bcrypt.compare(password, exist.password)
     if (!validPWD) {
-      reply.code(401)
-      return { error: "Email or password incorrect"}
+      return reply.code(401).send({ error: "Email or password incorrect"})
     }
 
     await prisma.user.update({
@@ -89,7 +84,7 @@ export default async function authRoutes(fastify, opts) {
     const token = fastify.jwt.sign({ id: exist.id, username: exist.username }, { expiresIn: '15min'})
     const refreshtoken = fastify.jwt.sign({ id: exist.id, username: exist.username }, { expiresIn: '7d'})
     reply.code(200)
-    return { token, refreshtoken }
+    return reply.code(201).send({ token, refreshtoken })
   })
 
   fastify.post('/logout', async (request, reply) => {
@@ -132,7 +127,7 @@ export default async function authRoutes(fastify, opts) {
             select: { id: true, email: true, username: true }
           }
         )
-        return user
+        return reply.code(200).send(user)
       } catch (err) {
         return reply.code(400).send({ error: "Internal Server Error" });
       }

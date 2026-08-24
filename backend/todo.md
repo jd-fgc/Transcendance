@@ -52,14 +52,14 @@ model Game {
 
 
 💬 Chat (si module "User interaction / Chat") 🚧
-    GET	    /api/messages/:userId	Historique des messages avec un user
-    POST	/api/messages	        Envoyer un message
-    DELETE	/api/messages/:id	    Supprimer un message
-    POST	/api/users/:id/block	Bloquer un utilisateur (chat avancé)
-    WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel
+    GET	    /api/messages/:userId	Historique des messages avec un user ✅
+    POST	/api/messages	        Envoyer un message ✅
+    DELETE	/api/messages/:id	    Supprimer un message 🚧
+    POST	/api/users/:id/block	Bloquer un utilisateur (chat avancé) ❌
+    WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel ❌
 
 
-🎮 Jeu / Game (si module Gaming)
+🎮 Jeu / Game (si module Gaming) 🚧
     POST	/api/games	Créer/démarrer une partie
     GET	    /api/games/:id	État d'une partie en cours
     POST	/api/games/:id/move	Envoyer une action de jeu

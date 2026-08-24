@@ -9,9 +9,9 @@ export default async function userRoutes(fastify, opts) {
       return {
         id: user.id,
         username: user.username
-      };
-    });
-    return safe_users
+        };
+      });
+    return reply.code(200).send(safe_users)
   })
 
   fastify.get('/:id', async (request, reply) => {
@@ -26,10 +26,10 @@ export default async function userRoutes(fastify, opts) {
     if (!user) {
       return reply.code(404).send({ message: "User not found"})
     }
-    return {
+    return reply.code(200).send({
         id: user.id,
         username: user.username
-      };
+      })
   })
 
   fastify.put('/:id', { preHandler: [fastify.authenticate]} , async (request, reply) => {
@@ -105,7 +105,6 @@ export default async function userRoutes(fastify, opts) {
     if (!user) {
       return reply.code(404).send({ message: "User not found"})
     }
-    reply.code(200)
-    return { id: id, status: user.status }
+    return reply.code(200).send({ id: id, status: user.status })
     })
 }
