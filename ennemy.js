@@ -40,6 +40,7 @@ class AI {
         this.pendingCounter = false
         this.punishRangeBonus = 0
         this.decisionTimer = 0
+        this.alwaysBlock = false
     }
 }
 

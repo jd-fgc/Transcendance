@@ -1,4 +1,6 @@
 import { AI, ai_opponent } from "/ennemy.js"
+import { GameState } from "./GameState.js"
+import { select_screen, Icons } from "./select_screen.js"
 
 
 class Character {
@@ -61,6 +63,9 @@ let koPause = false
 let koTimer = 0
 let pendingWinner = null
 let pendingLoser = null
+let game = new GameState("")
+let mx = 0
+let my = 0
 
 const ROUNDS_TO_WIN = 3
 const p1StartX = canvas.width/5
@@ -70,8 +75,8 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new AI(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
-p1.name = "Evil-Ryu"
-p2.name = "M-Bison"
+p1.name = "Terry"
+p2.name = ""
 
 // Load data 
 let frameData = null
@@ -124,9 +129,34 @@ window.addEventListener("resize", resizeCanvas)
 resizeCanvas()
 
 // Input
+
+canvas.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect()
+
+    mx = (e.clientX - rect.left) * canvas.width / rect.width
+    my = (e.clientY - rect.top) * canvas.height / rect.height
+})
+canvas.addEventListener("click", (e) => {
+    if (game.state === "selection")
+    for (let i = 0; i < Icons.length; i++) {
+        if (Icons[i].is_mouse_on(mx, my)) {
+            p1.name = Icons[i].name
+            sprite = buildSpriteTable([p1.name, p2.name])
+            game.state = "training"
+        }
+    }
+})
+
 document.addEventListener("keydown", function(event) {
     if (event.repeat) {
         return
+    }
+
+    // Training
+    if (game.state === "training") {
+        if (event.key === "b") {
+            p2.alwaysBlock = !p2.alwaysBlock
+        }
     }
     // Player 1
     if (event.key === "a") {
@@ -152,28 +182,30 @@ document.addEventListener("keydown", function(event) {
         p1.attackPressTime = performance.now()
     }
 
-    // Player 2
-    if (event.key === "ArrowLeft") {
-        let now = performance.now()
-        if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && inCountdown === false && p2.lastLeftPress > p2.lastRightPress) {
-            startDash(p2, "left", p1)
+    if (game.state === "local") {
+        // Player 2
+        if (event.key === "ArrowLeft") {
+            let now = performance.now()
+            if ((now - p2.lastLeftPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && inCountdown === false && p2.lastLeftPress > p2.lastRightPress) {
+                startDash(p2, "left", p1)
+            }
+            p2.lastLeftPress = now
+            p2.left = true
         }
-        p2.lastLeftPress = now
-        p2.left = true
-    }
 
-    if (event.key === "ArrowRight") {
-        let now = performance.now()
-        if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && inCountdown === false && p2.lastLeftPress < p2.lastRightPress) {
-            startDash(p2, "right", p1)
+        if (event.key === "ArrowRight") {
+            let now = performance.now()
+            if ((now - p2.lastRightPress) < 300 && p2.isDashing == false && p2.isAttacking == false && p2.isStunned == false && p2.dashCooldown <= 0 && inCountdown === false && p2.lastLeftPress < p2.lastRightPress) {
+                startDash(p2, "right", p1)
+            }
+            p2.lastRightPress = now
+            p2.right = true
         }
-        p2.lastRightPress = now
-        p2.right = true
-    }
 
-    if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false && p2.isDashing === false && inCountdown === false) {
-        p2.chargingAttack = true
-        p2.attackPressTime = performance.now()
+        if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false && p2.isDashing === false && inCountdown === false) {
+            p2.chargingAttack = true
+            p2.attackPressTime = performance.now()
+        }
     }
 })
 
@@ -452,7 +484,7 @@ function updateAttack(character, opponent, dt) {
             opponent.canCancel = false
         }
 
-        if (opponent.isBlocking) {
+        if (opponent.isBlocking && !opponent.isGuardBroken) {
             playSound(block_S)
 
             if (isMoveSpecial) {
@@ -822,6 +854,102 @@ function resetForRound(character, startX) {
 
 // Refresh screen
 function ScreenRefresh(timestamp) {
+    if (game.state === "selection") {
+        select_screen(Object.keys(frameData.characters))
+    }
+    if (game.state === "cpu") {
+        cpu_fight(timestamp, true)
+    } else if (game.state === "training") {
+        if (p2.alwaysBlock) {
+            p2.isBlocking = true
+        }
+        cpu_fight(timestamp, false)
+        printTraining(p2, "p2", canvas.width - 250, 20, dt)
+    } else if (game.state === "local") {
+        cpu_fight(timestamp, false)
+    }
+    requestAnimationFrame(ScreenRefresh)
+}
+
+// State machine
+function checkState(character, opponent) {
+    if (character.isAttacking || character.isDashing || character.isStunned || character.state === "ko") {
+        return
+    }
+
+    if (character.left === character.right) {
+        character.state = "idle"
+    } else if (character.facing === "right" && character.right) {
+        character.state = "walkForward"
+    } else if (character.facing === "right" && character.left) {
+        character.state = "walkBackward"
+    } else if (character.facing === "left" && character.right) {
+        character.state = "walkBackward"
+    } else if (character.facing === "left" && character.left) {
+        character.state = "walkForward"
+    }
+}
+
+// Debug Fonction
+function debugPrint(character, label, startX, startY, dt) {
+    ctx.fillStyle = "red"
+    ctx.font = "16px monospace"
+    let y = startY
+    ctx.fillText(dt, startX, y)
+    for (let key in character) {
+        let value = character[key]
+        if (typeof value === "number") {
+            value = value.toFixed(1)
+        }
+        ctx.fillText(`${label}.${key}: ${value}`, startX, y)
+        y += 20
+    }
+}
+
+function printTraining(character, label, startX, startY, dt) {
+    let txt = ["alwaysBlock"]
+    ctx.fillStyle = "red"
+    ctx.font = "16px monospace"
+    let y = startY
+    ctx.fillText(dt, startX, y)
+    y += 20
+    for (let key in character) {
+        let value = character[key]
+        if (typeof value === "number") {
+            value = value.toFixed(1)
+        }
+        if (!check_keys(key, txt)){
+            continue
+        }
+        ctx.fillText(`${label}.${key}: ${value}`, startX, y)
+        y += 20
+    }
+}
+
+function check_keys(key, txt) {
+    for (let i = 0; i < txt.length; i++) {
+        if (key === txt[i]) {
+            return true
+        }
+    }
+    return false
+}
+
+let fps = 0
+let frameCount = 0
+let fpsTimer = 0
+
+function updateFPS(dt) {
+    frameCount += 1
+    fpsTimer += dt
+    if (fpsTimer >= 1) {
+        fps = frameCount
+        frameCount = 0
+        fpsTimer = 0
+    }
+}
+
+function cpu_fight(timestamp, is_ai) {
     if (!lastFrame) {
         lastFrame = timestamp
     }
@@ -876,7 +1004,9 @@ function ScreenRefresh(timestamp) {
         updateStun(p2, dt)
         checkMove(p1, p2)
         checkMove(p2, p1)
-        ai_opponent(p1, p2, dt)
+        if (is_ai) {
+            ai_opponent(p1, p2, dt)
+        }
         checkState(p1, p2)
         checkState(p2, p1)
     }
@@ -989,65 +1119,21 @@ function ScreenRefresh(timestamp) {
             }
         }
     }
-
-
-    requestAnimationFrame(ScreenRefresh)
 }
 
-// State machine
-function checkState(character, opponent) {
-    if (character.isAttacking || character.isDashing || character.isStunned || character.state === "ko") {
-        return
-    }
-
-    if (character.left === character.right) {
-        character.state = "idle"
-    } else if (character.facing === "right" && character.right) {
-        character.state = "walkForward"
-    } else if (character.facing === "right" && character.left) {
-        character.state = "walkBackward"
-    } else if (character.facing === "left" && character.right) {
-        character.state = "walkBackward"
-    } else if (character.facing === "left" && character.left) {
-        character.state = "walkForward"
-    }
-}
-
-// Debug Fonction
-function debugPrint(character, label, startX, startY, dt) {
-    ctx.fillStyle = "red"
-    ctx.font = "16px monospace"
-    let y = startY
-    ctx.fillText(dt, startX, y)
-    for (let key in character) {
-        let value = character[key]
-        if (typeof value === "number") {
-            value = value.toFixed(1)
-        }
-        ctx.fillText(`${label}.${key}: ${value}`, startX, y)
-        y += 20
-    }
-}
-
-let fps = 0
-let frameCount = 0
-let fpsTimer = 0
-
-function updateFPS(dt) {
-    frameCount += 1
-    fpsTimer += dt
-    if (fpsTimer >= 1) {
-        fps = frameCount
-        frameCount = 0
-        fpsTimer = 0
-    }
+function random_opponent() {
+    let chars = Object.keys(frameData.characters)
+    let opp = Math.floor(Math.random() * chars.length)
+    p2.name = chars[opp]
 }
 
 // Main
-async function main() {
+async function main(state) {
+    game.state = state
     await loadGameData()
     await document.fonts.load("60px KOFont")
     pickRandomStage()
+    random_opponent()
     sprite = buildSpriteTable([p1.name, p2.name])
     dashData = frameData.dashData
     inCountdown = true
@@ -1055,4 +1141,4 @@ async function main() {
     requestAnimationFrame(ScreenRefresh)
 }
 
-main()
+main("selection")
