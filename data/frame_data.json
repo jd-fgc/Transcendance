@@ -77,7 +77,7 @@
           "height": 130
         },
         "pushback": 14,
-        "advance": 60
+        "advance": 20
       }
     },
     "Chun-Li": {
@@ -142,7 +142,7 @@
           "height": 120
         },
         "pushback": 10,
-        "advance": 80
+        "advance": 15
       }
     },
     "Haohmaru": {
@@ -192,7 +192,7 @@
           "height": 200
         },
         "pushback": 26,
-        "riseHeight": 150
+        "riseHeight": 70
       },
       "specialNeutral": {
         "displayName": "Sanren Zan",
@@ -207,7 +207,7 @@
           "height": 200
         },
         "pushback": 12,
-        "advance": 150
+        "advance": 25
       }
     },
     "M-Bison": {
@@ -257,7 +257,7 @@
           "height": 160
         },
         "pushback": 22,
-        "advance": 500
+        "advance": 30
       },
       "specialNeutral": {
         "displayName": "Psycho Crusher",
@@ -272,7 +272,7 @@
           "height": 200
         },
         "pushback": 16,
-        "advance": 250
+        "advance": 30
       }
     },
     "Mai": {
@@ -303,8 +303,7 @@
           "width": 175,
           "height": 70
         },
-        "pushback": 10,
-        "advance" : 100
+        "pushback": 10
       },
       "specialDirectional": {
         "displayName": "Ryuenbu",
@@ -323,7 +322,7 @@
           "height": 120
         },
         "pushback": 18,
-        "riseHeight": 100
+        "riseHeight": 55
       },
       "specialNeutral": {
         "displayName": "Kacho Sen",
@@ -338,7 +337,7 @@
           "height": 180
         },
         "pushback": 11,
-        "advance": 120
+        "advance": 18
       }
     },
     "Sakura": {
@@ -388,7 +387,7 @@
           "height": 150
         },
         "pushback": 22,
-        "riseHeight": 100
+        "riseHeight": 50
       },
       "specialNeutral": {
         "displayName": "Haru Ichiban",
@@ -403,7 +402,7 @@
           "height": 150
         },
         "pushback": 13,
-        "advance": 300
+        "advance": 15
       }
     },
     "Terry": {
@@ -415,7 +414,7 @@
         "hitstun": 15,
         "blockstun": 13,
         "hitbox": {
-          "offsetX": 110,
+          "offsetX": 90,
           "offsetY": 150,
           "width": 150,
           "height": 80
@@ -468,7 +467,7 @@
           "height": 100
         },
         "pushback": 15,
-        "advance": 500
+        "advance": 22
       }
     },
     "Zangief": {
@@ -532,7 +531,7 @@
           "height": 80
         },
         "pushback": 18,
-        "advance": 150
+        "advance": 15
       }
     }
   }

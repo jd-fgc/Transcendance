@@ -38,6 +38,7 @@ class Character {
         this.pendingPunish = false
         this.pendingCounter = false
         this.punishRangeBonus = 0
+        this.cancelWindowFrames = 16
     }
 }
 
@@ -70,8 +71,8 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
-p1.name = "Sakura"
-p2.name = "M-Bison"
+p1.name = "Terry"
+p2.name = "Chun-Li"
 
 // Load data 
 let frameData = null
@@ -499,6 +500,7 @@ function updateAttack(character, opponent, dt) {
         if (!isMoveSpecial) {
             character.canCancel = true
             character.cancelTimer = 0
+            character.cancelWindowFrames = move.recovery > 20 ? 20 : move.recovery
         }
     }
     }
@@ -695,7 +697,7 @@ function updateDash(character, opponent, dt) {
         character.isDashing = false
         character.dashTimer = 0
         character.state = "idle"
-        character.dashCooldown = 20   // ~330ms avant de pouvoir redasher
+        character.dashCooldown = 20
     }
 }
 
@@ -794,6 +796,47 @@ function showPopup(img, duration, owner) {
     popupOwner = owner
 }
 
+const CONFIRM_ZONE_WIDTH = 160
+const TOO_LATE_ZONE_WIDTH = 40
+
+function drawConfirmBar(character, x, y, height) {
+    let totalFrames = 20
+    let pixelsPerFrame = (CONFIRM_ZONE_WIDTH + TOO_LATE_ZONE_WIDTH) / totalFrames
+
+    let greenWidth = character.cancelWindowFrames * pixelsPerFrame
+    let redWidth = (totalFrames - character.cancelWindowFrames) * pixelsPerFrame
+
+    let progress = character.cancelTimer / character.cancelWindowFrames
+    if (progress > 1) {
+        progress = 1
+    }
+    if (progress < 0) {
+        progress = 0
+    }
+
+    // fond des deux zones (état "vide")
+    ctx.fillStyle = "rgba(0, 100, 0, 0.4)"
+    ctx.fillRect(x, y, greenWidth, height)
+    ctx.fillStyle = "rgba(150, 0, 0, 0.4)"
+    ctx.fillRect(x + greenWidth, y, redWidth, height)
+
+    // remplissage vert qui avance selon cancelTimer
+    ctx.fillStyle = "lime"
+    ctx.fillRect(x, y, greenWidth * progress, height)
+
+    // ligne de séparation entre les deux zones
+    ctx.strokeStyle = "black"
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.moveTo(x + greenWidth, y)
+    ctx.lineTo(x + greenWidth, y + height)
+    ctx.stroke()
+
+    // contour extérieur global
+    ctx.lineWidth = 2
+    ctx.strokeRect(x, y, greenWidth + redWidth, height)
+}
+
 function endRound(winner, loser) {
     winner.roundsWon += 1
     if (winner.roundsWon >= ROUNDS_TO_WIN) {
@@ -818,6 +861,11 @@ function resetForRound(character, startX) {
     character.state = "idle"
     character.hitConfirmed = false
     character.canCancel = false
+    character.punishRangeBonus = 0
+    character.advanceApplied = 0
+    character.pendingPunish = false
+    character.pendingCounter = false
+    character.whiffSoundPlayed = false
 }
 
 // Refresh screen
@@ -916,6 +964,8 @@ function ScreenRefresh(timestamp) {
     p2.fallbackColor = "gray"
     drawCharacter(p1)
     drawCharacter(p2)
+    drawConfirmBar(p1, 40, 90, 20)
+    drawConfirmBar(p2, canvas.width - 240, 90, 20)
 
     if (koPause) {
         ctx.fillStyle = "black"
