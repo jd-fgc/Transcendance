@@ -18,6 +18,12 @@ enum FriendshipStatus {
   BLOCKED
 }
 
+enum MatchStatus {
+  INPROGRESS
+  FINISHED
+  CANCELLED
+}
+
 model User {
   id                  Int              @id @default(autoincrement())
   email               String           @unique
@@ -27,8 +33,14 @@ model User {
 
   sentFriendships     Friendship[]     @relation("FriendshipSender")
   receivedFriendships Friendship[]     @relation("FriendshipReceiver")
+
   sentMessages        Message[]        @relation("MessageSender")
   receivedMessages    Message[]        @relation("MessageReceiver")
+
+  matchPlayer1        Game[]           @relation("MatchPlayer1")
+  matchPlayer2        Game[]           @relation("MatchPlayer2")
+  matchWon            Game[]           @relation("MatchWinner")
+
   createdAt           DateTime         @default(now())
 }
 
@@ -50,4 +62,20 @@ model Message {
   createdAt           DateTime         @default(now())
   sender              User             @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
   receiver            User             @relation("MessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+}
+
+model Game {
+  id                  Int              @id @default(autoincrement())
+  player1Id           Int
+  player2Id           Int
+  winnerId            Int?
+  p1RoundsWon         Int              @default(0)
+  p2RoundsWon         Int              @default(0)
+  status              MatchStatus      @default(ONGOING)
+  createdAt           DateTime         @default(now())
+  endedAt             DateTime?
+
+  player1     User        @relation("MatchPlayer1", fields: [player1Id], references: [id])
+  player2     User        @relation("MatchPlayer2", fields: [player2Id], references: [id])
+  winner      User?       @relation("MatchWinner", fields: [winnerId], references: [id])
 }
