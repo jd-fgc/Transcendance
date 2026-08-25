@@ -63,7 +63,7 @@ let koPause = false
 let koTimer = 0
 let pendingWinner = null
 let pendingLoser = null
-let game = new GameState("")
+let game = new GameState("selection", "")
 let mx = 0
 let my = 0
 
@@ -75,7 +75,7 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new AI(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
-p1.name = "Terry"
+p1.name = ""
 p2.name = ""
 
 // Load data 
@@ -140,9 +140,17 @@ canvas.addEventListener("click", (e) => {
     if (game.state === "selection")
     for (let i = 0; i < Icons.length; i++) {
         if (Icons[i].is_mouse_on(mx, my)) {
-            p1.name = Icons[i].name
-            sprite = buildSpriteTable([p1.name, p2.name])
-            game.state = "training"
+            if (p1.name === "") {
+                p1.name = Icons[i].name
+                if (game.gamemode !== "local") {
+                    sprite = buildSpriteTable([p1.name, p2.name])
+                    game.state = "game"
+                }
+            } else {
+                p2.name = Icons[i].name
+                sprite = buildSpriteTable([p1.name, p2.name])
+                game.state = "game"
+            }
         }
     }
 })
@@ -153,7 +161,7 @@ document.addEventListener("keydown", function(event) {
     }
 
     // Training
-    if (game.state === "training") {
+    if (game.state === "game" && game.gamemode === "training") {
         if (event.key === "b") {
             p2.alwaysBlock = !p2.alwaysBlock
         }
@@ -182,7 +190,7 @@ document.addEventListener("keydown", function(event) {
         p1.attackPressTime = performance.now()
     }
 
-    if (game.state === "local") {
+    if (game.state === "game" && game.gamemode === "local") {
         // Player 2
         if (event.key === "ArrowLeft") {
             let now = performance.now()
@@ -856,16 +864,15 @@ function resetForRound(character, startX) {
 function ScreenRefresh(timestamp) {
     if (game.state === "selection") {
         select_screen(Object.keys(frameData.characters))
-    }
-    if (game.state === "cpu") {
+    } else if (game.state === "game" && game.gamemode === "cpu") {
         cpu_fight(timestamp, true)
-    } else if (game.state === "training") {
+    } else if (game.state === "game" && game.gamemode === "training") {
         if (p2.alwaysBlock) {
             p2.isBlocking = true
         }
         cpu_fight(timestamp, false)
         printTraining(p2, "p2", canvas.width - 250, 20, dt)
-    } else if (game.state === "local") {
+    } else if (game.state === "game" && game.gamemode === "local") {
         cpu_fight(timestamp, false)
     }
     requestAnimationFrame(ScreenRefresh)
@@ -1128,17 +1135,17 @@ function random_opponent() {
 }
 
 // Main
-async function main(state) {
-    game.state = state
+export
+async function main(gamemode) {
+    game.gamemode = gamemode
     await loadGameData()
     await document.fonts.load("60px KOFont")
     pickRandomStage()
     random_opponent()
-    sprite = buildSpriteTable([p1.name, p2.name])
     dashData = frameData.dashData
     inCountdown = true
     countdownTimer = 3
     requestAnimationFrame(ScreenRefresh)
 }
 
-main("selection")
+main("training")

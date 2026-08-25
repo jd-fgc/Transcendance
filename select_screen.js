@@ -40,6 +40,10 @@ function draw_icons(Icons) {
             posy += posx
         }
         if (img.complete){
+            ctx.fillStyle = "black"
+            ctx.fillRect((posx * (i % 4 + space)) - 10, posy - 10, 140, 140)
+            ctx.fillStyle = "gray"
+            ctx.fillRect((posx * (i % 4 + space)), posy, 120, 120)
             ctx.drawImage(Icons[i].img, posx * (i % 4 + space), posy, 120, 120)
             Icons[i].x = posx * (i % 4 + space)
             Icons[i].y = posy
