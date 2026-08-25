@@ -39,6 +39,7 @@ class Character {
         this.pendingCounter = false
         this.punishRangeBonus = 0
         this.cancelWindowFrames = 16
+        this.queuedState = null
     }
 }
 
@@ -71,6 +72,7 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 const p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
+const CANCEL_WINDOW_FRAMES = 19
 p1.name = "Terry"
 p2.name = "Chun-Li"
 
@@ -148,9 +150,13 @@ document.addEventListener("keydown", function(event) {
         p1.right = true
     }
 
-    if (event.key === " " && p1.isAttacking === false && p1.chargingAttack === false && p1.isDashing === false && inCountdown === false) {
-        p1.chargingAttack = true
-        p1.attackPressTime = performance.now()
+    if (event.key === " " && canStartCharge(p1)) {
+        if (p1.isAttacking === true) {
+            p1.queuedState = (p1.left || p1.right) ? "specialDirectional" : "specialNeutral"
+        } else {
+            p1.chargingAttack = true
+            p1.attackPressTime = performance.now()
+        }
     }
 
     // Player 2
@@ -172,9 +178,13 @@ document.addEventListener("keydown", function(event) {
         p2.right = true
     }
 
-    if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false && p2.isDashing === false && inCountdown === false) {
-        p2.chargingAttack = true
-        p2.attackPressTime = performance.now()
+    if (event.key === "Shift" && canStartCharge(p2)) {
+        if (p2.isAttacking === true) {
+            p2.queuedState = (p2.left || p2.right) ? "specialDirectional" : "specialNeutral"
+        } else {
+            p2.chargingAttack = true
+            p2.attackPressTime = performance.now()
+        }
     }
 })
 
@@ -205,25 +215,25 @@ document.addEventListener("keyup", function(event) {
         } else if (p1.chargingAttack === true) {
             p1.chargingAttack = false
             let holdDuration = performance.now() - p1.attackPressTime
+            let newState
 
             if (holdDuration < 1000) {
-                if (p1.left || p1.right) {
-                    p1.state = "normalDirectional"
-                } else {
-                    p1.state = "normalNeutral"
-                }
+                newState = (p1.left || p1.right) ? "normalDirectional" : "normalNeutral"
             } else {
-                if (p1.left || p1.right) {
-                    p1.state = "specialDirectional"
-                } else {
-                    p1.state = "specialNeutral"
-                }
+                newState = (p1.left || p1.right) ? "specialDirectional" : "specialNeutral"
             }
 
-            p1.isAttacking = true
-            p1.attackTimer = 0
-            p1.hitConfirmed = false
-            p1.advanceApplied = 0
+            if (p1.isAttacking === true) {
+                p1.queuedState = newState
+            } else {
+                p1.state = newState
+                p1.isAttacking = true
+                p1.attackTimer = 0
+                p1.hitConfirmed = false
+                p1.advanceApplied = 0
+                p1.canCancel = false
+                p1.cancelTimer = 0
+            }
         }
     }
 
@@ -253,25 +263,25 @@ document.addEventListener("keyup", function(event) {
         } else if (p2.chargingAttack === true) {
             p2.chargingAttack = false
             let holdDuration = performance.now() - p2.attackPressTime
+            let newState
 
             if (holdDuration < 1000) {
-                if (p2.left || p2.right) {
-                    p2.state = "normalDirectional"
-                } else {
-                    p2.state = "normalNeutral"
-                }
+                newState = (p2.left || p2.right) ? "normalDirectional" : "normalNeutral"
             } else {
-                if (p2.left || p2.right) {
-                    p2.state = "specialDirectional"
-                } else {
-                    p2.state = "specialNeutral"
-                }
+                newState = (p2.left || p2.right) ? "specialDirectional" : "specialNeutral"
             }
 
-            p2.isAttacking = true
-            p2.attackTimer = 0
-            p2.hitConfirmed = false
-            p2.advanceApplied = 0
+            if (p2.isAttacking === true) {
+                p2.queuedState = newState
+            } else {
+                p2.state = newState
+                p2.isAttacking = true
+                p2.attackTimer = 0
+                p2.hitConfirmed = false
+                p2.advanceApplied = 0
+                p2.canCancel = false
+                p2.cancelTimer = 0
+            }
         }
     }
 })
@@ -396,6 +406,21 @@ function getAttackPhase(character, move) {
     }
 }
 
+function canStartCharge(character) {
+    if (character.chargingAttack === true || character.isDashing === true || inCountdown === true) {
+        return false
+    }
+    if (character.isAttacking === false) {
+        return true
+    }
+    let move = getMoveData(character.name, character.state)
+    if (!move) {
+        return false
+    }
+    let phase = getAttackPhase(character, move)
+    return phase === "recovery" && character.canCancel === false
+}
+
 function updateAttack(character, opponent, dt) {
     if (character.isAttacking == false) {
         return
@@ -500,14 +525,14 @@ function updateAttack(character, opponent, dt) {
         if (!isMoveSpecial) {
             character.canCancel = true
             character.cancelTimer = 0
-            character.cancelWindowFrames = move.recovery > 20 ? 20 : move.recovery
+            character.cancelWindowFrames = Math.min(CANCEL_WINDOW_FRAMES, move.recovery)
         }
     }
     }
 
         if (character.canCancel === true) {
             character.cancelTimer += dt * 60
-            if (character.cancelTimer > 20) {
+            if (character.cancelTimer > character.cancelWindowFrames) {
                 character.canCancel = false
             }
         }
@@ -522,10 +547,20 @@ function updateAttack(character, opponent, dt) {
             character.state = "idle"
             character.attackTimer = 0
             character.canCancel = false
+            character.cancelTimer = 0
             character.whiffSoundPlayed = false
             character.pendingPunish = false
             character.pendingCounter = false
             character.punishRangeBonus = 0
+
+            if (character.queuedState) {
+                character.state = character.queuedState
+                character.queuedState = null
+                character.isAttacking = true
+                character.attackTimer = 0
+                character.hitConfirmed = false
+                character.advanceApplied = 0
+            }
         }
     }
 
@@ -799,13 +834,7 @@ function showPopup(img, duration, owner) {
 const CONFIRM_ZONE_WIDTH = 160
 const TOO_LATE_ZONE_WIDTH = 40
 
-function drawConfirmBar(character, x, y, height) {
-    let totalFrames = 20
-    let pixelsPerFrame = (CONFIRM_ZONE_WIDTH + TOO_LATE_ZONE_WIDTH) / totalFrames
-
-    let greenWidth = character.cancelWindowFrames * pixelsPerFrame
-    let redWidth = (totalFrames - character.cancelWindowFrames) * pixelsPerFrame
-
+function drawConfirmBar(character, x, y, width, height) {
     let progress = character.cancelTimer / character.cancelWindowFrames
     if (progress > 1) {
         progress = 1
@@ -814,27 +843,15 @@ function drawConfirmBar(character, x, y, height) {
         progress = 0
     }
 
-    // fond des deux zones (état "vide")
     ctx.fillStyle = "rgba(0, 100, 0, 0.4)"
-    ctx.fillRect(x, y, greenWidth, height)
-    ctx.fillStyle = "rgba(150, 0, 0, 0.4)"
-    ctx.fillRect(x + greenWidth, y, redWidth, height)
+    ctx.fillRect(x, y, width, height)
 
-    // remplissage vert qui avance selon cancelTimer
     ctx.fillStyle = "lime"
-    ctx.fillRect(x, y, greenWidth * progress, height)
+    ctx.fillRect(x, y, width * progress, height)
 
-    // ligne de séparation entre les deux zones
     ctx.strokeStyle = "black"
-    ctx.lineWidth = 3
-    ctx.beginPath()
-    ctx.moveTo(x + greenWidth, y)
-    ctx.lineTo(x + greenWidth, y + height)
-    ctx.stroke()
-
-    // contour extérieur global
     ctx.lineWidth = 2
-    ctx.strokeRect(x, y, greenWidth + redWidth, height)
+    ctx.strokeRect(x, y, width, height)
 }
 
 function endRound(winner, loser) {
@@ -964,8 +981,8 @@ function ScreenRefresh(timestamp) {
     p2.fallbackColor = "gray"
     drawCharacter(p1)
     drawCharacter(p2)
-    drawConfirmBar(p1, 40, 90, 20)
-    drawConfirmBar(p2, canvas.width - 240, 90, 20)
+    drawConfirmBar(p1, 40, 90, 200, 20)
+    drawConfirmBar(p2, canvas.width - 240, 90, 200, 20)
 
     if (koPause) {
         ctx.fillStyle = "black"
