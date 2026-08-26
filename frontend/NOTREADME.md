@@ -13,8 +13,8 @@ Chat :
 
 Multiplayer :
 - online vs local
-- faire un menu pour host
-- faire un menu pour join -> pouvoir se créer un pseudo juste le temps du serv ? ou pseudo aleatoire ?
+- faire un menu ou pop up pour host
+- faire un menu ou popp up pour join -> pouvoir se créer un pseudo juste le temps du serv ? ou pseudo aleatoire ?
 
 Options :
 - faire le menu de keybinding

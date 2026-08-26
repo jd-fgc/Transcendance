@@ -1,10 +1,10 @@
 <template>
-    <title>Transcendence</title>
-
+  <div class="body">
     <div id="crt-container">
     <canvas id="game" ref="canvasRef" width="1280" height="720"></canvas>
     <div id="crt-overlay"></div>
     </div>
+  </div>
 </template>
 
 <script setup>
