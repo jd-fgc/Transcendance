@@ -148,7 +148,7 @@ export default async function messagesRoutes(fastify, opts) {
         }
     })
 
-    fastify.get('/ws/chat', { websocket: true }, async (connection, req) => {
+    // fastify.get('/ws/chat', { websocket: true }, async (connection, req) => {
 
-    })
+    // })
 }
