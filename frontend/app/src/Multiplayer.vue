@@ -16,13 +16,13 @@
 
 <!-- LOGO -->
 
-	<h1>MULTIPLAYER</h1>
+	<h1>Multiplayer</h1>
 
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'">Host</AppButton>
-		<AppButton variant="secondary">Join</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Local')">Local</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Online')">Online</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 	</div>
 

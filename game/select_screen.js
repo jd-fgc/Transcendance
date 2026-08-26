@@ -1,10 +1,19 @@
 import { canvas, ctx } from "./game_local.js"
 
+const images = import.meta.glob('./data/Assets/*/*_select_screen.png', {
+    eager: true,
+    import: 'default'
+})
+
 class Icon {
-    constructor(name, img) {
+    constructor(name, imgPath) {
         this.name = name
         this.img = new Image()
-        this.img.src = img
+        if (imgPath) {
+            this.img.src = imgPath
+        } else {
+            console.error(`Image introuvable pour le personnage : ${name}`)
+        }
         this.x = 0
         this.y = 0
         this.selected = false
@@ -17,17 +26,52 @@ class Icon {
     }
 }
 
-export
-let Icons = []
-
+export let Icons = []
 
 function set_icons(characters) {
     let Icons = []
     for (let i = 0; i < characters.length; i++) {
-        Icons.push(new Icon(characters[i], "data/Assets/" + characters[i] + "/" + characters[i] + "_select_screen.png"))
+        const charName = characters[i]
+
+        // Retrouve le chemin associé dans les modules importés par Vite
+        const matchKey = Object.keys(images).find(path =>
+            path.includes(`/${charName}/${charName}_select_screen.png`)
+        )
+        const imgUrl = matchKey ? images[matchKey] : null
+
+        Icons.push(new Icon(charName, imgUrl))
     }
     return Icons
 }
+
+// class Icon {
+//     constructor(name, img) {
+//         this.name = name
+//         this.img = new Image()
+//         this.img.src = img
+//         this.x = 0
+//         this.y = 0
+//         this.selected = false
+//     }
+
+//     is_mouse_on(mx, my) {
+//         return (mx >= this.x && mx <= this.x + 120
+//             && my >= this.y && my <= this.y + 120
+//         )
+//     }
+// }
+
+// export
+// let Icons = []
+
+
+// function set_icons(characters) {
+//     let Icons = []
+//     for (let i = 0; i < characters.length; i++) {
+//         Icons.push(new Icon(characters[i], new URL(`./data/Assets/${characters[i]}/${characters[i]}_select_screen.png`, import.meta.url).href))
+//     }
+//     return Icons
+// }
 
 function draw_icons(Icons) {
     let posx = 200

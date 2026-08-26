@@ -1,6 +1,8 @@
-import { AI, ai_opponent } from "/ennemy.js"
+import { AI, ai_opponent } from "./ennemy.js"
 import { GameState } from "./GameState.js"
 import { select_screen, Icons } from "./select_screen.js"
+import frameDataJSON from './data/frame_data.json'
+import spriteDataJSON from './data/sprite_manifest.json'
 
 
 class Character {
@@ -30,7 +32,7 @@ class Character {
         this.stunTimer = 0
         this.isBlocking = false
         this.shields = 3
-        this.isGuardBroken = false 
+        this.isGuardBroken = false
         this.currentFrame = 0
         this.frameTimer = 0
         this.name = ""
@@ -45,15 +47,11 @@ class Character {
     }
 }
 
-export
-const canvas = document.getElementById("game")
-export
-let size_x = 75*2.5 / Math.floor(canvas.width/1280)
-export
-let size_y = 32*6.5 / Math.floor(canvas.height/720)
-export
-let ctx = canvas.getContext("2d")
-ctx.imageSmoothingEnabled = false
+export let canvas = null
+export let ctx = null
+export let size_x = 0
+export let size_y = 0
+
 const aspectRatio = 1280 / 720
 let dt = 0
 let lastFrame = 0
@@ -70,29 +68,50 @@ let mx = 0
 let my = 0
 
 const ROUNDS_TO_WIN = 3
-const p1StartX = canvas.width/5
-const p2StartX = 2*canvas.width/3
+let p1StartX = 0
+let p2StartX = 0
 
-const p1 = new Character(p1StartX, 720-2*size_y)
-let p2 = new Character(p2StartX, 720-2*size_y)
+const p1 = new Character(0, 0)
+let p2 = new Character(0, 0)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
 const CANCEL_WINDOW_FRAMES = 19
 p1.name = ""
 p2.name = ""
 
-// Load data 
+// Load data
 let frameData = null
 let spriteData = null
 let dashData = null
 let sprite = null
+const characterFrames = import.meta.glob('../../game/data/Assets/*/*.png', {
+    eager: true,
+    import: 'default'
+})
+const stageImages = import.meta.glob('../../game/data/Assets/Stages/*.png', {
+    eager: true,
+    import: 'default'
+})
+
+function loadCharacterFrame(characterName, frameFileName) {
+    const img = new Image()
+    const searchPath = `/${characterName}/${frameFileName}`.toLowerCase()
+
+    // Trouve le chemin correspondant géré par Vite
+    const matchKey = Object.keys(characterFrames).find(k => k.toLowerCase().includes(searchPath))
+
+    if (matchKey) {
+        img.src = characterFrames[matchKey] // L'URL contiendra /@fs/ ou /assets/
+    } else {
+        console.error(`Frame introuvable pour ${characterName} : ${frameFileName}`)
+    }
+
+    return img
+}
 
 async function loadGameData() {
-    let frameResponse = await fetch("data/frame_data.json")
-    frameData = await frameResponse.json()
-
-    let spriteResponse = await fetch("data/sprite_manifest.json")
-    spriteData = await spriteResponse.json()
+    frameData = await frameDataJSON
+    spriteData = await spriteDataJSON
 }
 
 export
@@ -115,8 +134,61 @@ function buildSpriteTable(namesToLoad) {
     return table
 }
 
+function setup_global_variables(canvasElements) {
+    canvas = canvasElements
+
+    if (!canvas) {
+        canvas = document.getElementById("game")
+    }
+
+    ctx = canvas.getContext("2d")
+    ctx.imageSmoothingEnabled = false
+
+    size_x = 75 * 2.5 / Math.floor(canvas.width / 1280)
+    size_y = 32 * 6.5 / Math.floor(canvas.height / 720)
+    p1StartX = canvas.width/5
+    p2StartX = 2*canvas.width/3
+    p1.x = p1StartX
+    p1.y = 720-2*size_y
+    p2.x = p2StartX
+    p2.y = 720-2*size_y
+}
+
+function setup_canvas_listener() {
+    canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect()
+
+        mx = (e.clientX - rect.left) * canvas.width / rect.width
+        my = (e.clientY - rect.top) * canvas.height / rect.height
+    })
+    canvas.addEventListener("click", (e) => {
+        if (game.state === "selection")
+        for (let i = 0; i < Icons.length; i++) {
+            if (Icons[i].is_mouse_on(mx, my)) {
+                if (p1.name === "") {
+                    Icons[i].selected = true
+                    p1.name = Icons[i].name
+                    if (game.gamemode !== "local") {
+                        sprite = buildSpriteTable([p1.name, p2.name])
+                        game.state = "game"
+                    }
+                } else {
+                    Icons[i].selected = true
+                    p2.name = Icons[i].name
+                    sprite = buildSpriteTable([p1.name, p2.name])
+                    game.state = "game"
+                }
+            }
+        }
+    })
+}
+
+
 // Aspect Ratio
 function resizeCanvas() {
+    if (!canvas) {
+        return
+    }
     let wight = window.innerWidth * 0.9
     let heigth = wight / aspectRatio
 
@@ -132,33 +204,6 @@ window.addEventListener("resize", resizeCanvas)
 resizeCanvas()
 
 // Input
-
-canvas.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect()
-
-    mx = (e.clientX - rect.left) * canvas.width / rect.width
-    my = (e.clientY - rect.top) * canvas.height / rect.height
-})
-canvas.addEventListener("click", (e) => {
-    if (game.state === "selection")
-    for (let i = 0; i < Icons.length; i++) {
-        if (Icons[i].is_mouse_on(mx, my)) {
-            if (p1.name === "") {
-                Icons[i].selected = true
-                p1.name = Icons[i].name
-                if (game.gamemode !== "local") {
-                    sprite = buildSpriteTable([p1.name, p2.name])
-                    game.state = "game"
-                }
-            } else {
-                Icons[i].selected = true
-                p2.name = Icons[i].name
-                sprite = buildSpriteTable([p1.name, p2.name])
-                game.state = "game"
-            }
-        }
-    }
-})
 
 document.addEventListener("keydown", function(event) {
     if (event.repeat) {
@@ -331,10 +376,29 @@ document.addEventListener("keyup", function(event) {
 // Gestion des sprites
 function frameRange(character, start, end) {
     let frames = []
+
     for (let i = start; i <= end; i++) {
-        let num = i.toString().padStart(3, "0")
-        frames.push(loadImage(`data/Assets/${character}/frame_${num}.png`))
+        // Formate le numéro de frame (ex: 0 -> "000", 12 -> "012") selon la convention de tes fichiers
+        let frameNum = String(i).padStart(3, '0')
+        let fileName = `frame_${frameNum}.png`
+
+        // Construit la clé de recherche relative (sensible/insensible à la casse)
+        let searchPath = `/${character}/${fileName}`.toLowerCase()
+        let matchKey = Object.keys(characterFrames).find(key =>
+            key.toLowerCase().includes(searchPath)
+        )
+
+        let img = new Image()
+        if (matchKey) {
+            // allCharacterSprites[matchKey] contient la vraie URL /@fs/... générée par Vite
+            img.src = characterFrames[matchKey]
+        } else {
+            console.error(`Frame introuvable pour ${character} : ${fileName}`)
+        }
+
+        frames.push(img)
     }
+
     return frames
 }
 
@@ -405,9 +469,18 @@ function getCharacterScale(character) {
 function drawCharacter(character) {
     let framesTable = sprite[character.name]
     let frames = framesTable ? framesTable[character.state] : null
-    let img = frames ? frames[character.currentFrame] : null
+    let rawFrame = frames ? frames[character.currentFrame] : null
 
-    if (!img || !img.complete || img.naturalWidth === 0) {
+    if (!rawFrame) return
+
+    let img = rawFrame
+
+    if (typeof rawFrame === 'string') {
+        img = loadCharacterFrame(character.name, rawFrame)
+        frames[character.currentFrame] = img
+    }
+
+    if (!img.complete || img.naturalWidth === 0) {
         ctx.fillStyle = character.fallbackColor
         ctx.fillRect(character.x, character.y, size_x, size_y)
         return
@@ -782,16 +855,16 @@ function clampPosition(player, opponent) {
 }
 
 //Sound Assets
-const b_Dash_S = loadSound("data/Assets/UI/backDash.mp3")
-const break_S = loadSound("data/Assets/UI/break.mp3")
-const hit_S = loadSound("data/Assets/UI/dmg.mp3")
-const f_dash_S = loadSound("data/Assets/UI/forwardDash.mp3")
-const block_S = loadSound("data/Assets/UI/guard.mp3")
-const ko_S = loadSound("data/Assets/UI/KO.mp3")
-const normal_d_S = loadSound("data/Assets/UI/normalDirectionnel.mp3")
-const normal_n_S = loadSound("data/Assets/UI/normalNeutral.mp3")
-const special_d_S = loadSound("data/Assets/UI/specialDirectionnel.mp3")
-const special_n_S = loadSound("data/Assets/UI/specialNeutral.mp3")
+const b_Dash_S = loadSound("../../game/data/Assets/UI/backDash.mp3")
+const break_S = loadSound("../../game/data/Assets/UI/break.mp3")
+const hit_S = loadSound("../../game/data/Assets/UI/dmg.mp3")
+const f_dash_S = loadSound("../../game/data/Assets/UI/forwardDash.mp3")
+const block_S = loadSound("../../game/data/Assets/UI/guard.mp3")
+const ko_S = loadSound("../../game/data/Assets/UI/KO.mp3")
+const normal_d_S = loadSound("../../game/data/Assets/UI/normalDirectionnel.mp3")
+const normal_n_S = loadSound("../../game/data/Assets/UI/normalNeutral.mp3")
+const special_d_S = loadSound("../../game/data/Assets/UI/specialDirectionnel.mp3")
+const special_n_S = loadSound("../../game/data/Assets/UI/specialNeutral.mp3")
 
 function loadSound(path) {
     let audio = new Audio(path)
@@ -804,13 +877,13 @@ function playSound(audio) {
 }
 
 //UI sprite
-const backgroundImg = loadImage("data/Assets/UI/background.png")
-const shieldIcon = loadImage("data/Assets/UI/Shield.png")
-const roundEmptyIcon = loadImage("data/Assets/UI/coche.png")
-const roundFullIcon = loadImage("data/Assets/UI/coche_pleine.png")
-const confirmIcon = loadImage("data/Assets/UI/confirm.png")
-const counterIcon = loadImage("data/Assets/UI/counter.png")
-const punishIcon = loadImage("data/Assets/UI/punish.png")
+const backgroundImg = loadImage(new URL("../../game/data/Assets/UI/background.png", import.meta.url).href)
+const shieldIcon = loadImage(new URL("../../game/data/Assets/UI/Shield.png", import.meta.url).href)
+const roundEmptyIcon = loadImage(new URL("../../game/data/Assets/UI/coche.png", import.meta.url).href)
+const roundFullIcon = loadImage(new URL("../../game/data/Assets/UI/coche_pleine.png", import.meta.url).href)
+const confirmIcon = loadImage(new URL("../../game/data/Assets/UI/confirm.png", import.meta.url).href)
+const counterIcon = loadImage(new URL("../../game/data/Assets/UI/counter.png", import.meta.url).href)
+const punishIcon = loadImage(new URL("../../game/data/Assets/UI/punish.png", import.meta.url).href)
 const stages = loadStages(7)
 
 let currentBackground = null
@@ -818,9 +891,9 @@ let popupImg = null
 let popupTimer = 0
 let popupOwner = null
 
-function loadImage(path) {
+function loadImage(src) {
     let img = new Image()
-    img.src = path
+    img.src = src
     return img
 }
 
@@ -841,8 +914,21 @@ function drawRoundIcons(roundsWon, startX, y, spacing, iconSize) {
 
 function loadStages(count) {
     let stages = []
+    const availablePaths = Object.keys(stageImages)
+
     for (let i = 1; i <= count; i++) {
-        stages.push(loadImage(`data/Assets/Stages/stage_${i}.png`))
+        const matchKey = availablePaths.find(key => {
+            const lowerKey = key.toLowerCase()
+            return lowerKey.includes(`stage_${i}.png`) || lowerKey.includes(`stage${i}.png`)
+        })
+
+        const img = new Image()
+        if (matchKey) {
+            img.src = stageImages[matchKey]
+        } else {
+            console.error(`Stage introuvable pour l'index ${i}`)
+        }
+        stages.push(img)
     }
     return stages
 }
@@ -1047,8 +1133,11 @@ function cpu_fight(timestamp, is_ai) {
 
     ctx.fillStyle = "white"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    if (currentBackground && currentBackground.complete) {
+    if (currentBackground && currentBackground.complete && currentBackground.naturalWidth !== 0) {
         ctx.drawImage(currentBackground, 0, 65, 1280, 480)
+    } else {
+        ctx.fillStyle = "black"
+        ctx.fillRect(0, 65, 1280, 480)
     }
     if (backgroundImg.complete) {
         ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height)
@@ -1127,7 +1216,7 @@ function cpu_fight(timestamp, is_ai) {
         ctx.fillText("K.O.", canvas.width / 2, 150)
         ctx.textAlign = "left"
     }
-    
+
     if (inCountdown) {
         ctx.fillStyle = "black"
         ctx.font = "120px KOFont"
@@ -1163,7 +1252,7 @@ function cpu_fight(timestamp, is_ai) {
     ctx.font = "20px monospace"
     ctx.fillText(`FPS: ${fps}`, 10, 27)
 
-    // DEBUG CHARACTER DATA 
+    // DEBUG CHARACTER DATA
     // debugPrint(p1, "p1", 10, 20, dt)
     // debugPrint(p2, "p2", canvas.width - 250, 20)
 
@@ -1201,7 +1290,9 @@ function random_opponent() {
 
 // Main
 export
-async function main(gamemode) {
+async function main(gamemode, canvasElements) {
+    setup_global_variables(canvasElements)
+    setup_canvas_listener()
     game.gamemode = gamemode
     if (game.gamemode === "cpu") {
         p2 = new AI(p2StartX, 720-2*size_y)
@@ -1216,5 +1307,3 @@ async function main(gamemode) {
     countdownTimer = 3
     requestAnimationFrame(ScreenRefresh)
 }
-
-main("training")

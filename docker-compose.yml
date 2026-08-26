@@ -69,6 +69,7 @@ services:
       - transcendence_net
     volumes:
       - "./frontend/app:/app"
+      - ./game:/game
 
 networks:
   transcendence_net:
