@@ -15,6 +15,7 @@ export const useTokenStore = defineStore( 'tokenstore', {
 		disconnect() {
 			localStorage.removeItem('token')
 			localStorage.removeItem('refreshtoken')
+			localStorage.removeItem('username')
 			this.token = null
             this.refreshtoken = null
 		},

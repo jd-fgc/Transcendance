@@ -37,6 +37,7 @@
 			}
 			TokenStore.connect(data)
 			emit('close')
+			window.location.reload()
 		} catch (err) {
 			errorMsg.value = err.message
 		}

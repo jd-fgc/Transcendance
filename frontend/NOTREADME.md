@@ -23,10 +23,6 @@ Options :
 Pause :
 - intégrer le menu pause au jeu
 
-PROBLEME :
-- peu importe qui se connecte ca met le dernier pseudo, ca met pas le pseudo de l'user, ca garde le dernier pseudo créé
-
-
 il se passe quoi quand le jeu est fini ? menu principal ???
 
 rendre beau

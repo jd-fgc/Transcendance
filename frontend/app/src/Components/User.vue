@@ -6,14 +6,15 @@
 	title: { type: String, required: true }
 	})
 	const emit = defineEmits(['close'])
-	const UName = UserName()
+	const UserNameStore = UserName()
+	const name = UserNameStore.getUsername()
 </script>
 
 <template>
 	<div class="modal-overlay" @click.self="emit('close')">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h1 class="modal-title">{{UName.name}}</h1>
+				<h1 class="modal-title">{{name}}</h1>
 			</div>
 			<div class="modal-body">
 				<div class=field>

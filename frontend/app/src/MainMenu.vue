@@ -9,7 +9,6 @@
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
 	import User from './Components/User.vue'
-	import SignUp from './Components/SignUp.vue'
 	import { useTokenStore } from './Stores/token.js'
 	import { userPlace } from './Stores/UserPlace.js'
 	import { UserName } from './Stores/Username.js'
@@ -19,7 +18,8 @@
 	const showUser = ref(false)
 	const TokenStore = useTokenStore()
 	const CurrentPlace = userPlace()
-	const UName = UserName()
+	const UserNameStore = UserName()
+	const username = UserNameStore.getUsername()
 
 </script>
 
@@ -55,7 +55,7 @@
 
 	<div class="sign">
 		<div v-if="isLoggedIn">
-			<AppButton variant="secondary" @click="showUser = true">{{UName.name}}</AppButton>
+			<AppButton variant="secondary" @click="showUser = true">{{username}}</AppButton>
 			<User v-if="showUser" @close="showUser = false"></User>
 		</div>
 		<div v-else>
