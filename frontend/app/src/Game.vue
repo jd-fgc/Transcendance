@@ -10,13 +10,26 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { main } from "../../game/game_local.js";
+import { userPlace } from './Stores/UserPlace.js'
 
-const game = ref(null)
+const store = userPlace()
+const currentPlace = store.place
+const canvasRef = ref(null)
+let gametype = 'local'
 
-onMounted(() => {
-  main("training", game.value)
+if (currentPlace === 'GameTraining') {
+    gametype = 'training'
+  } else if (currentPlace === 'GameArcade') {
+      gametype = 'cpu'
+    } else if (currentPlace === 'GameOnline') {
+        gametype = ''
+      } else {
+          gametype = 'local'
+        }
+
+onMounted(async () => {
+  main(gametype, canvasRef.value)
 })
-
 </script>
 
 <style scoped>

@@ -21,7 +21,7 @@
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Local')">Local</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameLocal')">Local</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Online')">Online</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 	</div>

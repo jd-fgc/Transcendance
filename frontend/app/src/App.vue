@@ -10,11 +10,10 @@ import Training from './Training.vue'
 import { useTokenStore } from './Stores/token.js'
 import { userPlace } from './Stores/UserPlace.js'
 import Online from './Online.vue'
-import Local from './Local.vue'
 
 export default {
 	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer,
-		          Arcade, Training, Online, Local },
+		          Arcade, Training, Online },
 	data() {
 		return {
 			actual_screen: 'mainmenu',
@@ -48,7 +47,9 @@ export default {
 	<Training v-else-if="currentPlace === 'Training'" :isLoggedIn="isLoggedIn"/>
 	<Audio v-else-if="currentPlace === 'Audio'" :isLoggedIn="isLoggedIn"/>
 	<Online v-else-if="currentPlace === 'Online'" :isLoggedIn="isLoggedIn"/>
-	<Local v-else-if="currentPlace === 'Local'" :isLoggedIn="isLoggedIn"/>
 	<Game v-else-if="currentPlace === 'GameTraining'" :isLoggedIn="isLoggedIn"/>
+	<Game v-else-if="currentPlace === 'GameLocal'" :isLoggedIn="isLoggedIn"/>
+	<Game v-else-if="currentPlace === 'GameArcade'" :isLoggedIn="isLoggedIn"/>
+	<!-- <Game v-else-if="currentPlace === 'GameOnline'" :isLoggedIn="isLoggedIn"/> -->
   </div>
 </template>

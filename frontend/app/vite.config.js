@@ -13,10 +13,5 @@ export default defineConfig({
         path.resolve(__dirname, '../game')
       ]
     }
-  },
-  resolve: {
-  alias: {
-    '@game': '/game'
   }
-}
 })
