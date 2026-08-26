@@ -28,6 +28,10 @@ export const UserName = defineStore('username', {
 		setName(new_name) {
 			this.name = new_name
 			localStorage.setItem('username', new_name)
+		},
+		changeName(new_name) {
+			localStorage.removeItem('username')
+			this.setName(new_name)
 		}
 	}
 })
