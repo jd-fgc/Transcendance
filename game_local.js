@@ -1216,5 +1216,3 @@ async function main(gamemode) {
     countdownTimer = 3
     requestAnimationFrame(ScreenRefresh)
 }
-
-main("training")
