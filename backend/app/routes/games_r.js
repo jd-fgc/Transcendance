@@ -4,28 +4,49 @@ import prisma from "../lib/prisma.js"
 const MatchMakingQueue = []
 
 const activeRooms = new Map();
+const connectedClients = new Set()
 
 export default async function gamesRoutes(fastify, opts) {
     fastify.get('/ws/play', { websocket: true }, (connection, req) => {
 
-        const connectedClients = new Set()
+        
     
-        connectedClients.add(connection.socket)
+        connectedClients.add(connection)
+
+        const token = req.query.token
+
+        if (!token) {
+            connection.close(1008, "Token is missing");
+            return;
+        }
+
+        try {
+            const decoded = fastify.jwt.verify(token);
+            connection.userId = decoded.id; 
+            connection.username = decoded.username;
+        } catch (err) {
+            connection.close(1008, "Invalid token");
+            return;
+        }
 
         connection.roomId = null;
         connection.role = null;
         connection.isReady = false;
 
-        connection.on('message', message => {
-            const data = JSON.parse(message.toString())
-            
-            switch (message) {
+        connection.on('message', async (message) => {
+            let data;
+            try {
+                data = JSON.parse(message.toString())
+            } catch (err) {
+                return;
+            }
+            switch (data.type) {
                 case 'JOIN_QUEUE' :
-                    matchmakingQueue.push(connection);
+                    MatchMakingQueue.push(connection);
 
-                    if (matchmakingQueue.length >= 2) {
-                        const player1 = matchmakingQueue.shift();
-                        const player2 = matchmakingQueue.shift();
+                    if (MatchMakingQueue.length >= 2) {
+                        const player1 = MatchMakingQueue.shift();
+                        const player2 = MatchMakingQueue.shift();
                         const roomId = crypto.randomUUID();
 
                         player1.roomId = roomId;
@@ -43,28 +64,53 @@ export default async function gamesRoutes(fastify, opts) {
                     if (connection.roomId && activeRooms.has(connection.roomId)) {
                         connection.isReady = true
 
-                        const actuelRoom = activeRooms.get(connection.roomId)
-                        if (actuelRoom.p1.isReady && actuelRoom.p2.isReady) {
-                            actuelRoom.p1.send(JSON.stringify({ type: "GAME_START", roomId: actuelRoom.roomId, playerRole: "p1" }));
-                            actuelRoom.p1.send(JSON.stringify({ type: "GAME_START", roomId: actuelRoom.roomId, playerRole: "p2" }));
+                        const actualRoom = activeRooms.get(connection.roomId)
+                        if (actualRoom.p1.isReady && actualRoom.p2.isReady) {
+                            actualRoom.p1.send(JSON.stringify({ type: "GAME_START", roomId: connection.roomId, playerRole: "p1" }));
+                            actualRoom.p2.send(JSON.stringify({ type: "GAME_START", roomId: connection.roomId, playerRole: "p2" }));
                         }
                     }
                     break
                 case 'PLAYER_INPUT':
                     if (connection.roomId && activeRooms.has(connection.roomId)) {
-                        const actuelRoom = activeRooms.get(connection.roomId)
-                        
-                        if (connection.role == 'p1') { const opponent = room.p2}
-                        else if (connection.role == 'p2') { const opponent = room.p1}
+                        const actualRoom = activeRooms.get(connection.roomId)
+                        let opponent
+                        if (connection.role === 'p1') { opponent = actualRoom.p2}
+                        else if (connection.role === 'p2') { opponent = actualRoom.p1}
 
-                        opponent.send({ type: "OPPONENT_INPUT", frame: data.frame, input: data.input})
+                        opponent.send(JSON.stringify({ type: "OPPONENT_INPUT", frame: data.frame, input: data.input}))
                     }
                     break
                 case 'MATCH_RESULT':
                     if (connection.roomId && activeRooms.has(connection.roomId)) {
-                        const room = activeRooms.get(connection.roomId);
-                        if (!room.result) {
-                            
+                        const actualRoom = activeRooms.get(connection.roomId);
+                        if (!actualRoom.result) {
+                            actualRoom.result = data
+                            return;
+                        }
+
+
+                        if (actualRoom.result.winner === data.winner) {
+                            let trueWinner;
+                            if (data.winner === "p1") { trueWinner = actualRoom.p1}   
+                            else if (data.winner === "p2") { trueWinner = actualRoom.p2}
+                            try {
+                                await prisma.game.create({
+                                    data: {
+                                        player1Id: actualRoom.p1.userId,
+                                        player2Id: actualRoom.p2.userId,
+                                        winnerId: trueWinner.userId,
+                                        p1RoundsWon: data.p1RoundsWon,
+                                        p2RoundsWon: data.p2RoundsWon,
+                                        status: "FINISHED"
+                                    }
+                                })
+                                actualRoom.p1.send(JSON.stringify({ type: "MATCH_FINISHED", roomId: actualRoom.roomId, playerRole: "p1" }));
+                                actualRoom.p2.send(JSON.stringify({ type: "MATCH_FINISHED", roomId: actualRoom.roomId, playerRole: "p2" }));
+                            } catch (err) {
+                                connection.close(1008, "Invalid data");
+                                return;
+                            }
                         }
 
                     }
@@ -74,6 +120,10 @@ export default async function gamesRoutes(fastify, opts) {
 
         connection.on('close', () => {
             connectedClients.delete(connection)
+            activeRooms.delete(connection.roomId);
+
+            const index = MatchMakingQueue.indexOf(connection);
+            if (index > -1) MatchMakingQueue.splice(index, 1);
         })
     })
 }

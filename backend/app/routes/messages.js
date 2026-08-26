@@ -1,5 +1,7 @@
 import prisma from "../lib/prisma.js"
 
+const onlineUsers = new Map();
+
 export default async function messagesRoutes(fastify, opts) {
     fastify.get("/:id", { preHandler : [fastify.authenticate]} , async (request, reply) => {
         const userId = request.user.id
@@ -144,5 +146,9 @@ export default async function messagesRoutes(fastify, opts) {
         } catch (err) {
             return reply.code(500).send({ error: "Internal server error" })
         }
+    })
+
+    fastify.get('/ws/chat', { websocket: true }, async (connection, req) => {
+
     })
 }

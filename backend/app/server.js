@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import cors from '@fastify/cors'
 import fastifyWebsocket from '@fastify/websocket'
+import fastifyMultipart from '@fastify/multipart';
 
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
@@ -15,6 +16,7 @@ import prisma from './lib/prisma.js'
 
 dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
+
 const fastify = Fastify({
   logger: true,
   ignoreTrailingSlash: true 
@@ -23,14 +25,14 @@ const fastify = Fastify({
 fastify.register(jwt, {secret: process.env.JWT_SECRET})
 fastify.register(cors, {origin: true})
 fastify.register(fastifyWebsocket)
-
-fastify.get('/', async (request, reply) => { return { message: "Bienvenue sur le backend de Transcendence !" } })
-
+fastify.register(fastifyMultipart, {limits: {fileSize: 2 * 1024 * 1024}});
 fastify.register(authRoutes, { prefix: "/api/auth"})
 fastify.register(userRoutes, { prefix: '/api/users' })
 fastify.register(friendRoutes, { prefix: "/api/friends"})
 fastify.register(messageRoutes, { prefix: "/api/"})
 fastify.register(games)
+
+fastify.get('/', async (request, reply) => { return { message: "Bienvenue !" } })
 
 fastify.decorate('authenticate', async function (request, reply) {
     try {

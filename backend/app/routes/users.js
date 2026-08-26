@@ -93,6 +93,36 @@ export default async function userRoutes(fastify, opts) {
     }
   })
 
+  fastify.post('/api/users/:id/avatar', {preHandler: [fastify.authenticate] },async (request, reply) => {
+    const id = Number(request.params.id)
+
+    if (!Number.isInteger(id)) {
+      return reply.code(400).send({ error: "Invalid ID" })
+    }
+
+    if (request.user.id !== Number(id)) {
+      return reply.code(403).send({ error: "Not authorized" })
+    }
+
+    const avatar = await request.file()
+    if (!avatar || !avatar.mimetype.startsWith('image/')) {
+        return reply.status(400).send({ error: "Invalid file." });
+      }
+
+    try {
+      const buffer = await avatar.toBuffer();
+      const base64String = `data:${avatar.mimetype};base64,${buffer.toString('base64')}`;
+
+      await prisma.user.update({
+          where: { id: id },
+          data: { avatarBase64: base64String }
+      });
+      return reply.code(201).send({ message: "Updated avatar", avatar: base64String });
+    } catch (err) {
+      return reply.code(500).send({ error: "Internal server error"})
+    }
+  })
+
   fastify.get('/:id/status', { preHandler: [fastify.authenticate]} , async (request, reply) => {
     const id = Number(request.params.id)
 
