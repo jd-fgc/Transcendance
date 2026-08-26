@@ -1,6 +1,6 @@
 import {ctx, canvas, size_x, size_y, getMoveData, getAttackPhase, startDash,
     getHitboxPosition, checkCollision
-} from "/game.js"
+} from "/game_local.js"
 
 export
 class AI {

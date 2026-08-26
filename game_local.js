@@ -72,7 +72,7 @@ const p1StartX = canvas.width/5
 const p2StartX = 2*canvas.width/3
 
 const p1 = new Character(p1StartX, 720-2*size_y)
-const p2 = new AI(p2StartX, 720-2*size_y)
+let p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
 p1.name = ""
@@ -141,12 +141,14 @@ canvas.addEventListener("click", (e) => {
     for (let i = 0; i < Icons.length; i++) {
         if (Icons[i].is_mouse_on(mx, my)) {
             if (p1.name === "") {
+                Icons[i].selected = true
                 p1.name = Icons[i].name
                 if (game.gamemode !== "local") {
                     sprite = buildSpriteTable([p1.name, p2.name])
                     game.state = "game"
                 }
             } else {
+                Icons[i].selected = true
                 p2.name = Icons[i].name
                 sprite = buildSpriteTable([p1.name, p2.name])
                 game.state = "game"
@@ -1138,6 +1140,10 @@ function random_opponent() {
 export
 async function main(gamemode) {
     game.gamemode = gamemode
+    if (game.gamemode === "cpu") {
+        p2 = new AI(p2StartX, 720-2*size_y)
+        p2.name = ""
+    }
     await loadGameData()
     await document.fonts.load("60px KOFont")
     pickRandomStage()

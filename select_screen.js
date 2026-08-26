@@ -1,4 +1,4 @@
-import { canvas, ctx } from "./game.js"
+import { canvas, ctx } from "./game_local.js"
 
 class Icon {
     constructor(name, img) {
@@ -7,6 +7,7 @@ class Icon {
         this.img.src = img
         this.x = 0
         this.y = 0
+        this.selected = false
     }
 
     is_mouse_on(mx, my) {
@@ -41,6 +42,9 @@ function draw_icons(Icons) {
         }
         if (img.complete){
             ctx.fillStyle = "black"
+            if (Icons[i].selected) {
+                ctx.fillStyle = "white"
+            }
             ctx.fillRect((posx * (i % 4 + space)) - 10, posy - 10, 140, 140)
             ctx.fillStyle = "gray"
             ctx.fillRect((posx * (i % 4 + space)), posy, 120, 120)
@@ -54,7 +58,9 @@ function draw_icons(Icons) {
 
 export
 function select_screen(characters) {
-    Icons = set_icons(characters)
+    if (Icons.length == 0) {
+        Icons = set_icons(characters)
+    }
     ctx.fillStyle = "gray"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     draw_icons(Icons)

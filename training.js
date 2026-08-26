@@ -1,4 +1,4 @@
-import { main } from "./game.js";
+import { main } from "./game_local.js";
 
 
 main("training")
