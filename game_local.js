@@ -40,6 +40,8 @@ class Character {
         this.pendingPunish = false
         this.pendingCounter = false
         this.punishRangeBonus = 0
+        this.cancelWindowFrames = 16
+        this.queuedState = null
     }
 }
 
@@ -75,6 +77,7 @@ const p1 = new Character(p1StartX, 720-2*size_y)
 let p2 = new Character(p2StartX, 720-2*size_y)
 const spdPerSec = 100
 const PUSHBOX_WIDTH = size_x * 0.5
+const CANCEL_WINDOW_FRAMES = 19
 p1.name = ""
 p2.name = ""
 
@@ -187,9 +190,13 @@ document.addEventListener("keydown", function(event) {
         p1.right = true
     }
 
-    if (event.key === " " && p1.isAttacking === false && p1.chargingAttack === false && p1.isDashing === false && inCountdown === false) {
-        p1.chargingAttack = true
-        p1.attackPressTime = performance.now()
+    if (event.key === " " && canStartCharge(p1)) {
+        if (p1.isAttacking === true) {
+            p1.queuedState = (p1.left || p1.right) ? "specialDirectional" : "specialNeutral"
+        } else {
+            p1.chargingAttack = true
+            p1.attackPressTime = performance.now()
+        }
     }
 
     if (game.state === "game" && game.gamemode === "local") {
@@ -212,9 +219,13 @@ document.addEventListener("keydown", function(event) {
             p2.right = true
         }
 
-        if (event.key === "Shift" && p2.isAttacking === false && p2.chargingAttack === false && p2.isDashing === false && inCountdown === false) {
-            p2.chargingAttack = true
-            p2.attackPressTime = performance.now()
+        if (event.key === "Shift" && canStartCharge(p2)) {
+            if (p2.isAttacking === true) {
+                p2.queuedState = (p2.left || p2.right) ? "specialDirectional" : "specialNeutral"
+            } else {
+                p2.chargingAttack = true
+                p2.attackPressTime = performance.now()
+            }
         }
     }
 })
@@ -541,13 +552,14 @@ function updateAttack(character, opponent, dt) {
         if (!isMoveSpecial) {
             character.canCancel = true
             character.cancelTimer = 0
+            character.cancelWindowFrames = Math.min(CANCEL_WINDOW_FRAMES, move.recovery)
         }
     }
     }
 
         if (character.canCancel === true) {
             character.cancelTimer += dt * 60
-            if (character.cancelTimer > 20) {
+            if (character.cancelTimer > character.cancelWindowFrames) {
                 character.canCancel = false
             }
         }
@@ -562,10 +574,20 @@ function updateAttack(character, opponent, dt) {
             character.state = "idle"
             character.attackTimer = 0
             character.canCancel = false
+            character.cancelTimer = 0
             character.whiffSoundPlayed = false
             character.pendingPunish = false
             character.pendingCounter = false
             character.punishRangeBonus = 0
+
+            if (character.queuedState) {
+                character.state = character.queuedState
+                character.queuedState = null
+                character.isAttacking = true
+                character.attackTimer = 0
+                character.hitConfirmed = false
+                character.advanceApplied = 0
+            }
         }
     }
 
@@ -836,6 +858,29 @@ function showPopup(img, duration, owner) {
     popupOwner = owner
 }
 
+const CONFIRM_ZONE_WIDTH = 160
+const TOO_LATE_ZONE_WIDTH = 40
+
+function drawConfirmBar(character, x, y, width, height) {
+    let progress = character.cancelTimer / character.cancelWindowFrames
+    if (progress > 1) {
+        progress = 1
+    }
+    if (progress < 0) {
+        progress = 0
+    }
+
+    ctx.fillStyle = "rgba(0, 100, 0, 0.4)"
+    ctx.fillRect(x, y, width, height)
+
+    ctx.fillStyle = "lime"
+    ctx.fillRect(x, y, width * progress, height)
+
+    ctx.strokeStyle = "black"
+    ctx.lineWidth = 2
+    ctx.strokeRect(x, y, width, height)
+}
+
 function endRound(winner, loser) {
     winner.roundsWon += 1
     if (winner.roundsWon >= ROUNDS_TO_WIN) {
@@ -860,6 +905,7 @@ function resetForRound(character, startX) {
     character.state = "idle"
     character.hitConfirmed = false
     character.canCancel = false
+    character.cancelTimer = 0
 }
 
 // Refresh screen
@@ -897,6 +943,21 @@ function checkState(character, opponent) {
     } else if (character.facing === "left" && character.left) {
         character.state = "walkForward"
     }
+}
+
+function canStartCharge(character) {
+    if (character.chargingAttack === true || character.isDashing === true || inCountdown === true) {
+        return false
+    }
+    if (character.isAttacking === false) {
+        return true
+    }
+    let move = getMoveData(character.name, character.state)
+    if (!move) {
+        return false
+    }
+    let phase = getAttackPhase(character, move)
+    return phase === "recovery" && character.canCancel === false
 }
 
 // Debug Fonction
@@ -1056,6 +1117,8 @@ function cpu_fight(timestamp, is_ai) {
     p2.fallbackColor = "gray"
     drawCharacter(p1)
     drawCharacter(p2)
+    drawConfirmBar(p1, 40, 90, 200, 20)
+    drawConfirmBar(p2, canvas.width - 240, 90, 200, 20)
 
     if (koPause) {
         ctx.fillStyle = "black"
