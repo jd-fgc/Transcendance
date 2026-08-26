@@ -3,6 +3,7 @@ import jwt from '@fastify/jwt'
 import dotenv from 'dotenv';
 import path from 'path';
 import cors from '@fastify/cors'
+import fastifyWebsocket from '@fastify/websocket'
 
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
@@ -19,20 +20,17 @@ const fastify = Fastify({
   ignoreTrailingSlash: true 
 })
 
-fastify.register(jwt, {
-  secret: process.env.JWT_SECRET
-})
+fastify.register(jwt, {secret: process.env.JWT_SECRET})
+fastify.register(cors, {origin: true})
+fastify.register(fastifyWebsocket)
 
-fastify.register(cors, {
-  origin: true
-})
-
+fastify.get('/', async (request, reply) => { return { message: "Bienvenue sur le backend de Transcendence !" } })
 
 fastify.register(authRoutes, { prefix: "/api/auth"})
 fastify.register(userRoutes, { prefix: '/api/users' })
 fastify.register(friendRoutes, { prefix: "/api/friends"})
-// fastify.register(messageRoutes, { prefix: "/api/"})
-// fastify.register(games, { prefix: "/api/"})
+fastify.register(messageRoutes, { prefix: "/api/"})
+fastify.register(games)
 
 fastify.decorate('authenticate', async function (request, reply) {
     try {

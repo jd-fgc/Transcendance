@@ -71,7 +71,7 @@ model Game {
   winnerId            Int?
   p1RoundsWon         Int              @default(0)
   p2RoundsWon         Int              @default(0)
-  status              MatchStatus      @default(ONGOING)
+  status              MatchStatus      @default(INPROGRESS)
   createdAt           DateTime         @default(now())
   endedAt             DateTime?
 
