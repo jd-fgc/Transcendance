@@ -27,7 +27,7 @@ export default async function friendsRoutes(fastify, opts) {
                     }
                 }
             });
-            return safe_users
+            return reply.code(200).send(safe_users)
         } catch (err) {
             return reply.code(500).send({
             error: "Internal Server Error",
@@ -40,7 +40,103 @@ export default async function friendsRoutes(fastify, opts) {
         const { id } = request.params
 
     })
-    // fastify.delele('/:id', async (request, reply) => {})
-    // fastify.get('/requests', async (request, reply) => {})
-    // fastify.post('/:id/accept', async (request, reply) => {})
+
+    fastify.delete('/:id',  { preHandler: [fastify.authenticate] }, async (request, reply) => {
+        const userId = request.user.id
+        const friendshipId = Number(request.params.id)
+
+        if (!Number.isInteger(friendshipId)) {
+            return reply.code(400).send({ error: "Id invalide" })
+        }
+
+        try {
+            const friendship = await prisma.friendship.findUnique(
+            {
+                where: {
+                    id: friendshipId
+                }
+            })
+            if (!friendship) {
+                return reply.code(404).send({ error: "Friendship doesn't exist" })
+            }
+
+            if (friendship.senderId != userId && friendship.receiverId != userId) {
+                return reply.code(403).send({ error: "Not authorized" })
+            }
+
+            await prisma.friendship.delete({
+                where : { id: friendshipId }
+            })
+
+            return reply.code(204).send()
+        } catch (err) {
+            return reply.code(500).send({
+                error: "Internal Server Error",
+                message: "Friendship unavailable"
+            });
+        }
+    })
+
+
+    fastify.get('/requests', { preHandler: [fastify.authenticate] }, async (request, reply) => {
+        const userId = request.user.id
+
+        try {
+            const pendingRequest = await prisma.friendship.findMany({
+                 where: { receiverId: userId, status: "PENDING" },
+                 include: { sender: true }
+                })
+
+            const safe_users = pendingRequest.map(r => ({
+                id: r.id,
+                createdAt: r.createdAt,
+                sender: {
+                    id: r.sender.id,
+                    username: r.sender.username
+                }
+            }))
+            return reply.code(200).send(safe_users)
+        } catch (err) {
+            return reply.code(500).send( { error: "Internal Server Error" })
+        }
+    })
+
+    fastify.post('/accept/:id', { preHandler: [fastify.authenticate] }, async (request, reply) => {
+        const userId = request.user.id
+        const friendshipId = Number(request.params.id)
+
+        if (!Number.isInteger(friendshipId)) {
+            return reply.code(400).send({ error: "Invalid ID" })
+        }
+
+        try {
+            const friendship = await prisma.friendship.findUnique({
+                where: { id: friendshipId }
+            })
+
+            if (!friendship) {
+                return reply.code(404).send({ error: "Friendship doesn't exist"})
+            }
+
+            if (friendship.receiverId !== userId) {
+                return reply.code(403).send({ error: "Non Not authorized" })
+            }
+
+            if (friendship.status !== "PENDING") {
+                return reply.code(409).send({ error: "This request is not in pending" })
+            }
+
+            const updated = await prisma.friendship.update({
+                where: {
+                    id: friendshipId
+                },
+                data: {
+                    status: "ACCEPTED"
+                }
+            })
+            return reply.code(200).send({ message: "Demande acceptée", friendship: updated })
+        } catch (err) {
+            return reply.code(500).send({ error: "Internal Server Error"})
+        }
+    })
 }
