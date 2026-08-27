@@ -1,23 +1,22 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
-	import { useTokenStore } from '../Stores/token.js';
+	import { useTokenStore } from '../Stores/token.js'
+	import Validation from './Validation.vue'
+	import Change from './Change.vue'
+	import { userAction } from '../Stores/UserAction.js'
 
 	const emit = defineEmits(['close'])
 	const TokenStore = useTokenStore()
 	const errorMsg = ref('')
+	const showValidation = ref(false)
+	const showChange = ref(false)
+	const UserActionStore = userAction()
 
-	async function handleDeleteAccount() {
-		errorMsg.value = ''
-		try {
-			await TokenStore.deleteAccount()
-			emit('close')
-			window.location.reload()
-		} catch (err) {
-			errorMsg.value = err.message
-		}
-	}
-
+	function openChangeModal(actionType) {
+        UserActionStore.setAction(actionType)
+        showChange.value = true
+    }
 </script>
 
 <template>
@@ -26,10 +25,12 @@
 			<div class="modal-content">
 				<div class="modal-body">
 					<div class="field">
-						<AppButton variant="secondary">Change mail</AppButton>
-						<AppButton variant="secondary">Change username</AppButton>
-						<AppButton variant="secondary">Change password</AppButton>
-						<AppButton variant="secondary" @click="handleDeleteAccount()">Delete account</AppButton>
+						<AppButton variant="secondary" @click="openChangeModal('change_mail')">Change mail</AppButton>
+						<AppButton variant="secondary" @click="openChangeModal('change_username')">Change username</AppButton>
+						<AppButton variant="secondary" @click="openChangeModal('change_password')">Change password</AppButton>
+						<Change title="Change" v-if="showChange" @close="showChange = false"></Change>
+						<AppButton variant="secondary" @click="showValidation = true">Delete account</AppButton>
+						<Validation title="Validation" v-if="showValidation" @close="showValidation = false"></Validation>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 				</div>
@@ -61,5 +62,4 @@
 		display: grid;
 		gap: 15px;
 	}
-
 </style>

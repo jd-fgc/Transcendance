@@ -1,9 +1,7 @@
 Interface user :
-- petit engrenage pour les paramètres
 - changer mdp : pop up pour pouvoir changer le mdp
 - changer mail : pop up pour pouvoir changer le mail
 - changer pseudo : pop up pour pouvoir changer le pseudo
-- supprimer le compte : pop up de verification avant la suppression du compte
 - puis liste d'amis connectés, et ajout d'autres amis.
 - pour la recherche d'amis quand l'user entre un pseudo ca doit afficher les gens dont le pseudo ressemble
 
@@ -34,5 +32,3 @@ il se passe quoi quand le jeu est fini ? menu principal ???
 
 rendre beau
 
-PROBLEME :
-- si le nom de l'user est trop grand, en demi page ca se met mal c'est pas beau
