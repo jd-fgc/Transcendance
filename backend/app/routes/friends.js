@@ -2,9 +2,16 @@ import prisma from "../lib/prisma.js"
 
 export default async function friendsRoutes(fastify, opts) {
 
-    fastify.get('/', async (request, reply) => {
+    fastify.get('/', { preHandler: [fastify.authenticate] }, async (request, reply) => {
         try {
+            const userId = request.user.id
             const allFriends = await prisma.friendship.findMany({
+                where: {
+                    OR: [
+                        { senderId: userId },
+                        { receiverId: userId }
+                    ]
+                },
                 include: {
                     sender: true,
                     receiver: true
@@ -17,12 +24,10 @@ export default async function friendsRoutes(fastify, opts) {
                     createdAt: friendship.createdAt,
                     sender: {
                         id: friendship.sender.id,
-                        email: friendship.sender.email,
                         username: friendship.sender.username
                     },
                     receiver: {
                         id: friendship.receiver.id,
-                        email: friendship.receiver.email,
                         username: friendship.receiver.username
                     }
                 }
@@ -30,15 +35,49 @@ export default async function friendsRoutes(fastify, opts) {
             return reply.code(200).send(safe_users)
         } catch (err) {
             return reply.code(500).send({
-            error: "Internal Server Error",
-            message: "Friendships unavailable"
+                error: "Internal Server Error",
+                message: "Friendships unavailable"
                 });
             }
         });
 
     fastify.post('/:id', { preHandler: [fastify.authenticate] }, async (request, reply) => {
-        const { id } = request.params
+        const userId = request.user.id
+        const receiverId = Number(request.params.id)
 
+        if (!Number.isInteger(receiverId)) {
+            return reply.code(400).send({ error: "Id invalide" })
+        }
+        if (receiverId == userId) {
+            return reply.code(400).send({ error: "Cannot add me" })
+        }
+
+        try {
+            const existing = await prisma.friendship.findFirst({
+                where: {
+                    OR: [
+                        { senderId: userId, receiverId: receiverId },
+                        { senderId: receiverId, receiverId: userId}
+                    ]
+                }
+            })
+
+            if (existing)
+            {
+                return reply.code(409).send({ error: "Friendship already exist" })
+            }
+
+            const friendship = await prisma.friendship.create({
+                data: { senderId: userId, receiverId: receiverId, status: "PENDING" }
+            })
+
+            return reply.code(201).send(friendship)
+        } catch (err) {
+            return reply.code(500).send({
+                error: "Internal Server Error",
+                message: "Friendship unavailable"
+            });
+        }
     })
 
     fastify.delete('/:id',  { preHandler: [fastify.authenticate] }, async (request, reply) => {

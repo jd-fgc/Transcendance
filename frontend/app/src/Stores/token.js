@@ -57,12 +57,11 @@ export const useTokenStore = defineStore( 'tokenstore', {
 			const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
 			const r = await fetch(`${baseURL}api/users/${userID}`, {
 				method: 'DELETE',
-				headers: { 'Content-Type': 'application/json',
-						'Authorization': `Bearer ${this.token}` }
+				headers: { 'Authorization': `Bearer ${this.token}` }
 			})
 			if (!r.ok) {
 				const errorData = await r.json().catch(() => ({}))
-				throw new Error(errorData.message || "Erreur lors de la suppression")
+				throw new Error(errorData.message || "Error during delete")
 			}
 			this.disconnect()
 		}

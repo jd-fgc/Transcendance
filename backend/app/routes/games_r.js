@@ -9,8 +9,8 @@ const connectedClients = new Set()
 export default async function gamesRoutes(fastify, opts) {
     fastify.get('/ws/play', { websocket: true }, (connection, req) => {
 
-        
-    
+
+
         connectedClients.add(connection)
 
         const token = req.query.token
@@ -22,7 +22,7 @@ export default async function gamesRoutes(fastify, opts) {
 
         try {
             const decoded = fastify.jwt.verify(token);
-            connection.userId = decoded.id; 
+            connection.userId = decoded.id;
             connection.username = decoded.username;
         } catch (err) {
             connection.close(1008, "Invalid token");
@@ -92,7 +92,7 @@ export default async function gamesRoutes(fastify, opts) {
 
                         if (actualRoom.result.winner === data.winner) {
                             let trueWinner;
-                            if (data.winner === "p1") { trueWinner = actualRoom.p1}   
+                            if (data.winner === "p1") { trueWinner = actualRoom.p1}
                             else if (data.winner === "p2") { trueWinner = actualRoom.p2}
                             try {
                                 await prisma.game.create({
