@@ -98,7 +98,7 @@ export default async function userRoutes(fastify, opts) {
     }
   })
 
-  fastify.post('/api/users/:id/avatar', {preHandler: [fastify.authenticate] },async (request, reply) => {
+  fastify.post('/:id/avatar', {preHandler: [fastify.authenticate] },async (request, reply) => {
     const id = Number(request.params.id)
 
     if (!Number.isInteger(id)) {

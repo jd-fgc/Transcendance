@@ -13,6 +13,10 @@ export const userAction = defineStore( 'useraction', {
 		async fetchChangeMail(email) {
 			const TokenStore = useTokenStore()
 			const userID = await TokenStore.extractID()
+			if (!TokenStore.token) {
+				throw new Error("You have to be connected.")
+				TokenStore.logout()
+			}
 			if (!userID) {
 				throw new Error("Can't find user's ID")
 			}
@@ -34,6 +38,10 @@ export const userAction = defineStore( 'useraction', {
 			}
 			const TokenStore = useTokenStore()
 			const userID = await TokenStore.extractID()
+			if (!TokenStore.token) {
+				throw new Error("You have to be connected.")
+				TokenStore.logout()
+			}
 			if (!userID) {
 				throw new Error("Can't find user's ID")
 			}
@@ -53,6 +61,10 @@ export const userAction = defineStore( 'useraction', {
 			const UsernameStore = UserName()
 			const TokenStore = useTokenStore()
 			const userID = await TokenStore.extractID()
+			if (!TokenStore.token) {
+				throw new Error("You have to be connected.")
+				TokenStore.logout()
+			}
 			if (!userID) {
 				throw new Error("Can't find user's ID")
 			}

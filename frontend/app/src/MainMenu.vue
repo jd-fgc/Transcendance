@@ -12,6 +12,7 @@
 	import { useTokenStore } from './Stores/token.js'
 	import { userPlace } from './Stores/UserPlace.js'
 	import { UserName } from './Stores/Username.js'
+	import { userAvatar } from './Stores/avatar.js'
 
 	const showChat = ref(false)
 	const showModalIn = ref(false)
@@ -20,6 +21,7 @@
 	const CurrentPlace = userPlace()
 	const UserNameStore = UserName()
 	const username = UserNameStore.getUsername()
+	const avatarStore = userAvatar()
 
 </script>
 
@@ -55,7 +57,9 @@
 
 	<div class="sign">
 		<div v-if="isLoggedIn">
-			<AppButton variant="secondary" @click="showUser = true">{{username}}</AppButton>
+			<button id="avatar-btn" @click="showUser = true" aria-label="User Profil">
+				<img :src="avatarStore.avatar">
+			</button>
 			<User v-if="showUser" @close="showUser = false"></User>
 		</div>
 		<div v-else>
@@ -89,13 +93,38 @@
 
 /* <!-- Sign in and sign up buttons --> */
 
+	#avatar-btn {
+		background: transparent;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		outline: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		overflow: hidden;
+		transition: transform 0.2s ease;
+	}
+
+	#avatar-btn:hover {
+		transform: scale(1.08);
+	}
+
+	#avatar-btn img {
+		width: 50px;
+		height: 50px;
+		object-fit: cover;
+		display: block;
+	}
+
 	.sign {
-		display: grid;
-		grid-template-columns: repeat(0, 75px);
-		grid-gap: 5px;
 		position: absolute;
 		top: 15px;
 		right: 15px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
 	}
 
 /* <!-- CHAT --> */

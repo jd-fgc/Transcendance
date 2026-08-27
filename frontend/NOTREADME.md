@@ -1,5 +1,4 @@
 Interface user :
-- changer pseudo : pop up pour pouvoir changer le pseudo
 - puis liste d'amis connectés, et ajout d'autres amis.
 - pour la recherche d'amis quand l'user entre un pseudo ca doit afficher les gens dont le pseudo ressemble
 
@@ -26,8 +25,9 @@ Pause :
 Sign in :
 - forgot password
 
-il se passe quoi quand le jeu est fini ? menu principal ???
 
-rendre beau
 
-- avatar : mettent l'image qu'ils veulent max 2mo
+centrer les boutons parametres et avatar
+
+implémenter le refresh token sinon jai des erreurs 401 au bout d'un moment
+puis gérer les erreurs 401 au cas ou le refresh token suffise pas : on logout quand le temps du refresh token est terminé ?
