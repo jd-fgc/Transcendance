@@ -32,3 +32,4 @@ il se passe quoi quand le jeu est fini ? menu principal ???
 
 rendre beau
 
+- avatar : mettent l'image qu'ils veulent max 2mo
