@@ -43,11 +43,15 @@ export default async function userRoutes(fastify, opts) {
       return reply.code(403).send({ error: "Not authorized" })
     }
 
-    const { email, password } = request.body;
+    const { email, password, username } = request.body;
     const data = {}
 
     if (email) {
       data.email = email
+    }
+
+    if (username) {
+      data.username = username
     }
 
     if (password) {
@@ -59,7 +63,7 @@ export default async function userRoutes(fastify, opts) {
         where: { id: Number(id) },
         data
       })
-      return reply.code(200).send({ id: update_user.id, email: update_user.email })
+      return reply.code(200).send({ id: update_user.id, email: update_user.email, username: update_user.username })
     } catch (error) {
       return reply.code(404).send({error: "User not found"})
     }

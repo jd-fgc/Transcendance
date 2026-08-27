@@ -50,6 +50,7 @@ export const userAction = defineStore( 'useraction', {
 			}
 		},
 		async fetchChangeName(username) {
+			const UsernameStore = UserName()
 			const TokenStore = useTokenStore()
 			const userID = await TokenStore.extractID()
 			if (!userID) {
@@ -65,6 +66,8 @@ export const userAction = defineStore( 'useraction', {
 			if (!r.ok) {
 				const errorData = await r.json().catch(() => ({}))
 				throw new Error(errorData.message || "Error during username modification")
+			} else {
+				UsernameStore.setName(username)
 			}
 		}
 	}
