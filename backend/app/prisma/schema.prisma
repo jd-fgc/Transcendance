@@ -76,7 +76,7 @@ model Game {
   createdAt           DateTime         @default(now())
   endedAt             DateTime?
 
-  player1     User        @relation("MatchPlayer1", fields: [player1Id], references: [id])
-  player2     User        @relation("MatchPlayer2", fields: [player2Id], references: [id])
-  winner      User?       @relation("MatchWinner", fields: [winnerId], references: [id])
+  player1     User        @relation("MatchPlayer1", fields: [player1Id], references: [id], onDelete: Cascade)
+  player2     User        @relation("MatchPlayer2", fields: [player2Id], references: [id], onDelete: Cascade)
+  winner      User?       @relation("MatchWinner", fields: [winnerId], references: [id], onDelete: Cascade)
 }

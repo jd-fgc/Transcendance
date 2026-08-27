@@ -23,7 +23,8 @@ const fastify = Fastify({
 })
 
 fastify.register(jwt, {secret: process.env.JWT_SECRET})
-fastify.register(cors, {origin: true})
+fastify.register(cors, {origin: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']})
 fastify.register(fastifyWebsocket)
 fastify.register(fastifyMultipart, {limits: {fileSize: 2 * 1024 * 1024}});
 fastify.register(authRoutes, { prefix: "/api/auth"})

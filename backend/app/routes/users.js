@@ -28,7 +28,9 @@ export default async function userRoutes(fastify, opts) {
     }
     return reply.code(200).send({
         id: user.id,
-        username: user.username
+        username: user.username,
+        status: true,
+        avatarBase64: true
       })
   })
 
@@ -43,7 +45,7 @@ export default async function userRoutes(fastify, opts) {
       return reply.code(403).send({ error: "Not authorized" })
     }
 
-    const { email, password } = request.body;
+    const { email, password, username } = request.body;
     const data = {}
   
     if (email) {
@@ -52,6 +54,10 @@ export default async function userRoutes(fastify, opts) {
 
     if (password) {
       data.password = await bcrypt.hash(password, 10)
+    }
+
+    if (username) {
+      data.username = username
     }
 
     try {
@@ -93,7 +99,7 @@ export default async function userRoutes(fastify, opts) {
     }
   })
 
-  fastify.post('/api/users/:id/avatar', {preHandler: [fastify.authenticate] },async (request, reply) => {
+  fastify.post('/:id/avatar', {preHandler: [fastify.authenticate] },async (request, reply) => {
     const id = Number(request.params.id)
 
     if (!Number.isInteger(id)) {

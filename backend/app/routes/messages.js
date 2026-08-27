@@ -3,6 +3,35 @@ import prisma from "../lib/prisma.js"
 const onlineUsers = new Map();
 
 export default async function messagesRoutes(fastify, opts) {
+
+    fastify.get('/api/games/history/:id', async (request, reply) => {
+        const userId = Number(request.params.id);
+
+        if (!Number.isInteger(userId)) {
+            return reply.code(400).send({ error: "Invalid ID" });
+        }
+        try {
+            const history = await prisma.game.findMany({
+                where: {
+                    OR: [
+                        { player1Id: userId },
+                        { player2Id: userId }
+                    ]
+                },
+                orderBy: {
+                    createdAt: 'desc'
+                },
+                include: {
+                    player1: { select: { username: true, avatarBase64: true } },
+                    player2: { select: { username: true, avatarBase64: true } }
+                }
+            })
+            return reply.send({ history: history });
+        } catch (error) {
+            return reply.status(500).send({ error: "Erreur Internal server error" });
+        }
+    })
+
     fastify.get("/:id", { preHandler : [fastify.authenticate]} , async (request, reply) => {
         const userId = request.user.id
         const receiverId = Number(request.params.id)
@@ -148,7 +177,77 @@ export default async function messagesRoutes(fastify, opts) {
         }
     })
 
-    // fastify.get('/ws/chat', { websocket: true }, async (connection, req) => {
+    fastify.get('/ws/chat', { websocket: true }, async (connection, req) => {
+        const token = req.query.token;
+        if (!token) {
+            connection.close(1008, "Token is missing");
+            return;
+        }
 
-    // })
+        let userId
+        try {
+            const decoded = fastify.jwt.verify(token);
+            userId = decoded.id;
+        } catch (error) {
+            connection.close(1008, "Invalid token")
+            return;
+        }
+
+        onlineUsers.set(userId, connection)
+
+        connection.on("message", async (message) => {
+            let data;
+            try {
+                data = JSON.parse(message.toString())
+            } catch (error) {
+                return;
+            }
+            switch (data.type) {
+                case "CHECK_STATUS":
+                    const onlineFriends = data.friends.map(id => ({
+                        userId: id,
+                        online: onlineUsers.has(id)
+
+                    }))
+
+                    connection.send(JSON.stringify({ type: 'STATUS_RESULT', status: onlineFriends}))
+                    break
+                case "SEND_MSG":
+                    const receiverId = data.receiver
+                    try {
+
+                        const friendship = await prisma.friendship.findFirst({
+                            where:
+                            {
+                                OR: [{senderId: userId, receiverId: receiverId},
+                                    {senderId: receiverId, receiverId: userId}
+                                ]
+                            }
+                        })
+                        if (!friendship || friendship.status === "BLOCKED") {
+                            connection.send(JSON.stringify({ type: 'ERROR', message: "Unauthorized" }));
+                            return;
+                        }
+                        await prisma.message.create({
+                            data: {
+                                senderId: userId,
+                                receiverId: receiverId,
+                                content: data.message,
+                            }
+                        })
+                        if (onlineUsers.has(receiverId)) {
+                            const receiverConnection = onlineUsers.get(receiverId);
+                            receiverConnection.send(JSON.stringify({ 
+                                type: 'NEW_MSG', 
+                                data: savedMessage 
+                            }));
+                        }
+                    } catch (error) {
+                        console.error("Error SEND_MSG:", error);
+                    }
+                    break
+            }
+        })
+        connection.on('close', () => {onlineUsers.delete(userId)})
+    })
 }

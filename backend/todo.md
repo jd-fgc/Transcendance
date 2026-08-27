@@ -39,7 +39,7 @@ model Game {
     GET	    /api/users/:id	        Profil d'un utilisateur précis ✅
     PUT	    /api/users/:id	        Modifier son profil ✅
     DELETE	/api/users/:id	        Supprimer son compte ✅
-    POST	/api/users/:id/avatar	Uploader un avatar 🚧
+    POST	/api/users/:id/avatar	Uploader un avatar ✅
     GET	    /api/users/:id/status	Statut en ligne/hors ligne ✅
 
 
@@ -51,12 +51,12 @@ model Game {
     POST	/api/friends/accept/:id	Accepter une demande ✅
 
 
-💬 Chat (si module "User interaction / Chat") 🚧
+💬 Chat (si module "User interaction / Chat") ✅
     GET	    /api/messages/:userId	Historique des messages avec un user ✅
     POST	/api/messages	        Envoyer un message ✅
     DELETE	/api/messages/:id	    Supprimer un message ✅
     POST	/api/users/:id/block	Bloquer un utilisateur (chat avancé) ✅
-    WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel 🚧
+    WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel ✅
 
 
 🎮 Jeu / Game (si module Gaming) 🚧
@@ -64,7 +64,7 @@ model Game {
     GET	    /api/games/:id	État d'une partie en cours
     POST	/api/games/:id/move	Envoyer une action de jeu
     GET	    /api/games/history	Historique des parties d'un user
-    WS	    /ws/game/:id	Connexion WebSocket pour jouer en temps réel
+    WS	    /ws/game/:id	Connexion WebSocket pour jouer en temps réel ✅
 
 
 🏆 Tournois (si module Tournament)
