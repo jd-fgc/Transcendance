@@ -27,13 +27,30 @@
 		}
 	}
 
+	async function handleSubmit() {
+		errorMsg.value = ''
+		try {
+			if (UserActionStore.action === 'change_mail') {
+				await UserActionStore.fetchChangeMail(email.value)
+			} else if (UserActionStore.action === 'change_password') {
+				await UserActionStore.fetchChangePassword(password.value, confirmpassword.value)
+			} else if (UserActionStore.action === 'change_username') {
+				await UserActionStore.fetchChangeName(username.value)
+			}
+			emit('close')
+			window.location.reload()
+		} catch (err) {
+			errorMsg.value = err.message
+		}
+	}
+
 </script>
 
 <template>
 	<Teleport to="body">
 		<div class="modal-overlay" @click.self="emit('close')">
 			<div class="modal-content">
-				<div class="modal-body" @submit.prevent="fetchSubmit">
+				<form class="modal-body" @submit.prevent="handleSubmit()">
 					<div class="field" v-if="UserActionStore.action === 'change_mail'">
 						<label for="email">Enter your new email</label>
 						<input id="email" v-model="email" type="text" required>
@@ -51,7 +68,7 @@
 					<div class="submit">
 						<AppButton type="submit" variant="secondary">Submit</AppButton>
 					</div>
-				</div>
+				</form>
 				<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 			</div>
 		</div>

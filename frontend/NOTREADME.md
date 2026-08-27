@@ -1,6 +1,4 @@
 Interface user :
-- changer mdp : pop up pour pouvoir changer le mdp
-- changer mail : pop up pour pouvoir changer le mail
 - changer pseudo : pop up pour pouvoir changer le pseudo
 - puis liste d'amis connectés, et ajout d'autres amis.
 - pour la recherche d'amis quand l'user entre un pseudo ca doit afficher les gens dont le pseudo ressemble
