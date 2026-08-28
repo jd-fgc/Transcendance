@@ -23,7 +23,7 @@
 
 <!-- LOGO -->
 
-	<h1>OPTIONS</h1>
+	<h1>SETTINGS</h1>
 
 <!-- Menu buttons -->
 
