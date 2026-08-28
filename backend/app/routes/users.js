@@ -47,9 +47,13 @@ export default async function userRoutes(fastify, opts) {
 
     const { email, password, username } = request.body;
     const data = {}
-  
+
     if (email) {
       data.email = email
+    }
+
+    if (username) {
+      data.username = username
     }
 
     if (password) {
@@ -65,11 +69,11 @@ export default async function userRoutes(fastify, opts) {
         where: { id: Number(id) },
         data
       })
-      return reply.code(200).send({ id: update_user.id, email: update_user.email })
+      return reply.code(200).send({ id: update_user.id, email: update_user.email, username: update_user.username })
     } catch (error) {
       return reply.code(404).send({error: "User not found"})
     }
-    
+
   })
 
   fastify.delete('/:id', { preHandler: [fastify.authenticate]},  async (request, reply) => {
@@ -90,12 +94,13 @@ export default async function userRoutes(fastify, opts) {
           where: { id : Number(id)},
         }
       )
-      return reply.code(200).send({ 
+      return reply.code(200).send({
         message: "User has been deleted",
-        id: id 
+        id: id
       });
     } catch (error) {
-        return reply.code(500).send({ error: "Internal server error"})
+        console.error("Erreur lors de la suppression :", err)
+        return reply.code(500).send({ error: err.message })
     }
   })
 

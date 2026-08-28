@@ -1,6 +1,8 @@
 <script setup>
 	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
+	import { useTokenStore } from '../Stores/token.js'
+	import { UserName } from '../Stores/Username.js'
 
 	defineProps({
 	title: { type: String, required: true }
@@ -12,6 +14,8 @@
 	const confirmpassword = ref('')
 	const username = ref('')
 	const errorMsg = ref('')
+	const TokenStore = useTokenStore()
+	const NewUserName = UserName()
 
 	async function fetchSubmit() {
 		errorMsg.value = ''
@@ -26,8 +30,8 @@
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({email: email.value,
-										password: password.value,
-										username: username.value})
+									  password: password.value,
+									  username: username.value})
 			})
 
 			let data
@@ -40,9 +44,8 @@
 			if (!r.ok) {
 				throw new Error(data.error || "Unknown error")
 			}
-
-			localStorage.setItem('token', data.token)
-			localStorage.setItem('refreshtoken', data.refreshtoken)
+			TokenStore.connect(data)
+			NewUserName.setName(username.value)
 			emit('close')
 			} catch (err) {
 				errorMsg.value = err.message
@@ -71,8 +74,8 @@
 						<input id="confirmpassword" v-model="confirmpassword" type="password" required>
 					</div>
 					<div class="field">
-						<label for="username">Pseudo</label>
-						<input id="username" v-model="username" type="username" required>
+						<label for="username">Username</label>
+						<input id="username" v-model="username" type="text" required>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">

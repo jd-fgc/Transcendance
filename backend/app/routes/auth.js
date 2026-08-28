@@ -11,10 +11,10 @@ export default async function authRoutes(fastify, opts) {
       properties: {
         email: { type: 'string', format: 'email' },
         password: { type: 'string', minLength: 8 },
-        username: { 
-          type: 'string', 
+        username: {
+          type: 'string',
           minLength: 1,
-          pattern: '^[^\\s]+$' 
+          pattern: '^[^\\s]+$'
         }
       },
       additionalProperties: false
@@ -70,7 +70,7 @@ export default async function authRoutes(fastify, opts) {
     if (!exist) {
       return reply.code(401).send({ error: "Email or password incorrect"})
     }
-      
+
     const validPWD = await bcrypt.compare(password, exist.password)
     if (!validPWD) {
       return reply.code(401).send({ error: "Email or password incorrect"})

@@ -2,6 +2,7 @@
   "Evil-Ryu": {
     "totalFrames": 109,
     "sourceFolder": "data/Assets/Evil-Ryu/",
+    "scaleMultiplier": 0.95,
     "animations": {
       "idle": [0, 5],
       "walkForward": [6, 9],
@@ -10,16 +11,17 @@
       "normalDirectional": [38, 39],
       "specialNeutral": [99, 101],
       "specialDirectional": [72, 76],
-      "hitstun": null,
-      "blockstun": null,
+      "hitstun": [33, 33],
+      "blockstun": [18, 18],
       "dashForward": [21, 24],
       "dashBackward": [25, 25],
-      "ko": null
+      "ko": [33, 36]
     }
   },
   "Chun-Li": {
     "totalFrames": 149,
     "sourceFolder": "data/Assets/Chun-Li/",
+    "scaleMultiplier": 0.95,
     "animations": {
       "idle": [0, 5],
       "walkForward": [7, 10],
@@ -38,6 +40,7 @@
   "Haohmaru": {
     "totalFrames": 113,
     "sourceFolder": "data/Assets/Haohmaru/",
+    "scaleMultiplier": 0.95,
     "animations": {
       "idle": [0, 8],
       "walkForward": [9, 14],
@@ -74,6 +77,7 @@
   "Mai": {
     "totalFrames": 122,
     "sourceFolder": "data/Assets/Mai/",
+    "scaleMultiplier": 0.85,
     "animations": {
       "idle": [0, 3],
       "walkForward": [3, 4],
@@ -84,14 +88,15 @@
       "specialDirectional": [39, 44],
       "hitstun": [16, 16],
       "blockstun": [61, 61],
-      "dashForward": null,
-      "dashBackward": [28, 28],
+      "dashForward": [63, 65],
+      "dashBackward": [67, 67],
       "ko": [22, 24]
     }
   },
   "Sakura": {
     "totalFrames": 117,
     "sourceFolder": "data/Assets/Sakura/",
+    "scaleMultiplier": 0.85,
     "animations": {
       "idle": [0, 5],
       "walkForward": [12, 13],
@@ -105,24 +110,6 @@
       "dashForward": [38, 41],
       "dashBackward": [23, 23],
       "ko": [26, 31]
-    }
-  },
-  "Shermie": {
-    "totalFrames": 170,
-    "sourceFolder": "data/Assets/Shermie/",
-    "animations": {
-      "idle": [0, 3],
-      "walkForward": [8, 11],
-      "walkBackward": [8, 11],
-      "normalNeutral": [156, 158],
-      "normalDirectional": [65, 66],
-      "specialNeutral": [152, 155],
-      "specialDirectional": [107, 113],
-      "hitstun": [35, 35],
-      "blockstun": [14, 14],
-      "dashForward": [16, 19],
-      "dashBackward": [33, 34],
-      "ko": [27, 32]
     }
   },
   "Terry": {

@@ -1,29 +1,33 @@
-Main Menu pas log in :
-- arcade mode, chat et multi pas cliquable et grisé
-- logout n'est pas la
+Interface user :
+- puis liste d'amis connectés, et ajout d'autres amis.
+- pour la recherche d'amis quand l'user entre un pseudo ca doit afficher les gens dont le pseudo ressemble
 
-Main menu quand t'es log :
-- degrisage
-- logout apparait
-- on remplace sign in et sign up par connected?
+Audio :
+- ajouter le son bizarre
+- gerer l'augmentation des differents sons
 
-Du coup dans App.vue nouvel etat : accueil quand t'es log != accueil quand t'es pas log
-=> c'est un true false au final
+Chat :
+- pouvoir ecrire et que ca affiche dedans
+- puis pouvoir communiquer en meme temps avec d'autres users
 
-Se renseigner sur les **components** en .vue
+Multiplayer :
+- online vs local
+- faire un menu/pop up pour host
+- faire un menu/pop up pour join -> pouvoir se créer un pseudo juste le temps du serv ? ou pseudo aleatoire ?
 
-Voir pour les API
+Options :
+- faire le menu de keybinding
+- faire les crédits
 
-Installer pinia pour gérer l'authentification (savoir si le sign-in a réussi, afficher le pseudo de l'utilisateur ailleurs dans l'app)...
+Pause :
+- intégrer le menu pause au jeu
 
-Interfaces à faire :
-- chat
-- user pseudo (infos sur l'user) -> stats win lose, choix d'avatar vite fait
-- keybinding
-- crédits
--  host + join
-- SIGN UP
+Sign in :
+- forgot password
 
-Se renseigner vue.js :
-- arrow function ?
-- bundler ?
+
+
+centrer les boutons parametres et avatar
+
+implémenter le refresh token sinon jai des erreurs 401 au bout d'un moment
+puis gérer les erreurs 401 au cas ou le refresh token suffise pas : on logout quand le temps du refresh token est terminé ?

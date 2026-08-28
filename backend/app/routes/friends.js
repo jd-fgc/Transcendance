@@ -34,13 +34,13 @@ export default async function friendsRoutes(fastify, opts) {
             });
             return reply.code(200).send(safe_users)
         } catch (err) {
-            return reply.code(500).send({ 
-                error: "Internal Server Error", 
-                message: "Friendships unavailable" 
+            return reply.code(500).send({
+                error: "Internal Server Error",
+                message: "Friendships unavailable"
                 });
             }
         });
-    
+
     fastify.post('/:id', { preHandler: [fastify.authenticate] }, async (request, reply) => {
         const userId = request.user.id
         const receiverId = Number(request.params.id)
@@ -74,8 +74,8 @@ export default async function friendsRoutes(fastify, opts) {
             return reply.code(201).send(friendship)
         } catch (err) {
             return reply.code(500).send({
-                error: "Internal Server Error", 
-                message: "Friendship unavailable" 
+                error: "Internal Server Error",
+                message: "Friendship unavailable"
             });
         }
     })
@@ -110,8 +110,8 @@ export default async function friendsRoutes(fastify, opts) {
             return reply.code(204).send()
         } catch (err) {
             return reply.code(500).send({
-                error: "Internal Server Error", 
-                message: "Friendship unavailable" 
+                error: "Internal Server Error",
+                message: "Friendship unavailable"
             });
         }
     })
@@ -119,7 +119,7 @@ export default async function friendsRoutes(fastify, opts) {
 
     fastify.get('/requests', { preHandler: [fastify.authenticate] }, async (request, reply) => {
         const userId = request.user.id
-        
+
         try {
             const pendingRequest = await prisma.friendship.findMany({
                  where: { receiverId: userId, status: "PENDING" },
@@ -143,12 +143,12 @@ export default async function friendsRoutes(fastify, opts) {
     fastify.post('/accept/:id', { preHandler: [fastify.authenticate] }, async (request, reply) => {
         const userId = request.user.id
         const friendshipId = Number(request.params.id)
-        
+
         if (!Number.isInteger(friendshipId)) {
             return reply.code(400).send({ error: "Invalid ID" })
         }
 
-        try { 
+        try {
             const friendship = await prisma.friendship.findUnique({
                 where: { id: friendshipId }
             })

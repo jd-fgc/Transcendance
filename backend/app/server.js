@@ -19,7 +19,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
 const fastify = Fastify({
   logger: true,
-  ignoreTrailingSlash: true 
+  ignoreTrailingSlash: true
 })
 
 fastify.register(jwt, {secret: process.env.JWT_SECRET})
@@ -38,7 +38,7 @@ fastify.get('/', async (request, reply) => { return { message: "Bienvenue !" } }
 fastify.decorate('authenticate', async function (request, reply) {
     try {
       const token = await request.jwtVerify({ onlyToken: true });
-  
+
     } catch (err) {
       reply.code(401).send({ error: 'Not authorized' })
     }

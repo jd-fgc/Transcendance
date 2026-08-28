@@ -9,10 +9,20 @@
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
 	import User from './Components/User.vue'
-	import SignUp from './Components/SignUp.vue'
+	import { useTokenStore } from './Stores/token.js'
+	import { userPlace } from './Stores/UserPlace.js'
+	import { UserName } from './Stores/Username.js'
+	import { userAvatar } from './Stores/avatar.js'
+
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 	const showUser = ref(false)
+	const TokenStore = useTokenStore()
+	const CurrentPlace = userPlace()
+	const UserNameStore = UserName()
+	const username = UserNameStore.getUsername()
+	const avatarStore = userAvatar()
+
 </script>
 
 <!-- HTML -->
@@ -26,11 +36,12 @@
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'">Arcade mode</AppButton>
-		<AppButton variant="secondary">Multiplayer</AppButton>
-		<AppButton variant="secondary">Training</AppButton>
-		<AppButton variant="secondary">Options</AppButton>
-		<AppButton v-if="isLoggedIn" variant="secondary">Logout</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">Multiplayer</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Options</AppButton>
+		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
+		<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 	</div>
 
 <!-- Chat -->
@@ -46,8 +57,10 @@
 
 	<div class="sign">
 		<div v-if="isLoggedIn">
-		<AppButton variant="secondary" @click="showUser = true">user pseudo</AppButton>
-		<User title="user pseudo" v-if="showUser" @close="showUser = false"></User>
+			<button id="avatar-btn" @click="showUser = true" aria-label="User Profil">
+				<img :src="avatarStore.avatar">
+			</button>
+			<User v-if="showUser" @close="showUser = false"></User>
 		</div>
 		<div v-else>
 			<AppButton variant="secondary" @click="showModalIn = true">sign in</AppButton>
@@ -62,7 +75,7 @@
 /* LOGO */
 
 	h1 {
-		color: #000000;
+		color: #ece9e9;
 		text-align: center;
 		font-size: 60px;
 	}
@@ -80,13 +93,38 @@
 
 /* <!-- Sign in and sign up buttons --> */
 
+	#avatar-btn {
+		background: transparent;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		outline: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		overflow: hidden;
+		transition: transform 0.2s ease;
+	}
+
+	#avatar-btn:hover {
+		transform: scale(1.08);
+	}
+
+	#avatar-btn img {
+		width: 50px;
+		height: 50px;
+		object-fit: cover;
+		display: block;
+	}
+
 	.sign {
-		display: grid;
-		grid-template-columns: repeat(0, 75px);
-		grid-gap: 5px;
 		position: absolute;
 		top: 15px;
 		right: 15px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
 	}
 
 /* <!-- CHAT --> */
