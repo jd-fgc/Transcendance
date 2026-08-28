@@ -74,7 +74,7 @@ let p2StartX = 0
 const p1 = new Character(0, 0)
 let p2 = new Character(0, 0)
 const spdPerSec = 100
-const PUSHBOX_WIDTH = size_x * 0.5
+const PUSHBOX_WIDTH = () => size_x * 0.5
 const CANCEL_WINDOW_FRAMES = 19
 p1.name = ""
 p2.name = ""
@@ -620,6 +620,7 @@ function updateAttack(character, opponent, dt) {
         }
 
         opponent.x += move.pushback * (character.facing === "right" ? 1 : -1)
+        clampPosition(opponent, character)
         character.hitConfirmed = true
 
         if (!isMoveSpecial) {
@@ -836,20 +837,25 @@ function updateDash(character, opponent, dt) {
     }
 }
 
-function clampPosition(player, opponent) {
+function clampToScreen(player) {
     if (player.x <= 0) {
         player.x = 0
     }
     if (player.x + size_x >= canvas.width) {
         player.x = canvas.width - size_x
     }
+}
+
+function clampPosition(player, opponent) {
+    clampToScreen(player)
+    const pushboxWidth = PUSHBOX_WIDTH()
     if (player.facing === "left") {
-        if (player.x <= opponent.x + PUSHBOX_WIDTH) {
-            player.x = opponent.x + PUSHBOX_WIDTH
+        if (player.x <= opponent.x + pushboxWidth) {
+            player.x = opponent.x + pushboxWidth
         }
     } else if (player.facing === "right") {
-        if (player.x + PUSHBOX_WIDTH >= opponent.x) {
-            player.x = opponent.x - PUSHBOX_WIDTH
+        if (player.x + pushboxWidth >= opponent.x) {
+            player.x = opponent.x - pushboxWidth
         }
     }
 }
@@ -1038,6 +1044,9 @@ function canStartCharge(character) {
     if (character.isAttacking === false) {
         return true
     }
+    if (character.state === "specialNeutral" || character.state === "specialDirectional") {
+        return false
+    }
     let move = getMoveData(character.name, character.state)
     if (!move) {
         return false
@@ -1168,6 +1177,9 @@ function cpu_fight(timestamp, is_ai) {
         }
         checkState(p1, p2)
         checkState(p2, p1)
+
+        clampToScreen(p1)
+        clampToScreen(p2)
     }
 
     updateSpriteFrame(p1, dt)
@@ -1293,6 +1305,7 @@ export
 async function main(gamemode, canvasElements) {
     setup_global_variables(canvasElements)
     setup_canvas_listener()
+    resizeCanvas()
     game.gamemode = gamemode
     if (game.gamemode === "cpu") {
         p2 = new AI(p2StartX, 720-2*size_y)

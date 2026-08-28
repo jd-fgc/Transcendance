@@ -1,41 +1,50 @@
-# Compiled Lua sources
-luac.out
+# Dépendances
+node_modules/
+**/node_modules/
 
-# luarocks build files
-*.src.rock
-*.zip
-*.tar.gz
+# Builds / artefacts de compilation
+dist/
+**/dist/
+build/
+**/build/
 
-# Object files
-*.o
-*.os
-*.ko
-*.obj
-*.elf
+# Variables d'environnement
+.env
+.env.local
+.env.*.local
 
-# Precompiled Headers
-*.gch
-*.pch
+# Données de la base de données Postgres
+postgres_data/
 
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-*.def
-*.exp
+# Prisma (client généré, à régénérer avec `npx prisma generate`)
+**/generated/
+**/.prisma/
 
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
+# Logs
+*.log
+npm-debug.log*
+logs/
 
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
+# Fichiers système / éditeur
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
 
+# Docker
+*.pid
+
+# Cache divers
+.cache/
+.vite/
+
+# Ajouts
+dist/
+**/dist/
+.env
+.env.local
+postgres_data/
+**/generated/
+**/.prisma/
+.vite/
