@@ -31,7 +31,7 @@
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Audio')">Audio</AppButton>
 		<AppButton variant="secondary" @click="toggleFullscreen">Fullscreen</AppButton>
 		<AppButton variant="secondary">Keybinding</AppButton>
-		<AppButton variant="secondary">Credits</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Credits')">Credits</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 	</div>
 
