@@ -54,6 +54,11 @@ TO DO :
     - dans le store un composant parent du genre isChatOpen = ref(false) ou activeChatUser = ref(null)
     - au click sur un ami : déclencher une fonction openChat(friend) qui passe activeChatUser.value = friend (pour stocker l'ami selectionné)
     - affichage conditionnel (v-if) : dans le composant chat si activechatuser = si un ami est sélectionné, le composant s'affiche
+- si on veut un système d'amis/chat comme sur discord, le store doit séparer :
+  - friend : la liste globale de tous les amis
+  - openConversations : un tableau contenant uniquement les identifiants (ou objets) des amis avec qui une discussion est actuellement ouverte dans le panneau latéral
+  - activeChatUserId : l'ID de la personne dont la discussion est actuellement visible au centre
+  - en gros on gère deux listes distinctes en mémoire : la liste d'amis = carnet d'adresses complet de l'user (nom, avatar, statut). Elle ne bouge pas quand on ferme un chat; puis la liste des discussions ouvertes = un petit fil d'attente qui ne contient que les personnes avec qui une discussion est actuellement engagée. Quand on clique sur la croix d'un ami dans le panneau latéral, on retire simplement cette personne de la liste des discussions ouvertes, du coup l'interface graphique réagit instantanément : la ligne disparait, et toutes les discussions situées en dessous remontent naturellement pour combler le vide. Si c'était la discussion active à l'écran, l'application bascule automatiquement l'affichage central sur la discussion qui se retrouve tout en haut du panneau. L'ami n'est pas supprimé : il existe toujours dans le carnet d'adresses global. Si on lui réécri ou s'il envoi un message, il réapparaît immédiatement tout en haut du panneau latéral.
 - voir si tout est responsive (si non voir comment faire) : que du css ? La responsivité se gère à 95% avec le CSS grâce aux Media Queries (``@media (max-width: 768px)``), à Flexbox et CSS Grid. Cependant avec .Vue, le JS y participe aussi parfois :
   - masquer certains composants sur mobile pour économiser des ressources (``v-if="!isMobile"``)
   - modif la structure de la navigation (ex: transformer une liste latérale en menu burger coulissant)
