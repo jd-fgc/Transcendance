@@ -31,3 +31,5 @@ centrer les boutons parametres et avatar
 
 implémenter le refresh token sinon jai des erreurs 401 au bout d'un moment
 puis gérer les erreurs 401 au cas ou le refresh token suffise pas : on logout quand le temps du refresh token est terminé ?
+
+check si les crédits fonctionnent
