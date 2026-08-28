@@ -28,7 +28,7 @@
 			<div class="buttons">
 				<AppButton type="button" variant="secondary">Test sound</AppButton>
 				<br>
-				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Options</AppButton>
+				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Settings</AppButton>
 			</div>
 		</form>
 	</div>
