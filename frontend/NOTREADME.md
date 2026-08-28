@@ -4,11 +4,11 @@ Interface user :
 
 Audio :
 - ajouter le son bizarre
-- gerer l'augmentation des differents sons
+- gérer l'augmentation des différents sons
 
 Chat :
-- pouvoir ecrire et que ca affiche dedans
-- puis pouvoir communiquer en meme temps avec d'autres users
+- pouvoir écrire et que ca affiche dedans
+- puis pouvoir communiquer en même temps avec d'autres users
 
 Multiplayer :
 - online vs local
@@ -17,7 +17,6 @@ Multiplayer :
 
 Options :
 - faire le menu de keybinding
-- faire les crédits
 
 Pause :
 - intégrer le menu pause au jeu
@@ -26,10 +25,12 @@ Sign in :
 - forgot password
 
 
-
-centrer les boutons parametres et avatar
-
-implémenter le refresh token sinon jai des erreurs 401 au bout d'un moment
+TO DO :
+- centrer les boutons parametres et avatar
+- check si les crédits fonctionnent
+- changer partout le mot 'options' par 'settings'
+- voir si les erreurs possibles avec fetch sont bien gérées
+- implémenter le refresh token sinon jai des erreurs 401 au bout d'un moment
 puis gérer les erreurs 401 au cas ou le refresh token suffise pas : on logout quand le temps du refresh token est terminé ?
-
-check si les crédits fonctionnent
+- faire le système d'amis (voir comment faire etc : menu déroulant ? ceux connectés se mettent au dessus de ceux déco ? ceux avec la dernière conv se mettent au dessus des autres ? des chats persos ?????
+- voir si tout est responsive (si non voir comment faire) : que du css ?
