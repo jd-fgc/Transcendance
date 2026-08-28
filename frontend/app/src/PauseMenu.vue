@@ -20,7 +20,6 @@
 	<div class="buttons">
 		<AppButton variant="secondary">Resume</AppButton>
 		<AppButton variant="secondary">Settings</AppButton>
-		<AppButton variant="secondary">Menu</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 	</div>
 
