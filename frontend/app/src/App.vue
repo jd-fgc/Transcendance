@@ -4,6 +4,7 @@ import PauseMenu from './PauseMenu.vue'
 import MainMenu from './MainMenu.vue'
 import Options from './Options.vue'
 import Audio from './Audio.vue'
+import Credits from './Credits.vue'
 import Multiplayer from './Multiplayer.vue'
 import Arcade from './Arcade.vue'
 import Training from './Training.vue'
@@ -13,7 +14,7 @@ import Online from './Online.vue'
 
 export default {
 	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer,
-		          Arcade, Training, Online },
+		          Arcade, Training, Online, Credits },
 	data() {
 		return {
 			actual_screen: 'mainmenu',
@@ -46,6 +47,7 @@ export default {
 	<Arcade v-else-if="currentPlace === 'Arcade'" :isLoggedIn="isLoggedIn"/>
 	<Training v-else-if="currentPlace === 'Training'" :isLoggedIn="isLoggedIn"/>
 	<Audio v-else-if="currentPlace === 'Audio'" :isLoggedIn="isLoggedIn"/>
+	<Credits v-else-if="currentPlace === 'Credits'" :isLoggedIn="isLoggedIn"/>
 	<Online v-else-if="currentPlace === 'Online'" :isLoggedIn="isLoggedIn"/>
 	<Game v-else-if="currentPlace === 'GameTraining'" :isLoggedIn="isLoggedIn"/>
 	<Game v-else-if="currentPlace === 'GameLocal'" :isLoggedIn="isLoggedIn"/>
