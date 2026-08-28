@@ -30,7 +30,31 @@ TO DO :
 - check si les crédits fonctionnent
 - changer partout le mot 'options' par 'settings'
 - voir si les erreurs possibles avec fetch sont bien gérées
-- implémenter le refresh token sinon jai des erreurs 401 au bout d'un moment
-puis gérer les erreurs 401 au cas ou le refresh token suffise pas : on logout quand le temps du refresh token est terminé ?
-- faire le système d'amis (voir comment faire etc : menu déroulant ? ceux connectés se mettent au dessus de ceux déco ? ceux avec la dernière conv se mettent au dessus des autres ? des chats persos ?????
-- voir si tout est responsive (si non voir comment faire) : que du css ?
+- refresh token :
+  - détection :
+    - je dois intercepter l'erreur 401 lorsque le token expire
+    - interception avant que l'affichage plante
+  - demande de renouvellement :
+    - quand l'erreur 401 survient, le frontend met la requête en attente
+    - il fait aussitot une requête spéciale vers la route de refresh du backend        en lui transmettant le refresh token qu'on a stocké
+  - mise à jour et re-tentative :
+    - le backend vérifie le refresh token et renvoie un nouvel accès au token
+    - il faut alors enregistrer ce nouveau token
+    - et rejouer automatiquement la requête initiale qui avait échoué mais cette       fois avec le nouveau token
+  - le cas d'échec (expiration totale) :
+    - si le refresh token lui meme est expiré ou invalide, la route de refresh         renvoie aussi une erreur : on doit déco l'user.
+- faire le système d'amis :
+  - récupérer les infos et les avatars de tlm :
+    - une route dédiée sur le backend renvoie un tableau d'objets. Chaque objet contient les infos requises
+    - un store pinia qui fait, au chargement de la page, la requete fetch et conserve la liste complète. Les composants Vue n'ont plus qu'à boucler dessus ``v-for="friend in friendsStore.friends"``
+  - gérer l'état en ligne/hors ligne en temps réel :
+    - soit de la meme manière qu'avant : refaire une requête fetch tous les X secondes
+    - soit par websockets (mieux) : serveur émet des événements dès qu'un ami se connecte ou se déconnecte. Le store pinia écoute ces événements et met à jour le statut immédiatement.
+  - gérer les chats personnels avec un ami :
+    - dans le store un composant parent du genre isChatOpen = ref(false) ou activeChatUser = ref(null)
+    - au click sur un ami : déclencher une fonction openChat(friend) qui passe activeChatUser.value = friend (pour stocker l'ami selectionné)
+    - affichage conditionnel (v-if) : dans le composant chat si activechatuser = si un ami est sélectionné, le composant s'affiche
+- voir si tout est responsive (si non voir comment faire) : que du css ? La responsivité se gère à 95% avec le CSS grâce aux Media Queries (``@media (max-width: 768px)``), à Flexbox et CSS Grid. Cependant avec .Vue, le JS y participe aussi parfois :
+  - masquer certains composants sur mobile pour économiser des ressources (``v-if="!isMobile"``)
+  - modif la structure de la navigation (ex: transformer une liste latérale en menu burger coulissant)
+Ca peut être facile si on a utilisé des unités relatives, des conteneurs flexbox ou grid bien structurés, cela consistera seulement à ajouter quelques règles ``@media`` pour réordonner les éléments sur petit écran. Sinon ca peut etre difficile si on a utilisé beaucoup de tailles fixes en pixels, d'éléments en position absolue mal cadrés, il faudra parfois retravailler le CSS de certains composants de zéro.
