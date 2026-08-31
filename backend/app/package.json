@@ -25,7 +25,9 @@
     "@prisma/client": "^7.9.1",
     "bcrypt": "^6.0.0",
     "fastify": "^5.11.3",
-    "pg": "^8.23.0"
+    "otplib": "^13.5.0",
+    "pg": "^8.23.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "dotenv": "^17.4.2",

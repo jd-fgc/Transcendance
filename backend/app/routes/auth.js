@@ -1,6 +1,8 @@
 import prisma from '../lib/prisma.js'
 import bcrypt from 'bcrypt'
 import jwt from '@fastify/jwt'
+import qrcode from 'qrcode';
+import { oplib } from 'otplib';
 
 
 export default async function authRoutes(fastify, opts) {
@@ -96,7 +98,7 @@ export default async function authRoutes(fastify, opts) {
           data: { status: false }
         })
 
-        return { message: "disconnected succesfull" };
+        return reply.code(201).send({ message: "disconnected succesfull" })
     } catch (err) {
       return reply.code(400).send({ error: "Invalid Token" });
     }
@@ -110,10 +112,10 @@ export default async function authRoutes(fastify, opts) {
     }
 
     try {
-      const verifToken = fastify.jwtVerify(refreshtoken)
+      const verifToken = fastify.jwt.verify(refreshtoken)
       const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username}, { expiresIn: "15min"})
 
-      return { new_token }
+      return reply.code(200).send({ new_token })
     } catch (err) {
       return reply.code(401).send({ error: "Refresh token expired or invalid"})
     }
@@ -132,4 +134,54 @@ export default async function authRoutes(fastify, opts) {
         return reply.code(400).send({ error: "Internal Server Error" });
       }
   })
+
+  fastify.post('/generate', async (request, reply) => {
+        const userId = request.user.id
+
+        const secret = oplib.generateSecret()
+
+        await prisma.user.update({
+            where: { id: userId},
+            data: {
+                twoFactorSecret: secret,
+                isTwoFactorEnabled: false
+            }
+        })
+
+        const user = await prisma.user.findUnique({ where: { userId }})
+        const opAuth = oplib.keyuri(user.username, "料理", secret)
+        const toQrCode = qrcode.toDataURL(opAuth)
+
+        return reply.code(201).send({ qrcode: toQrCode })
+    })
+
+    fastify.post('/generate/verif', async (request, reply) => {
+        const userId = request.user.id
+        const userCode = request.body.code
+
+        if (!userCode) {
+            return reply.code(400).send({ error: "Invalid code"})
+        }
+
+        const user = await prisma.user.findUnique({ where: { userId } })
+
+        if (!user.twoFactorSecret) {
+            return reply.code(400).send({ error: "Missing secret"})
+        }
+
+        const isValidSecret = oplib.verify({
+            token: userCode,
+            secret: user.twoFactorSecret
+        })
+
+        if (!isValidSecret) {
+            return reply.code(400).send({ error: "Invalid 2fa code"})
+        }
+
+        await prisma.user.update({
+            where: { id: userId },
+            data: { isTwoFactorEnabled: true }
+        })
+        return reply.code(201).send({ success: "2fa enable"})
+    })
 }

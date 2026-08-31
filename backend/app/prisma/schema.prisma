@@ -31,6 +31,8 @@ model User {
   password            String
   status              Boolean          @default(false)
   avatarBase64        String?          @db.Text
+  isTwoFactorEnabled  Boolean          @default(false)
+  twoFactorSecret     String?
 
   sentFriendships     Friendship[]     @relation("FriendshipSender")
   receivedFriendships Friendship[]     @relation("FriendshipReceiver")
@@ -41,6 +43,8 @@ model User {
   matchPlayer1        Game[]           @relation("MatchPlayer1")
   matchPlayer2        Game[]           @relation("MatchPlayer2")
   matchWon            Game[]           @relation("MatchWinner")
+
+
 
   createdAt           DateTime         @default(now())
 }

@@ -30,7 +30,7 @@ fastify.register(fastifyMultipart, {limits: {fileSize: 2 * 1024 * 1024}});
 fastify.register(authRoutes, { prefix: "/api/auth"})
 fastify.register(userRoutes, { prefix: '/api/users' })
 fastify.register(friendRoutes, { prefix: "/api/friends"})
-fastify.register(messageRoutes, { prefix: "/api/"})
+fastify.register(messageRoutes, { prefix: "/api/messages"})
 fastify.register(games)
 
 fastify.get('/', async (request, reply) => { return { message: "Bienvenue !" } })

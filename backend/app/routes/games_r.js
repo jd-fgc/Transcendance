@@ -64,9 +64,17 @@ export default async function gamesRoutes(fastify, opts) {
                         connection.isReady = true
 
                         const actualRoom = activeRooms.get(connection.roomId)
+                        switch (connection.role) {
+                            case "p1":
+                                actualRoom.p1.character = data.character
+                                break
+                            case "p2":
+                                actualRoom.p2.character = data.character
+                                break
+                        }
                         if (actualRoom.p1.isReady && actualRoom.p2.isReady) {
-                            actualRoom.p1.send(JSON.stringify({ type: "GAME_START", roomId: connection.roomId, playerRole: "p1" }));
-                            actualRoom.p2.send(JSON.stringify({ type: "GAME_START", roomId: connection.roomId, playerRole: "p2" }));
+                            actualRoom.p1.send(JSON.stringify({ type: "GAME_START", opponent: actualRoom.p2.character}));
+                            actualRoom.p2.send(JSON.stringify({ type: "GAME_START", opponent: actualRoom.p1.character}));
                         }
                     }
                     break

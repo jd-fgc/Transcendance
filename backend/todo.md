@@ -1,28 +1,4 @@
-Apprendre le js et les frameworks
-Implementer
-
-
-## Base de donée a continuer
-model Friend {
-  id        Int      @id @default(autoincrement())
-  status    String
-}
-
-model Message {
-  id        Int      @id @default(autoincrement())
-  content   String
-}
-
-model Auth {
-  id        Int      @id @default(autoincrement())
-}
-
-model Game {
-  id        Int      @id @default(autoincrement())
-  in_game   Boolean  @default(false)
-}
-
-
+api publique, 2fa, notif stat, personnalisation choix de map
 
 ## Routes
 🔐 Authentification (obligatoire) ✅
