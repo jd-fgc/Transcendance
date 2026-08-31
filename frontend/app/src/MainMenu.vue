@@ -5,13 +5,13 @@
 		isLoggedIn: { type: Boolean, required: true }
 	})
 	import { ref } from 'vue'
+	import { onMounted } from 'vue'
 	import AppButton from './Components/AppButton.vue'
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
 	import User from './Components/User.vue'
 	import { useTokenStore } from './Stores/token.js'
 	import { userPlace } from './Stores/UserPlace.js'
-	import { UserName } from './Stores/Username.js'
 	import { userAvatar } from './Stores/avatar.js'
 
 	const showChat = ref(false)
@@ -19,9 +19,11 @@
 	const showUser = ref(false)
 	const TokenStore = useTokenStore()
 	const CurrentPlace = userPlace()
-	const UserNameStore = UserName()
-	const username = UserNameStore.getUsername()
 	const avatarStore = userAvatar()
+
+	onMounted(() => {
+		avatarStore.getAvatar()
+	})
 
 </script>
 

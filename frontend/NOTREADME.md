@@ -27,7 +27,6 @@ Sign in :
 
 TO DO :
 - centrer les boutons parametres et avatar
-- check si les crédits fonctionnent
 - changer partout le mot 'options' par 'settings'
 - voir si les erreurs possibles avec fetch sont bien gérées
 - refresh token :
@@ -67,3 +66,7 @@ Ca peut être facile si on a utilisé des unités relatives, des conteneurs flex
   - CSS Grid (bidimensionnel - lignes et colonnes) : il permet d'organiser des éléments en tableau (grille) avec des lignes et des colonnes simultannées. Usage idéal : le squelette global d'une page (sidebar + header + zone centrale), une galerie d'images, un tableau de cartes.
   - La différence entre un site amateur et un site professionnel tient souvent à deux choses : l'alignement et l'espacement (le rythme visuel). Flexbox et Grid garantissent que tout est aligné au pixel près. Ils gèrent les espaces vides automatiquement (gap). Ils empêchent les éléments de chevaucher le texte ou de sortir de l'écran.
 - installer BootstrapVueNext et l'utiliser : pour les boutons par exemple on peut les rendre plus facilement inutilisables avec ``:disabled```, cela rend le bouton gris, réduis son opacité et bloque les clics de la souris.
+
+Problèmes :
+- quand j'ai relancé le serveur plus rien ne fonctionnait : sign in, sign up, etc. J'ai du faire `docker exec -it transcendence_backend npx prisma db push` puis `docker compose exec backend npx prisma db push` dans backend/app. Il faudrait ajouter `npx prisma db push` avant `npm run dev` dans le docker.
+- tous les comptes que j'avais supprimé sont de nouveau présent quand je suis retournée sur ce pc, normalement j'avais plus tous ces comptes.

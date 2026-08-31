@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { userAvatar } from './avatar';
 
 export const useTokenStore = defineStore( 'tokenstore', {
 	state: () => ({
@@ -7,15 +8,19 @@ export const useTokenStore = defineStore( 'tokenstore', {
 	}),
 	actions: {
 		connect(data) {
+			const avatarStore = userAvatar()
 			localStorage.setItem('token', data.token)
 			this.token = data.token
 			localStorage.setItem('refreshtoken', data.refreshtoken)
 			this.refreshtoken = data.refreshtoken
+			avatarStore.getAvatar()
 		},
 		disconnect() {
+			const avatarStore = userAvatar()
 			localStorage.removeItem('token')
 			localStorage.removeItem('refreshtoken')
 			localStorage.removeItem('username')
+			avatarStore.resetAvatar()
 			this.token = null
             this.refreshtoken = null
 		},

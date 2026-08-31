@@ -15,13 +15,13 @@
     <div class="credits-window">
       <div class="credits-container">
         <h1 class="game-title">料理</h1>
-        
-        <h2 class="selection-title">Direction</h2>
-        <div class="credit-row">
-            <div class="role">Creation Director</div>
-            <div class="name">Jogamber</div>
-        </div>
-        
+
+        <h2 class="section-title">Direction</h2>
+            <div class="credit-row">
+                <div class="role">Creation Director</div>
+                <div class="name">Jogamber</div>
+            </div>
+
         <h2 class="section-title">Developpement</h2>
             <div class="credit-row">
                 <div class="role">Game</div>
@@ -35,7 +35,7 @@
                 <div class="role">Backend</div>
                 <div class="name">Erifflar</div>
             </div>
-        
+
         <h2 class="section-title">Design</h2>
             <div class="credit-row">
                 <div class="role">Game Design</div>
@@ -45,7 +45,7 @@
                 <div class="role">Web Design</div>
                 <div class="name">Anacharp</div>
             </div>
-      
+
         <h2 class="section-title">Audio & Music</h2>
             <div class="credit-row">
                 <div class="role">Compositeur</div>
@@ -53,9 +53,9 @@
             </div>
 
         <h2 class="section-title">Thanks</h2>
-            <p class="thanks">Thanks to our bêta-testers and to our community.</p>
-            <p class="thanks">Made with passion in 2026.</p>
-    
+            <p class="thanks">Thanks to our beta-testers and to our community.</p>
+            <p class="thanks">Made in 2026.</p>
+
     		<form class="field">
     			<div class="buttons">
     				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Settings</AppButton>
@@ -112,16 +112,13 @@
       }
   }
   .game-title {
-      font-size: 3rem;
-      text-transform: uppercase;
+      font-size: 5rem;
       letter-spacing: 6px;
-      color: #ffcc00;
+      color: #e4e1d6;
       margin-bottom: 20px;
-      text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
   }
   .section-title {
       font-size: 1.5rem;
-      text-transform: uppercase;
       letter-spacing: 3px;
       color: #ffffff;
       margin-bottom: 10px;
@@ -160,7 +157,7 @@
   .buttons button {
 		place-content: center;
 		height: 50px;
-		width: 90px;
+		width: 100px;
 		text-transform: uppercase;
 		cursor: pointer;
 		margin-top: 5px;

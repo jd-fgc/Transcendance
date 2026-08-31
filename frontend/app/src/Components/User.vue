@@ -5,6 +5,7 @@
 	import { ref } from 'vue'
 	import { userAvatar } from '../Stores/avatar.js'
 	import PutImage from './PutImage.vue'
+	import { onMounted } from 'vue'
 
 	defineProps({
 	title: { type: String, required: true }
@@ -15,6 +16,10 @@
 	const showParameters = ref(false)
 	const avatarStore = userAvatar()
 	const showPutImage = ref(false)
+
+	onMounted(() => {
+		avatarStore.getAvatar()
+	})
 </script>
 
 <template>
