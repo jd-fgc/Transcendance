@@ -22,19 +22,19 @@ export const useTokenStore = defineStore( 'tokenstore', {
 			localStorage.removeItem('username')
 			avatarStore.resetAvatar()
 			this.token = null
-            this.refreshtoken = null
+			this.refreshtoken = null
 		},
 		async logout() {
-            try {
-                await fetch(import.meta.env.VITE_API_URL + "api/auth/logout", {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${this.token}` }
-                })
-            } catch (err) {
-                console.error(err)
-            } finally {
-                this.disconnect()
-            }
+			try {
+				await fetch(import.meta.env.VITE_API_URL + "api/auth/logout", {
+					method: 'POST',
+					headers: { 'Authorization': `Bearer ${this.token}` }
+				})
+			} catch (err) {
+				console.error(err)
+			} finally {
+				this.disconnect()
+			}
 		},
 		async extractID() {
 			if (!this.token) return
@@ -60,10 +60,22 @@ export const useTokenStore = defineStore( 'tokenstore', {
 			}
 
 			const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
-			const r = await fetch(`${baseURL}api/users/${userID}`, {
+			const url = `${baseURL}api/users/${userID}`
+			const options = {
 				method: 'DELETE',
 				headers: { 'Authorization': `Bearer ${this.token}` }
-			})
+			}
+			let r = await fetch(url, options)
+			if (r.status === 401) {
+				console.log("Error 401 : Invalid Token")
+				const newToken = await this.fetchRefreshToken()
+				if (newToken) {
+					options.headers['Authorization'] = `Bearer ${newToken}`
+					r = await fetch(url, options)
+				} else {
+					await this.logout()
+				}
+			}
 			if (!r.ok) {
 				const errorData = await r.json().catch(() => ({}))
 				throw new Error(errorData.message || "Error during delete")
@@ -87,9 +99,11 @@ export const useTokenStore = defineStore( 'tokenstore', {
 					throw new Error("Session expired, please log in again.")
 				}
 				const data = await r.json()
-				this.token = data.token
-				localStorage.setItem('token', data.token)
-				return data.token
+				const receivedToken = data.token || data.new_token
+				this.token = receivedToken
+				localStorage.setItem('token', receivedToken)
+				console.log("New token !")
+				return receivedToken
 			} catch (err) {
 				console.error("Error during token refreshing :", err)
 				this.disconnect()

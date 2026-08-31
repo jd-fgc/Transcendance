@@ -90,7 +90,7 @@
 
 	#avatar-btn {
 		background: transparent;
-		border: none;
+		border-color: none;
 		padding: 0;
 		cursor: pointer;
 		outline: none;
@@ -99,10 +99,11 @@
 		justify-content: center;
 		border-radius: 50%;
 		overflow: hidden;
+		transition: transform 0.15s ease;
 	}
 
 	#avatar-btn:hover {
-		transform: scale(1.02);
+		transform: scale(1.08);
 	}
 
 	#avatar-btn img {

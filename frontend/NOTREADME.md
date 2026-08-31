@@ -26,22 +26,7 @@ Sign in :
 
 
 # TO DO :
-## refresh token :
-- détection :
-  - je dois intercepter l'erreur 401 lorsque le token expire
-  - interception avant que l'affichage plante
-- demande de renouvellement :
-  - quand l'erreur 401 survient, le frontend met la requête en attente
-  - il fait aussitot une requête spéciale vers la route de refresh du backend        en lui transmettant le refresh token qu'on a stocké
-- mise à jour et re-tentative :
-  - le backend vérifie le refresh token et renvoie un nouvel accès au token
-  - il faut alors enregistrer ce nouveau token
-  - et rejouer automatiquement la requête initiale qui avait échoué mais cette       fois avec le nouveau token
-- le cas d'échec (expiration totale) :
-  - si le refresh token lui meme est expiré ou invalide, la route de refresh         renvoie aussi une erreur : on doit déco l'user.
-
-
-## système d'amis :
+## Système d'amis :
 - récupérer les infos et les avatars de tlm :
   - une route dédiée sur le backend renvoie un tableau d'objets. Chaque objet contient les infos requises
   - un store pinia qui fait, au chargement de la page, la requete fetch et conserve la liste complète. Les composants Vue n'ont plus qu'à boucler dessus ``v-for="friend in friendsStore.friends"``

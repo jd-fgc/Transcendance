@@ -104,11 +104,24 @@ export const userAvatar = defineStore('useravatar', {
 
 			try {
 				const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
-				const r = await fetch(`${baseURL}api/users/${userID}/avatar`, {
+				const url = `${baseURL}api/users/${userID}/avatar`
+				const options = {
 					method: 'POST',
 					headers: { 'Authorization': `Bearer ${TokenStore.token}` },
 					body: formData
-				})
+				}
+
+				let r = await fetch(url, options)
+				if (r.status === 401) {
+					console.log("Error 401 : Invalid token")
+					const newToken = await TokenStore.fetchRefreshToken()
+					if (newToken) {
+						options.headers['Authorization'] = `Bearer ${newToken}`
+						r = await fetch(url, options)
+					} else {
+						TokenStore.logout()
+					}
+				}
 
 				if (!r.ok) {
 					const errorData = await r.json().catch(() => ({}))
@@ -122,6 +135,7 @@ export const userAvatar = defineStore('useravatar', {
 				return data.avatar
 			} catch (error) {
 				console.error('Error', error.message)
+				throw error
 			}
 		}
 	}

@@ -42,7 +42,6 @@
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Settings')">Settings</AppButton>
 		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
-		<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 	</div>
 
 <!-- Chat -->
@@ -96,7 +95,7 @@
 
 	#avatar-btn {
 		background: transparent;
-		border: none;
+		border-color: white;
 		padding: 0;
 		cursor: pointer;
 		outline: none;
