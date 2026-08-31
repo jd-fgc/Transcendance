@@ -69,6 +69,31 @@ export const useTokenStore = defineStore( 'tokenstore', {
 				throw new Error(errorData.message || "Error during delete")
 			}
 			this.disconnect()
+		},
+		async fetchRefreshToken() {
+			if (!this.refreshtoken) {
+				this.disconnect()
+				return
+			}
+			try {
+				const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
+				const r = await fetch(`${baseURL}api/auth/refresh`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ refreshtoken: this.refreshtoken })
+				})
+				if (!r.ok) {
+					this.disconnect()
+					throw new Error("Session expired, please log in again.")
+				}
+				const data = await r.json()
+				this.token = data.token
+				localStorage.setItem('token', data.token)
+				return data.token
+			} catch (err) {
+				console.error("Error during token refreshing :", err)
+				this.disconnect()
+			}
 		}
 	}
 })

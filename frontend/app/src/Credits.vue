@@ -58,7 +58,7 @@
 
     		<form class="field">
     			<div class="buttons">
-    				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Settings</AppButton>
+    				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Settings')">Settings</AppButton>
     			</div>
         </form>
       </div>

@@ -2,7 +2,7 @@
 import Game from './Game.vue'
 import PauseMenu from './PauseMenu.vue'
 import MainMenu from './MainMenu.vue'
-import Options from './Options.vue'
+import Settings from './Settings.vue'
 import Audio from './Audio.vue'
 import Credits from './Credits.vue'
 import Multiplayer from './Multiplayer.vue'
@@ -13,7 +13,7 @@ import { userPlace } from './Stores/UserPlace.js'
 import Online from './Online.vue'
 
 export default {
-	components: { MainMenu, Game, PauseMenu, Options, Audio, Multiplayer,
+	components: { MainMenu, Game, PauseMenu, Settings, Audio, Multiplayer,
 		          Arcade, Training, Online, Credits },
 	data() {
 		return {
@@ -40,7 +40,7 @@ export default {
 
 <template>
   <div>
-	<Options v-if="currentPlace === 'Options'"/>
+	<Settings v-if="currentPlace === 'Settings'"/>
 	<PauseMenu v-else-if="currentPlace === 'Pause'"/>
 	<Multiplayer v-else-if="currentPlace === 'Multiplayer'" :isLoggedIn="isLoggedIn"/>
 	<MainMenu v-else-if="currentPlace === 'MainMenu'" :isLoggedIn="isLoggedIn"/>

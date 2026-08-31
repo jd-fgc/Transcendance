@@ -47,9 +47,9 @@
 			TokenStore.connect(data)
 			NewUserName.setName(username.value)
 			emit('close')
-			} catch (err) {
-				errorMsg.value = err.message
-			}
+		} catch (err) {
+			errorMsg.value = err.message
+		}
 	}
 </script>
 

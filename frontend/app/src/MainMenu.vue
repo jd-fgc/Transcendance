@@ -4,8 +4,7 @@
 	defineProps({
 		isLoggedIn: { type: Boolean, required: true }
 	})
-	import { ref } from 'vue'
-	import { onMounted } from 'vue'
+	import { ref, onMounted } from 'vue'
 	import AppButton from './Components/AppButton.vue'
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
@@ -41,7 +40,7 @@
 		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">Multiplayer</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Settings</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Settings')">Settings</AppButton>
 		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
 		<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 	</div>

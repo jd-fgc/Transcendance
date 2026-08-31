@@ -2,10 +2,9 @@
 	import AppButton from './AppButton.vue'
 	import { UserName } from '../Stores/Username.js'
 	import Parameters from './Parameters.vue'
-	import { ref } from 'vue'
+	import { ref, onMounted } from 'vue'
 	import { userAvatar } from '../Stores/avatar.js'
 	import PutImage from './PutImage.vue'
-	import { onMounted } from 'vue'
 
 	defineProps({
 	title: { type: String, required: true }
@@ -100,11 +99,10 @@
 		justify-content: center;
 		border-radius: 50%;
 		overflow: hidden;
-		transition: transform 0.2s ease;
 	}
 
 	#avatar-btn:hover {
-		transform: scale(1.08);
+		transform: scale(1.02);
 	}
 
 	#avatar-btn img {

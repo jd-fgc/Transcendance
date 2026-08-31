@@ -69,7 +69,7 @@ const handleSubmit = async () => {
 	try {
 		await avatarStore.fetchAvatarImage(selectedFile.value)
 		emit('close')
-		// window.location.reload()
+		window.location.reload()
 	} catch (err) {
 		errorMsg.value = err.message
 	}

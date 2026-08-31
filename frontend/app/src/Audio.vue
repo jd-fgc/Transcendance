@@ -28,7 +28,7 @@
 			<div class="buttons">
 				<AppButton type="button" variant="secondary">Test sound</AppButton>
 				<br>
-				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Options')">Settings</AppButton>
+				<AppButton variant="secondary" @click="CurrentPlace.setPlace('Settings')">Settings</AppButton>
 			</div>
 		</form>
 	</div>
@@ -72,7 +72,7 @@
 	.buttons button {
 		place-content: center;
 		height: 50px;
-		width: 90px;
+		width: 100px;
 		text-transform: uppercase;
 		cursor: pointer;
 		margin-top: 5px;
