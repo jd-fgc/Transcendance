@@ -18,8 +18,8 @@
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameTraining')">Play</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training', 'GameTraining')">Play</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training', 'MainMenu')">Menu</AppButton>
 	</div>
 
 </template>

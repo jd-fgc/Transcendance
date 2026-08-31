@@ -4,7 +4,7 @@
 	defineProps({
 		isLoggedIn: { type: Boolean, required: true }
 	})
-	import { ref, onMounted } from 'vue'
+	import { ref, onMounted, onUnmounted } from 'vue'
 	import AppButton from './Components/AppButton.vue'
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
@@ -12,6 +12,8 @@
 	import { useTokenStore } from './Stores/token.js'
 	import { userPlace } from './Stores/UserPlace.js'
 	import { userAvatar } from './Stores/avatar.js'
+	import PauseMenu from './Components/PauseMenu.vue'
+	import Settings from './Settings.vue'
 
 	const showChat = ref(false)
 	const showModalIn = ref(false)
@@ -19,11 +21,23 @@
 	const TokenStore = useTokenStore()
 	const CurrentPlace = userPlace()
 	const avatarStore = userAvatar()
+	const showModalPause = ref(false)
+	const showSettings = ref(false)
+
+	const handleKeyDown= (event) => {
+		if (event.key === "Escape") {
+			showModalPause.value = !showModalPause.value
+		}
+	}
 
 	onMounted(() => {
 		avatarStore.getAvatar()
+		window.addEventListener('keydown', handleKeyDown)
 	})
 
+	onUnmounted(() => {
+		window.removeEventListener('keydown', handleKeyDown)
+	})
 </script>
 
 <!-- HTML -->
@@ -35,12 +49,12 @@
 	<h1>料理</h1>
 
 <!-- Menu buttons -->
-
+	<Settings v-if="showSettings" @close="showSettings = false" />
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">Multiplayer</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Settings')">Settings</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('MainMenu', 'Arcade')">Arcade mode</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu', 'Multiplayer')">Multiplayer</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu', 'Training')">Training</AppButton>
+		<AppButton variant="secondary" @click="showSettings=true">Settings</AppButton>
 		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
 	</div>
 
@@ -64,9 +78,11 @@
 		</div>
 		<div v-else>
 			<AppButton variant="secondary" @click="showModalIn = true">sign in</AppButton>
-			<SignIn title="SIGN IN" v-if="showModalIn" @close="showModalIn = false"></SignIn>
+			<SignIn v-if="showModalIn" @close="showModalIn = false"></SignIn>
 		</div>
 	</div>
+
+	<PauseMenu v-if="showModalPause" @close="showModalPause = false"/>
 
 </template>
 

@@ -3,11 +3,6 @@
 	import AppButton from './AppButton.vue'
 	import { useTokenStore } from '../Stores/token.js'
 
-	defineProps({
-	title: { type: String, required: true }
-	})
-	import SignUp from './SignUp.vue';
-
 	const emit = defineEmits(['close'])
 
 	const showModalUp = ref(false)
@@ -49,7 +44,7 @@
 		<div class="modal-content">
 			<template v-if="!showModalUp">
 			<div class="modal-header">
-				<h1 class="modal-title">{{ title }}</h1>
+				<h1 class="modal-title">Sign In</h1>
 			</div>
 			<div class="modal-body">
 				<form class="login-form" @submit.prevent="fetchLogin">
@@ -107,7 +102,7 @@
 	}
 
 	.modal-title {
-		color: black;
+		color: rgb(230, 227, 227);
 		font-size: 35px;
 		margin: 0;
 	}

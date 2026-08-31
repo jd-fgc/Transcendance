@@ -10,23 +10,19 @@ Chat :
 - pouvoir écrire et que ca affiche dedans
 - puis pouvoir communiquer en même temps avec d'autres users
 
-Multiplayer :
-- online vs local
-- faire un menu/pop up pour host
-- faire un menu/pop up pour join -> pouvoir se créer un pseudo juste le temps du serv ? ou pseudo aleatoire ?
-
 Settings :
 - faire le menu de keybinding
 
 Pause :
-- intégrer le menu pause au jeu
+- le 'settings' pour retourner aux settings ramene au 'menu' ou 'pause', ensuite il faut recliquer sur settings
+- si je suis dans le menu et que jappuie sur settings, dans que jai la souris dessus le bouton ne devient pas le bouton des credits, des que ma souris s'enleve il change
 
 Sign in :
 - forgot password
 
 
 # TO DO :
-## Système d'amis :
+## Système d'amis et chat :
 - récupérer les infos et les avatars de tlm :
   - une route dédiée sur le backend renvoie un tableau d'objets. Chaque objet contient les infos requises
   - un store pinia qui fait, au chargement de la page, la requete fetch et conserve la liste complète. Les composants Vue n'ont plus qu'à boucler dessus ``v-for="friend in friendsStore.friends"``
@@ -43,8 +39,7 @@ Sign in :
 - activeChatUserId : l'ID de la personne dont la discussion est actuellement visible au centre
 - en gros on gère deux listes distinctes en mémoire : la liste d'amis = carnet d'adresses complet de l'user (nom, avatar, statut). Elle ne bouge pas quand on ferme un chat; puis la liste des discussions ouvertes = un petit fil d'attente qui ne contient que les personnes avec qui une discussion est actuellement engagée. Quand on clique sur la croix d'un ami dans le panneau latéral, on retire simplement cette personne de la liste des discussions ouvertes, du coup l'interface graphique réagit instantanément : la ligne disparait, et toutes les discussions situées en dessous remontent naturellement pour combler le vide. Si c'était la discussion active à l'écran, l'application bascule automatiquement l'affichage central sur la discussion qui se retrouve tout en haut du panneau. L'ami n'est pas supprimé : il existe toujours dans le carnet d'adresses global. Si on lui réécri ou s'il envoi un message, il réapparaît immédiatement tout en haut du panneau latéral.
 
-
-## responsivité
+## Responsivité
 - voir si tout est responsive (si non voir comment faire) : que du css ? La responsivité se gère à 95% avec le CSS grâce aux Media Queries (``@media (max-width: 768px)``), à Flexbox et CSS Grid. Cependant avec .Vue, le JS y participe aussi parfois :
   - masquer certains composants sur mobile pour économiser des ressources (``v-if="!isMobile"``)
   - modif la structure de la navigation (ex: transformer une liste latérale en menu burger coulissant)
@@ -56,8 +51,6 @@ Ca peut être facile si on a utilisé des unités relatives, des conteneurs flex
 ## BoostrapVueNext
 - installer BootstrapVueNext et l'utiliser : pour les boutons par exemple on peut les rendre plus facilement inutilisables avec ``:disabled```, cela rend le bouton gris, réduis son opacité et bloque les clics de la souris.
 - centrer les boutons parametres et avatar
-
-
 
 ## Problemes
 - quand j'ai relancé le serveur plus rien ne fonctionnait : sign in, sign up, etc. J'ai du faire `docker exec -it transcendence_backend npx prisma db push` puis `docker compose exec backend npx prisma db push` dans backend/app. Il faudrait ajouter `npx prisma db push` avant `npm run dev` dans le docker.
