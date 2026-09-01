@@ -24,6 +24,13 @@ enum MatchStatus {
   CANCELLED
 }
 
+enum Role {
+  ADMIN
+  USER
+  GUEST
+  MODERATOR
+}
+
 model User {
   id                  Int              @id @default(autoincrement())
   email               String           @unique
@@ -33,6 +40,7 @@ model User {
   avatarBase64        String?          @db.Text
   isTwoFactorEnabled  Boolean          @default(false)
   twoFactorSecret     String?
+  role                Role             @default(USER)
 
   sentFriendships     Friendship[]     @relation("FriendshipSender")
   receivedFriendships Friendship[]     @relation("FriendshipReceiver")

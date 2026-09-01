@@ -1,4 +1,4 @@
-api publique, 2fa, notif stat, personnalisation choix de map
+api publique, notif stat, personnalisation choix de map
 
 ## Routes
 🔐 Authentification (obligatoire) ✅
@@ -36,30 +36,18 @@ api publique, 2fa, notif stat, personnalisation choix de map
 
 
 🎮 Jeu / Game (si module Gaming) 🚧
-    POST	/api/games	Créer/démarrer une partie
-    GET	    /api/games/:id	État d'une partie en cours
-    POST	/api/games/:id/move	Envoyer une action de jeu
-    GET	    /api/games/history	Historique des parties d'un user
+    GET	    /api/games/history	Historique des parties d'un user 🚧
     WS	    /ws/game/:id	Connexion WebSocket pour jouer en temps réel ✅
 
-
-🏆 Tournois (si module Tournament)
-    POST	/api/tournaments	            Créer un tournoi
-    GET	    /api/tournaments	            Liste des tournois
-    GET	    /api/tournaments/:id	        Détails + bracket d'un tournoi
-    POST	/api/tournaments/:id/join	    S'inscrire à un tournoi
-    GET	    /api/tournaments/:id/matches	Liste des matchs du tournoi
+📊 Stats & Notifications (si modules concernés) 🚧
+    GET	/api/users/:id/stats	    Stats de jeu (victoires, défaites, ranking) 🚧
+    GET	/api/leaderboard	        Classement général 🚧
+    GET	/api/notifications	        Notifications de l'utilisateur 🚧
+    PUT	/api/notifications/:id/read	Marquer comme lue 🚧
 
 
-📊 Stats & Notifications (si modules concernés)
-    GET	/api/users/:id/stats	    Stats de jeu (victoires, défaites, ranking)
-    GET	/api/leaderboard	        Classement général
-    GET	/api/notifications	        Notifications de l'utilisateur
-    PUT	/api/notifications/:id/read	Marquer comme lue
-
-
-🔑 OAuth / 2FA (si modules concernés)
-    GET	    /api/auth/google	        Redirection vers OAuth Google
-    GET	    /api/auth/google/callback	Retour d'OAuth Google
-    POST	/api/auth/2fa/enable	    Activer le 2FA
-    POST	/api/auth/2fa/verify	    Vérifier le code 2FA
+🔑 OAuth / 2FA (si modules concernés) 🚧
+    GET	    /api/auth/google	        Redirection vers OAuth 42 🚧
+    GET	    /api/auth/google/callback	Retour d'OAuth 42 🚧
+    POST	/api/auth/2fa/enable	    Activer le 2FA ✅
+    POST	/api/auth/2fa/verify	    Vérifier le code 2FA ✅

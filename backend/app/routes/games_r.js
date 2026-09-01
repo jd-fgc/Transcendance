@@ -98,7 +98,7 @@ export default async function gamesRoutes(fastify, opts) {
 
 
                         if (actualRoom.result.winner === data.winner) {
-                            let trueWinner;
+                            let trueWinner = null;
                             if (data.winner === "p1") { trueWinner = actualRoom.p1}
                             else if (data.winner === "p2") { trueWinner = actualRoom.p2}
                             try {

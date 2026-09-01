@@ -2,7 +2,7 @@ import prisma from '../lib/prisma.js'
 import bcrypt from 'bcrypt'
 import jwt from '@fastify/jwt'
 import qrcode from 'qrcode';
-import { oplib } from 'otplib';
+import { authenticator } from 'otplib';
 
 
 export default async function authRoutes(fastify, opts) {
@@ -38,7 +38,8 @@ export default async function authRoutes(fastify, opts) {
       required: ['email', 'password'],
       properties: {
         email: { type: 'string', format: 'email' },
-        password: { type: 'string'}
+        password: { type: 'string'},
+        code2FA: { type: 'string' }
       },
       additionalProperties: false
     }
@@ -65,8 +66,9 @@ export default async function authRoutes(fastify, opts) {
       return reply.code(201).send({ id: new_user.id, email: new_user.email })
   })
 
+  // integration de 2fa
   fastify.post('/login', { schema: loginUserSchema }, async (request, reply) => {
-    const { email, password } = request.body
+    const { email, password, code2fa} = request.body
 
     const exist = await prisma.user.findUnique({ where: { email: email }})
     if (!exist) {
@@ -78,21 +80,37 @@ export default async function authRoutes(fastify, opts) {
       return reply.code(401).send({ error: "Email or password incorrect"})
     }
 
+    // nouveau code !!!
+    if (exist.isTwoFactorEnabled) {
+      if (!code2fa) {
+        return reply.code(403).send({ error: "Code not found"})
+      }
+
+      const isValidCode = authenticator.verify({
+        toke: code2fa,
+        secret: exist.twoFactorSecret
+      })
+
+      if (!isValidSecret) {
+            return reply.code(401).send({ error: "Invalid code" })
+        }
+    }
+    // fin du nouveau code !!!
+
     await prisma.user.update({
       where: { id: exist.id },
       data: { status: true }
     })
 
-    const token = fastify.jwt.sign({ id: exist.id, username: exist.username }, { expiresIn: '15min'})
-    const refreshtoken = fastify.jwt.sign({ id: exist.id, username: exist.username }, { expiresIn: '7d'})
+    const token = fastify.jwt.sign({ id: exist.id, username: exist.username, role: exist.role }, { expiresIn: '15min'})
+    const refreshtoken = fastify.jwt.sign({ id: exist.id, username: exist.username, role: exist.role }, { expiresIn: '7d'})
     reply.code(200)
     return reply.code(201).send({ token, refreshtoken })
   })
 
-  fastify.post('/logout', async (request, reply) => {
+  // probleme ici le check du token n'importe qui peut mettre le status d'un joueur offline (voir avec ana pour rajouter de ltoken)
+  fastify.post('/logout', { preHandler: [fastify.authenticate] }, async (request, reply) => {
       try {
-        const token = await request.jwtVerify();
-
         await prisma.user.update({
           where: { id: request.user.id },
           data: { status: false }
@@ -113,7 +131,7 @@ export default async function authRoutes(fastify, opts) {
 
     try {
       const verifToken = fastify.jwt.verify(refreshtoken)
-      const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username}, { expiresIn: "15min"})
+      const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username, role: verifToken.role }, { expiresIn: "15min"})
 
       return reply.code(200).send({ new_token })
     } catch (err) {
@@ -135,10 +153,10 @@ export default async function authRoutes(fastify, opts) {
       }
   })
 
-  fastify.post('/generate', async (request, reply) => {
+  fastify.post('/2fa/enable', { preHandler: [fastify.authenticate] }, async (request, reply) => {
         const userId = request.user.id
 
-        const secret = oplib.generateSecret()
+        const secret = authenticator.generateSecret()
 
         await prisma.user.update({
             where: { id: userId},
@@ -148,14 +166,14 @@ export default async function authRoutes(fastify, opts) {
             }
         })
 
-        const user = await prisma.user.findUnique({ where: { userId }})
-        const opAuth = oplib.keyuri(user.username, "料理", secret)
-        const toQrCode = qrcode.toDataURL(opAuth)
+        const user = await prisma.user.findUnique({ where: { id: userId }})
+        const opAuth = authenticator.keyuri(user.username, "料理", secret)
+        const toQrCode = await qrcode.toDataURL(opAuth)
 
         return reply.code(201).send({ qrcode: toQrCode })
     })
 
-    fastify.post('/generate/verif', async (request, reply) => {
+    fastify.post('/2fa/verify', { preHandler: [fastify.authenticate] }, async (request, reply) => {
         const userId = request.user.id
         const userCode = request.body.code
 
@@ -163,13 +181,13 @@ export default async function authRoutes(fastify, opts) {
             return reply.code(400).send({ error: "Invalid code"})
         }
 
-        const user = await prisma.user.findUnique({ where: { userId } })
+        const user = await prisma.user.findUnique({ where: { id: userId } })
 
         if (!user.twoFactorSecret) {
             return reply.code(400).send({ error: "Missing secret"})
         }
 
-        const isValidSecret = oplib.verify({
+        const isValidSecret = authenticator.verify({
             token: userCode,
             secret: user.twoFactorSecret
         })
