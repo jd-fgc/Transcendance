@@ -2,6 +2,7 @@
 	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
 	import { useTokenStore } from '../Stores/token.js'
+	import SignUp from './SignUp.vue'
 
 	const emit = defineEmits(['close'])
 
@@ -65,7 +66,7 @@
 					</div>
 					<div class="signup-link">
 						<p>Don't have an account ? <AppButton type="button" variant="secondary" @click="showModalUp = true">Sign up</AppButton></p>
-						<SignUp title="SIGN UP" v-if="showModalUp" @close="showModalUp = false"></SignUp>
+						<SignUp v-if="showModalUp" @close="showModalUp = false"></SignUp>
 					</div>
 				</form>
 			</div>
@@ -102,7 +103,7 @@
 	}
 
 	.modal-title {
-		color: rgb(230, 227, 227);
+		color: rgb(1, 1, 1);
 		font-size: 35px;
 		margin: 0;
 	}

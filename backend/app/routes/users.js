@@ -28,7 +28,9 @@ export default async function userRoutes(fastify, opts) {
     }
     return reply.code(200).send({
         id: user.id,
-        username: user.username
+        username: user.username,
+        status: true,
+        avatarBase64: true
       })
   })
 
@@ -56,6 +58,10 @@ export default async function userRoutes(fastify, opts) {
 
     if (password) {
       data.password = await bcrypt.hash(password, 10)
+    }
+
+    if (username) {
+      data.username = username
     }
 
     try {

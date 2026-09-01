@@ -4,11 +4,6 @@
 	import { useTokenStore } from '../Stores/token.js'
 	import { UserName } from '../Stores/Username.js'
 
-	defineProps({
-	title: { type: String, required: true }
-	})
-	const emit = defineEmits(['close'])
-
 	const email = ref('')
 	const password = ref('')
 	const confirmpassword = ref('')
@@ -16,6 +11,8 @@
 	const errorMsg = ref('')
 	const TokenStore = useTokenStore()
 	const NewUserName = UserName()
+
+	const emit = defineEmits(['close'])
 
 	async function fetchSubmit() {
 		errorMsg.value = ''
