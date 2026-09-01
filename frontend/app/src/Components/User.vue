@@ -76,9 +76,8 @@
 		background-color: #e7e7e7;
 		min-width: 10%;
 		max-width: 20%;
-		width: calc(100vw - 850px);
 		min-height: 35vh;
-		padding: calc(100vh - 850px);
+		padding: 100px;
 		border-radius: 7px;
 		overflow: hidden;
 	}
@@ -110,6 +109,7 @@
 		border-radius: 50%;
 		overflow: hidden;
 		transition: transform 0.15s ease;
+		flex-shrink: 0;
 	}
 
 	#avatar-btn:hover {
@@ -131,4 +131,7 @@
 		grid-gap: 25px;
 	}
 
+	.field-buttons{
+		gap: 15px;
+	}
 </style>

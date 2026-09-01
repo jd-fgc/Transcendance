@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png'
+import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
 import { useTokenStore } from './token';
 
 function getUserIdFromStorage() {

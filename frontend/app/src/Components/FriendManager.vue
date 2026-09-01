@@ -2,6 +2,7 @@
 	import { ref, onMounted, computed, watch } from 'vue';
 	import { userFriends } from '../Stores/friends';
 	import AppButton from './AppButton.vue';
+	import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
 
 	const emit = defineEmits(['close'])
 	const userFriendsStore = userFriends()
@@ -55,7 +56,7 @@
 					</div>
 					<div class="users-list" v-if="filteredUsers.length">
 						<p class="user" v-for="info in infolist" :key="info.id || info.username">
-							<img v-if="info.avatarBase64" :src="info.avatarBase64" alt="avatar" class="avatar" />
+							<img :src="info.avatarBase64 || bisonAvatar" alt="avatar" class="avatar" />
 							<span>{{ info.username }}</span>
 							<AppButton variant="secondary">Add</AppButton>
 						</p>

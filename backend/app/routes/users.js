@@ -29,8 +29,8 @@ export default async function userRoutes(fastify, opts) {
     return reply.code(200).send({
         id: user.id,
         username: user.username,
-        status: true,
-        avatarBase64: true
+        status: user.status,
+        avatarBase64: user.avatarBase64
       })
   })
 
