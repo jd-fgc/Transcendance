@@ -57,14 +57,10 @@ Ca peut être facile si on a utilisé des unités relatives, des conteneurs flex
 - tous les comptes que j'avais supprimé sont de nouveau présent quand je suis retournée sur ce pc, normalement j'avais plus tous ces comptes.
 - les erreurs de mdp etc sont pas précises du tout
 
-FriendsManager :
-Séparer en 2 la fenetre ?
+
 ajouter un ami :
 - faire fonctionner le bouton Add
 
 demandes d'amis :
-- faire fonctionner bouton Request : meme taille de pop up par dessus mais faire pas celui du dessous par contre
-- msg vous n'avez aucune demande d'amis
-- ou le profil avec accepter ou refuser
-
-enlever son propre pseudo de la liste
+- faire fonctionner bouton Request : meme taille de pop up par dessus
+- soit msg vous n'avez aucune demande d'amis soit le profil avec accepter ou refuser

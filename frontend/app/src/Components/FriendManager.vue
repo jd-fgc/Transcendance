@@ -3,12 +3,15 @@
 	import { userFriends } from '../Stores/friends';
 	import AppButton from './AppButton.vue';
 	import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
+	import { UserName } from '../Stores/Username.js';
 
 	const emit = defineEmits(['close'])
 	const userFriendsStore = userFriends()
 	const _friend = ref('')
 	const errorMsg = ref('')
 	const infolist = ref([])
+	const UserNameStore = UserName()
+	const sentRequests = ref([])
 
 	const filteredUsers = computed(() => {
 		const list = Array.isArray(userFriendsStore.all_users) ? userFriendsStore.all_users : []
@@ -43,6 +46,16 @@
 	watch(filteredUsers, (newUsers) => {
 		loadUsersInfo(newUsers)
 	}, {immediate: true})
+
+	function handleAddFriend(receivedId) {
+		try {
+			userFriendsStore.addFriend(receivedId)
+		} catch (error) {
+			errorMsg.value = error.message
+			return
+		}
+		sentRequests.value.push(receivedId)
+	}
 </script>
 
 <template>
@@ -55,10 +68,12 @@
 						<AppButton variant="secondary">Request</AppButton>
 					</div>
 					<div class="users-list" v-if="filteredUsers.length">
-						<p class="user" v-for="info in infolist" :key="info.id || info.username">
+						<p v-for="info in infolist" :key="info.id || info.username">
+						<div class="user" v-if="info.username != UserNameStore.name">
 							<img :src="info.avatarBase64 || bisonAvatar" alt="avatar" class="avatar" />
 							<span>{{ info.username }}</span>
-							<AppButton variant="secondary">Add</AppButton>
+							<AppButton :variant="sentRequests.includes(info.id) ? 'primary' : 'secondary'" :disabled="sentRequests.includes(info.id)" @click="handleAddFriend(info.id)">Add</AppButton>
+						</div>
 						</p>
 					</div>
 					<p v-else>No user found.</p>
