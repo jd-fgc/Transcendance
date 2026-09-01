@@ -53,14 +53,5 @@ Ca peut être facile si on a utilisé des unités relatives, des conteneurs flex
 - centrer les boutons parametres et avatar
 
 ## Problemes
-- quand j'ai relancé le serveur plus rien ne fonctionnait : sign in, sign up, etc. J'ai du faire `docker exec -it transcendence_backend npx prisma db push` puis `docker compose exec backend npx prisma db push` dans backend/app. Il faudrait ajouter `npx prisma db push` avant `npm run dev` dans le docker.
-- tous les comptes que j'avais supprimé sont de nouveau présent quand je suis retournée sur ce pc, normalement j'avais plus tous ces comptes.
-- les erreurs de mdp etc sont pas précises du tout
-
-
-ajouter un ami :
-- faire fonctionner le bouton Add
-
-demandes d'amis :
-- faire fonctionner bouton Request : meme taille de pop up par dessus
-- soit msg vous n'avez aucune demande d'amis soit le profil avec accepter ou refuser
+- les erreurs de mdp etc sont pas précises DU TOUUUUUUUUT
+- en ayant tout reset et delete tous les comptes, en créant un nouveau compte et en se connectant l'avatar c'etait le papillon alors que ca ne devrait pas

@@ -11,7 +11,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U transcendence_user -d transcendence_db"]
       interval: 5s
@@ -70,6 +70,9 @@ services:
     volumes:
       - "./frontend/app:/app"
       - ./game:/game
+
+volumes:
+  postgres_data:
 
 networks:
   transcendence_net:

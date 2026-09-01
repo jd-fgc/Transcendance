@@ -11,7 +11,7 @@
 	const errorMsg = ref('')
 	const infolist = ref([])
 	const UserNameStore = UserName()
-	const sentRequests = ref([])
+	const currentTab = ref('main')
 
 	const filteredUsers = computed(() => {
 		const list = Array.isArray(userFriendsStore.all_users) ? userFriendsStore.all_users : []
@@ -38,23 +38,61 @@
 	onMounted(async () => {
 		try {
 			await userFriendsStore.getAllUsers()
+			await userFriendsStore.checkRequests()
 		} catch (error) {
 			errorMsg.value = error.message
 		}
 	})
 
-	watch(filteredUsers, (newUsers) => {
-		loadUsersInfo(newUsers)
-	}, {immediate: true})
+	const activeList = computed(() => {
+		if (currentTab.value === 'main') {
+			return filteredUsers.value
+		}
+		return filteredRequests.value.map(req => req.sender).filter(Boolean)
+	})
 
-	function handleAddFriend(receivedId) {
+	watch(activeList, (newUsers) => {
+		loadUsersInfo(newUsers)
+		}, {immediate: true})
+
+
+	async function handleAddFriend(receivedId) {
 		try {
-			userFriendsStore.addFriend(receivedId)
+			await userFriendsStore.addFriend(receivedId)
 		} catch (error) {
 			errorMsg.value = error.message
 			return
 		}
-		sentRequests.value.push(receivedId)
+	}
+
+	const filteredRequests = computed(() => {
+		const listrequests = Array.isArray(userFriendsStore.my_requests) ? userFriendsStore.my_requests : []
+		const query = _friend.value.toLowerCase().trim()
+		if (!query) return listrequests
+		return listrequests.filter(req => req.sender && req.sender.username.toLowerCase().includes(query))
+	})
+
+	async function handleAcceptFriend(friendshipId) {
+		try {
+			await userFriendsStore.AcceptRequest(friendshipId)
+			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.id !== friendshipId)
+		} catch (error) {
+			errorMsg.value = error.message
+			}
+	}
+
+	async function handleDeleteFriend(friendshipId) {
+		try {
+			await userFriendsStore.DeleteFriend(friendshipId)
+			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.id !== friendshipId)
+		} catch (error) {
+			errorMsg.value = error.message
+			}
+	}
+
+	function getAvatarForUser(userId) {
+		const found = infolist.value.find(u => u.id === userId)
+		return found?.avatarBase64 || bisonAvatar
 	}
 </script>
 
@@ -63,21 +101,47 @@
 		<div class="modal-overlay" @click.self="emit('close')">
 			<div class="modal-content">
 				<div class="modal-body">
-					<div class="field">
-						<input id="search_friend" v-model="_friend" type="text" placeholder="Search for a friend">
-						<AppButton variant="secondary">Request</AppButton>
-					</div>
-					<div class="users-list" v-if="filteredUsers.length">
-						<p v-for="info in infolist" :key="info.id || info.username">
-						<div class="user" v-if="info.username != UserNameStore.name">
-							<img :src="info.avatarBase64 || bisonAvatar" alt="avatar" class="avatar" />
-							<span>{{ info.username }}</span>
-							<AppButton :variant="sentRequests.includes(info.id) ? 'primary' : 'secondary'" :disabled="sentRequests.includes(info.id)" @click="handleAddFriend(info.id)">Add</AppButton>
+					<div v-if="currentTab === 'main'">
+						<div class="field">
+							<input id="search_friend" v-model="_friend" type="text" placeholder="Search for a friend">
+							<AppButton variant="secondary" @click="currentTab='request'">Request</AppButton>
 						</div>
-						</p>
+						<div class="users-list" v-if="filteredUsers.length">
+							<template v-for="info in infolist" :key="info.id || info.username">
+							<div class="user" v-if="info.username != UserNameStore.name">
+								<img :src="info.avatarBase64 || bisonAvatar" alt="avatar" class="avatar" />
+								<span>{{ info.username }}</span>
+								<AppButton variant='secondary' @click="handleAddFriend(info.id)">Add</AppButton>
+							</div>
+						</template>
+						</div>
+						<p v-else>No user found.</p>
+						<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					</div>
-					<p v-else>No user found.</p>
-					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
+					<div v-else-if="currentTab === 'request'">
+						<div class="users-list" v-if="filteredRequests.length">
+							<template v-for="req in filteredRequests" :key="req.id">
+							<div class="user" v-if="req.sender && req.sender.username !== UserNameStore.name">
+								<img :src="getAvatarForUser(req.sender.id)" alt="avatar" class="avatar" />
+								<span>{{ req.sender.username }}</span>
+								<div class="acceptbuttons">
+									<AppButton variant="secondary" @click="handleAcceptFriend(req.id)">
+										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width: 1.25rem; height: 1.25rem;">
+											<path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+										</svg>
+									</AppButton>
+									<AppButton variant="secondary" @click="handleDeleteFriend(req.id)">
+										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width: 1.25rem; height: 1.25rem;">
+											<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+										</svg>
+									</AppButton>
+								</div>
+							</div>
+						</template>
+						</div>
+						<p v-else>No request found.</p>
+						<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -131,5 +195,4 @@
 		border-radius: 50%;
 		object-fit: cover;
 	}
-
 </style>
