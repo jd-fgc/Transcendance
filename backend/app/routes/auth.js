@@ -2,7 +2,9 @@ import prisma from '../lib/prisma.js'
 import bcrypt from 'bcrypt'
 import jwt from '@fastify/jwt'
 import qrcode from 'qrcode';
-import { authenticator } from 'otplib';
+import * as otplib from 'otplib';
+
+const authenticator = otplib.authenticator;
 
 
 export default async function authRoutes(fastify, opts) {
@@ -39,7 +41,7 @@ export default async function authRoutes(fastify, opts) {
       properties: {
         email: { type: 'string', format: 'email' },
         password: { type: 'string'},
-        code2FA: { type: 'string' }
+        code2fa: { type: 'string' }
       },
       additionalProperties: false
     }
@@ -48,10 +50,10 @@ export default async function authRoutes(fastify, opts) {
   const login42Schema = {
     body: {
       type: 'object',
-      required: ['email', 'password'],
+      required: ['code'],
       properties: {
         code: { type: 'string'},
-        code2FA: { type: 'string' }
+        code2fa: { type: 'string' }
       },
       additionalProperties: false
     }
@@ -97,11 +99,11 @@ export default async function authRoutes(fastify, opts) {
     // nouveau code !!!
     if (exist.isTwoFactorEnabled) {
       if (!code2fa) {
-        return reply.code(403).send({ error: "Code not found"})
+        return reply.code(403).send({ required2fa: true})
       }
 
       const isValidCode = authenticator.verify({
-        toke: code2fa,
+        token: code2fa,
         secret: exist.twoFactorSecret
       })
 
@@ -148,7 +150,7 @@ export default async function authRoutes(fastify, opts) {
 
       let exist = await prisma.user.findUnique({ where: { email: userData.email } });
       if (!exist) {
-        const fakepwd = bcrypt.hash("42_oauth" + Date.now(), 10)
+        const fakepwd = await bcrypt.hash("42_oauth" + Date.now(), 10)
       
         exist = await prisma.user.create({
           data: {
@@ -160,11 +162,11 @@ export default async function authRoutes(fastify, opts) {
 
       if (exist.isTwoFactorEnabled) {
         if (!code2fa) {
-          return reply.code(403).send({ error: "Code not found"})
+          return reply.code(403).send({ required2fa: true})
         }
 
         const isValidCode = authenticator.verify({
-          toke: code2fa,
+          token: code2fa,
           secret: exist.twoFactorSecret
         })
 
@@ -216,7 +218,7 @@ export default async function authRoutes(fastify, opts) {
       const verifToken = fastify.jwt.verify(refreshtoken)
       const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username}, { expiresIn: "15min"})
 
-      return reply.code(200).send(reply.code(200).send({ new_token }))
+      return reply.code(200).send({ new_token })
     } catch (err) {
       return reply.code(401).send({ error: "Refresh token expired or invalid"})
     }

@@ -7,6 +7,35 @@ const activeRooms = new Map();
 const connectedClients = new Set()
 
 export default async function gamesRoutes(fastify, opts) {
+
+    fastify.get('/api/games/history/:id', { preHandler : [fastify.authenticate]}, async (request, reply) => {
+        const userId = Number(request.params.id);
+
+        if (!Number.isInteger(userId)) {
+            return reply.code(400).send({ error: "Invalid ID" });
+        }
+        try {
+            const history = await prisma.game.findMany({
+                where: {
+                    OR: [
+                        { player1Id: userId },
+                        { player2Id: userId }
+                    ]
+                },
+                orderBy: {
+                    createdAt: 'desc'
+                },
+                include: {
+                    player1: { select: { username: true, avatarBase64: true } },
+                    player2: { select: { username: true, avatarBase64: true } }
+                }
+            })
+            return reply.send({ history: history });
+        } catch (error) {
+            return reply.status(500).send({ error: "Internal server error" });
+        }
+    })
+
     fastify.get('/ws/play', { websocket: true }, (connection, req) => {
 
         connectedClients.add(connection)

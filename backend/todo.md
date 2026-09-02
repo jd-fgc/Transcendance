@@ -1,4 +1,24 @@
-api publique, notif stat, personnalisation choix de map
+api publique, notif stat
+
+
+
+ROUTES POUR BLOQUER ET DEBLOQUER DES GENS ET CHANGEMENT DANS LE SCHEMA ( LISTE DE GENS BLOCK)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Routes
 🔐 Authentification (obligatoire) ✅
@@ -9,7 +29,7 @@ api publique, notif stat, personnalisation choix de map
     GET     /api/auth/me	    Récupérer les infos de l'utilisateur connecté ✅
 
 
-👤 Utilisateurs & Profil (obligatoire) 🚧
+👤 Utilisateurs & Profil (obligatoire)  ✅
     Méthode	Route	                Description ✅
     GET	    /api/users	            Liste des utilisateurs ✅
     GET	    /api/users/:id	        Profil d'un utilisateur précis ✅
@@ -35,8 +55,8 @@ api publique, notif stat, personnalisation choix de map
     WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel ✅
 
 
-🎮 Jeu / Game (si module Gaming) 🚧
-    GET	    /api/games/history	Historique des parties d'un user 🚧
+🎮 Jeu / Game (si module Gaming)  ✅
+    GET	    /api/games/history	Historique des parties d'un user  ✅
     WS	    /ws/game/:id	Connexion WebSocket pour jouer en temps réel ✅
 
 📊 Stats & Notifications (si modules concernés) 🚧
@@ -46,8 +66,8 @@ api publique, notif stat, personnalisation choix de map
     PUT	/api/notifications/:id/read	Marquer comme lue 🚧
 
 
-🔑 OAuth / 2FA (si modules concernés) 🚧
-    GET	    /api/auth/google	        Redirection vers OAuth 42 🚧
-    GET	    /api/auth/google/callback	Retour d'OAuth 42 🚧
+🔑 OAuth / 2FA (si modules concernés) ✅
+    GET	    /api/auth/google	        Redirection vers OAuth 42  ✅
+    GET	    /api/auth/google/callback	Retour d'OAuth 42  ✅
     POST	/api/auth/2fa/enable	    Activer le 2FA ✅
     POST	/api/auth/2fa/verify	    Vérifier le code 2FA ✅

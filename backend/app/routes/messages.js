@@ -4,33 +4,21 @@ const onlineUsers = new Map();
 
 export default async function messagesRoutes(fastify, opts) {
 
-    fastify.get('/api/games/history/:id', async (request, reply) => {
-        const userId = Number(request.params.id);
-
-        if (!Number.isInteger(userId)) {
-            return reply.code(400).send({ error: "Invalid ID" });
-        }
-        try {
-            const history = await prisma.game.findMany({
-                where: {
-                    OR: [
-                        { player1Id: userId },
-                        { player2Id: userId }
-                    ]
-                },
-                orderBy: {
-                    createdAt: 'desc'
-                },
-                include: {
-                    player1: { select: { username: true, avatarBase64: true } },
-                    player2: { select: { username: true, avatarBase64: true } }
-                }
-            })
-            return reply.send({ history: history });
-        } catch (error) {
-            return reply.status(500).send({ error: "Internal server error" });
-        }
-    })
+    const sendMessageSchema = {
+    body: {
+        type: 'object',
+        required: ['receiverId', 'content'],
+        properties: {
+            receiverId: { type: 'integer' },
+            content: { 
+                type: 'string', 
+                minLength: 1, 
+                maxLength: 500
+            }
+        },
+        additionalProperties: false
+    }
+}
 
     fastify.get("/:id", { preHandler : [fastify.authenticate]} , async (request, reply) => {
         const userId = request.user.id
@@ -64,19 +52,10 @@ export default async function messagesRoutes(fastify, opts) {
         }
     })
 
-    fastify.post("/", { preHandler: [fastify.authenticate]}, async (request, reply) => {
+    fastify.post("/", { schema: sendMessageSchema, preHandler: [fastify.authenticate]}, async (request, reply) => {
         const userId = request.user.id
-        const receiverId = Number(request.body.receiverId)
+        const receiverId = request.body.receiverId
         const content = request.body.content
-
-        if (!Number.isInteger(receiverId) || userId == receiverId) {
-            return reply.code(400).send({ error: "Invalid ID" })
-        }
-
-        if (!content) {
-            return reply.code(400).send({ error: "Invalid content"})
-        }
-
         try {
             const receiver = await prisma.user.findUnique({where : { id: Number(receiverId)}})
 
@@ -228,7 +207,7 @@ export default async function messagesRoutes(fastify, opts) {
                             connection.send(JSON.stringify({ type: 'ERROR', message: "Unauthorized" }));
                             return;
                         }
-                        await prisma.message.create({
+                        const savedMessage = await prisma.message.create({
                             data: {
                                 senderId: userId,
                                 receiverId: receiverId,

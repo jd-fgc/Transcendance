@@ -52,7 +52,8 @@ model User {
   matchPlayer2        Game[]           @relation("MatchPlayer2")
   matchWon            Game[]           @relation("MatchWinner")
 
-
+  blockedUsers        User[]           @relation("UsersBlocks")
+  blockedBy           User[]           @relation("UsersBlocks")
 
   createdAt           DateTime         @default(now())
 }
