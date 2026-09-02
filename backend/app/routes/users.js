@@ -99,7 +99,6 @@ export default async function userRoutes(fastify, opts) {
         id: id
       });
     } catch (error) {
-        console.error("Erreur lors de la suppression :", err)
         return reply.code(500).send({ error: err.message })
     }
   })

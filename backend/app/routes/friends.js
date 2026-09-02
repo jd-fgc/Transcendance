@@ -46,7 +46,7 @@ export default async function friendsRoutes(fastify, opts) {
         const receiverId = Number(request.params.id)
 
         if (!Number.isInteger(receiverId)) {
-            return reply.code(400).send({ error: "Id invalide" })
+            return reply.code(400).send({ error: "Invalid ID" })
         }
         if (receiverId == userId) {
             return reply.code(400).send({ error: "Cannot add me" })
@@ -85,7 +85,7 @@ export default async function friendsRoutes(fastify, opts) {
         const friendshipId = Number(request.params.id)
 
         if (!Number.isInteger(friendshipId)) {
-            return reply.code(400).send({ error: "Id invalide" })
+            return reply.code(400).send({ error: "Invalid ID" })
         }
 
         try {
@@ -158,7 +158,7 @@ export default async function friendsRoutes(fastify, opts) {
             }
 
             if (friendship.receiverId !== userId) {
-                return reply.code(403).send({ error: "Non Not authorized" })
+                return reply.code(403).send({ error: "Not authorized" })
             }
 
             if (friendship.status !== "PENDING") {
@@ -173,7 +173,7 @@ export default async function friendsRoutes(fastify, opts) {
                     status: "ACCEPTED"
                 }
             })
-            return reply.code(200).send({ message: "Demande acceptée", friendship: updated })
+            return reply.code(200).send({ message: "request accepted", friendship: updated })
         } catch (err) {
             return reply.code(500).send({ error: "Internal Server Error"})
         }

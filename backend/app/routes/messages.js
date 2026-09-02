@@ -28,7 +28,7 @@ export default async function messagesRoutes(fastify, opts) {
             })
             return reply.send({ history: history });
         } catch (error) {
-            return reply.status(500).send({ error: "Erreur Internal server error" });
+            return reply.status(500).send({ error: "Internal server error" });
         }
     })
 
