@@ -31,7 +31,6 @@
 		<div class="main-buttons">
 			<AppButton variant="secondary" @click="currentTab='audio'">Audio</AppButton>
 			<AppButton variant="secondary" @click="toggleFullscreen">Fullscreen</AppButton>
-			<AppButton variant="secondary">Keybinding</AppButton>
 			<AppButton variant="secondary" @click="currentTab='credits'">Credits</AppButton>
 			<AppButton variant="secondary" @click="emit('close')">Back</AppButton>
 		</div>

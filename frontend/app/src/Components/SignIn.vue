@@ -3,14 +3,16 @@
 	import AppButton from './AppButton.vue'
 	import { useTokenStore } from '../Stores/token.js'
 	import SignUp from './SignUp.vue'
+	import { UserName } from '../Stores/Username.js'
+	import User from './User.vue'
 
 	const emit = defineEmits(['close'])
-
 	const showModalUp = ref(false)
 	const email = ref('')
 	const password = ref('')
 	const errorMsg = ref('')
 	const TokenStore = useTokenStore()
+	const userStore = UserName()
 
 	async function fetchLogin() {
 		errorMsg.value = ''
@@ -33,10 +35,10 @@
 			}
 			TokenStore.connect(data)
 			emit('close')
-			window.location.reload()
 		} catch (err) {
 			errorMsg.value = err.message
 		}
+		await userStore.getUsername()
 	}
 </script>
 

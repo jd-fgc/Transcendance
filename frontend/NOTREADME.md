@@ -7,7 +7,6 @@ Chat :
 - puis pouvoir communiquer en même temps avec d'autres users
 
 Settings :
-- faire le menu de keybinding
 - pas mal de pb avec la responsivité sur les settings
 
 Pause :
