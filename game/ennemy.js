@@ -1,6 +1,6 @@
 import {ctx, canvas, size_x, size_y, getMoveData, getAttackPhase, startDash,
     getHitboxPosition, checkCollision
-} from "/game_local.js"
+} from "./game_local.js"
 
 export
 class AI {
@@ -29,7 +29,7 @@ class AI {
         this.stunTimer = 0
         this.isBlocking = false
         this.shields = 3
-        this.isGuardBroken = false 
+        this.isGuardBroken = false
         this.currentFrame = 0
         this.frameTimer = 0
         this.name = ""
@@ -125,7 +125,7 @@ function block(ai_player) {
         ai_player.right = true
     } else {
         ai_player.right = false
-        ai_player.left = true 
+        ai_player.left = true
     }
 }
 

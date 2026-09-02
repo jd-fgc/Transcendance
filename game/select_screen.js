@@ -1,10 +1,17 @@
-import { canvas, ctx } from "./game_local.js"
+const images = import.meta.glob('./data/Assets/*/*_select_screen.png', {
+    eager: true,
+    import: 'default'
+})
 
 class Icon {
-    constructor(name, img) {
+    constructor(name, imgPath) {
         this.name = name
         this.img = new Image()
-        this.img.src = img
+        if (imgPath) {
+            this.img.src = imgPath
+        } else {
+            console.error(`Image introuvable pour le personnage : ${name}`)
+        }
         this.x = 0
         this.y = 0
         this.selected = false
@@ -17,19 +24,24 @@ class Icon {
     }
 }
 
-export
-let Icons = []
-
+export let Icons = []
 
 function set_icons(characters) {
     let Icons = []
     for (let i = 0; i < characters.length; i++) {
-        Icons.push(new Icon(characters[i], "data/Assets/" + characters[i] + "/" + characters[i] + "_select_screen.png"))
+        const charName = characters[i]
+
+        const matchKey = Object.keys(images).find(path =>
+            path.includes(`/${charName}/${charName}_select_screen.png`)
+        )
+        const imgUrl = matchKey ? images[matchKey] : null
+
+        Icons.push(new Icon(charName, imgUrl))
     }
     return Icons
 }
 
-function draw_icons(Icons) {
+function draw_icons(Icons, canvas, ctx) {
     let posx = 200
     let posy = 10
     let space = 1.5
@@ -57,11 +69,16 @@ function draw_icons(Icons) {
 }
 
 export
-function select_screen(characters) {
+function select_screen(characters, canvas, ctx) {
     if (Icons.length == 0) {
         Icons = set_icons(characters)
     }
     ctx.fillStyle = "gray"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    draw_icons(Icons)
+    draw_icons(Icons, canvas, ctx)
+}
+
+export
+function reset_icons() {
+    Icons = []
 }
