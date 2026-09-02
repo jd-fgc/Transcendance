@@ -6,16 +6,9 @@ Chat :
 - pouvoir écrire et que ca affiche dedans
 - puis pouvoir communiquer en même temps avec d'autres users
 
-Settings :
-- pas mal de pb avec la responsivité sur les settings
-
 Pause :
 - le 'settings' pour retourner aux settings ramene au 'menu' ou 'pause', ensuite il faut recliquer sur settings
 - si je suis dans le menu et que jappuie sur settings, dans que jai la souris dessus le bouton ne devient pas le bouton des credits, des que ma souris s'enleve il change
-
-Sign in :
-- forgot password
-
 
 # TO DO :
 ## Système d'amis et chat :

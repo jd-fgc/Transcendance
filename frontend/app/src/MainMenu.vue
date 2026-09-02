@@ -4,7 +4,7 @@
 	defineProps({
 		isLoggedIn: { type: Boolean, required: true }
 	})
-	import { ref, onMounted, onUnmounted } from 'vue'
+	import { ref, onMounted } from 'vue'
 	import AppButton from './Components/AppButton.vue'
 	import SignIn from './Components/SignIn.vue'
 	import Chat from './Components/Chat.vue'
@@ -12,7 +12,6 @@
 	import { useTokenStore } from './Stores/token.js'
 	import { userPlace } from './Stores/UserPlace.js'
 	import { userAvatar } from './Stores/avatar.js'
-	import PauseMenu from './Components/PauseMenu.vue'
 	import Settings from './Settings.vue'
 
 	const showChat = ref(false)
@@ -21,22 +20,10 @@
 	const TokenStore = useTokenStore()
 	const CurrentPlace = userPlace()
 	const avatarStore = userAvatar()
-	const showModalPause = ref(false)
 	const showSettings = ref(false)
-
-	const handleKeyDown= (event) => {
-		if (event.key === "Escape") {
-			showModalPause.value = !showModalPause.value
-		}
-	}
 
 	onMounted(() => {
 		avatarStore.getAvatar()
-		window.addEventListener('keydown', handleKeyDown)
-	})
-
-	onUnmounted(() => {
-		window.removeEventListener('keydown', handleKeyDown)
 	})
 </script>
 
@@ -81,8 +68,6 @@
 			<SignIn v-if="showModalIn" @close="showModalIn = false"></SignIn>
 		</div>
 	</div>
-
-	<PauseMenu v-if="showModalPause" @close="showModalPause = false"/>
 
 </template>
 
