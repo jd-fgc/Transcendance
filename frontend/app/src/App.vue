@@ -41,6 +41,6 @@ export default {
 	<Game v-else-if="currentPlace === 'GameTraining'" :isLoggedIn="isLoggedIn"/>
 	<Game v-else-if="currentPlace === 'GameLocal'" :isLoggedIn="isLoggedIn"/>
 	<Game v-else-if="currentPlace === 'GameArcade'" :isLoggedIn="isLoggedIn"/>
-	<!-- <Game v-else-if="currentPlace === 'GameOnline'" :isLoggedIn="isLoggedIn"/> -->
+	<Game v-else-if="currentPlace === 'GameOnline'" :isLoggedIn="isLoggedIn"/>
   </div>
 </template>

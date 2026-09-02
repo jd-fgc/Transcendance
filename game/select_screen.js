@@ -1,5 +1,3 @@
-import { canvas, ctx } from "./game_local.js"
-
 const images = import.meta.glob('./data/Assets/*/*_select_screen.png', {
     eager: true,
     import: 'default'
@@ -33,7 +31,6 @@ function set_icons(characters) {
     for (let i = 0; i < characters.length; i++) {
         const charName = characters[i]
 
-        // Retrouve le chemin associé dans les modules importés par Vite
         const matchKey = Object.keys(images).find(path =>
             path.includes(`/${charName}/${charName}_select_screen.png`)
         )
@@ -44,36 +41,7 @@ function set_icons(characters) {
     return Icons
 }
 
-// class Icon {
-//     constructor(name, img) {
-//         this.name = name
-//         this.img = new Image()
-//         this.img.src = img
-//         this.x = 0
-//         this.y = 0
-//         this.selected = false
-//     }
-
-//     is_mouse_on(mx, my) {
-//         return (mx >= this.x && mx <= this.x + 120
-//             && my >= this.y && my <= this.y + 120
-//         )
-//     }
-// }
-
-// export
-// let Icons = []
-
-
-// function set_icons(characters) {
-//     let Icons = []
-//     for (let i = 0; i < characters.length; i++) {
-//         Icons.push(new Icon(characters[i], new URL(`./data/Assets/${characters[i]}/${characters[i]}_select_screen.png`, import.meta.url).href))
-//     }
-//     return Icons
-// }
-
-function draw_icons(Icons) {
+function draw_icons(Icons, canvas, ctx) {
     let posx = 200
     let posy = 10
     let space = 1.5
@@ -101,11 +69,16 @@ function draw_icons(Icons) {
 }
 
 export
-function select_screen(characters) {
+function select_screen(characters, canvas, ctx) {
     if (Icons.length == 0) {
         Icons = set_icons(characters)
     }
     ctx.fillStyle = "gray"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    draw_icons(Icons)
+    draw_icons(Icons, canvas, ctx)
+}
+
+export
+function reset_icons() {
+    Icons = []
 }
