@@ -20,12 +20,6 @@ Sign in :
 
 # TO DO :
 ## Système d'amis et chat :
-- récupérer les infos et les avatars de tlm :
-  - une route dédiée sur le backend renvoie un tableau d'objets. Chaque objet contient les infos requises
-  - un store pinia qui fait, au chargement de la page, la requete fetch et conserve la liste complète. Les composants Vue n'ont plus qu'à boucler dessus ``v-for="friend in friendsStore.friends"``
-- gérer l'état en ligne/hors ligne en temps réel :
-  - soit de la meme manière qu'avant : refaire une requête fetch tous les X secondes
-  - soit par websockets (mieux) : serveur émet des événements dès qu'un ami se connecte ou se déconnecte. Le store pinia écoute ces événements et met à jour le statut immédiatement.
 - gérer les chats personnels avec un ami :
   - dans le store un composant parent du genre isChatOpen = ref(false) ou activeChatUser = ref(null)
   - au click sur un ami : déclencher une fonction openChat(friend) qui passe activeChatUser.value = friend (pour stocker l'ami selectionné)
@@ -50,9 +44,6 @@ Ca peut être facile si on a utilisé des unités relatives, des conteneurs flex
 
 ## Problemes
 - les erreurs sont pas précises DU TOUUUUUUUUT
-- pb avec l'avatar, si null mettre bisonAvatar !!
-- pb avec l'username == à récuperer ailleurs (pas dans le local storage)
-Utiliser la route /me??????
 
 La liste d'amis :
 - mettre taille fixe peu importe la taille des pseudos, si pseudo trop grands '...' ? ou on ecrit en dessous

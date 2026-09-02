@@ -15,7 +15,7 @@
 	})
 	const emit = defineEmits(['close'])
 	const UserNameStore = UserName()
-	const name = UserNameStore.getUsername()
+	const name = UserNameStore.name
 	const showParameters = ref(false)
 	const avatarStore = userAvatar()
 	const showPutImage = ref(false)
@@ -29,6 +29,7 @@
 	onMounted(async() => {
 		avatarStore.getAvatar()
 		try {
+			await UserNameStore.getUsername()
 			await userFriendsStore.getAllFriends()
 			await userFriendsStore.checkRequests()
 		} catch (error) {

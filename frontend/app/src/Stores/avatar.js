@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
 import { useTokenStore } from './token';
+import { userFriends } from './friends';
 
 function getUserIdFromStorage() {
 	const token = localStorage.getItem('user_token') || sessionStorage.getItem('user_token')
@@ -50,42 +51,19 @@ export const userAvatar = defineStore('useravatar', {
 		},
 		async getAvatar() {
 			const TokenStore = useTokenStore()
-			const token = TokenStore.token
-
-			if (!token) {
-				this.resetAvatar()
-				return bisonAvatar
-			}
-
-			const userID = (await TokenStore.extractID()) || getUserIdFromStorage()
-			if (userID) {
-				const saveAvatar = localStorage.getItem(`user_avatar_${userID}`)
-				if (saveAvatar) {
-					this.avatar = saveAvatar
-					return saveAvatar
-				}
-			}
-
 			try {
-				const base64Url = token.split('.')[1]
-				const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
-				const jsonPayload = decodeURIComponent(
-					atob(base64)
-						.split('')
-						.map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-						.join('')
-				)
-				const payloadData = JSON.parse(jsonPayload)
-
-				if (payloadData.avatar) {
-					await this.setAvatar(payloadData.avatar)
-					return payloadData.avatar
-				}
-			} catch (error) {
-				console.error("Token decode error", error)
+				const userID = await TokenStore.extractID()
+				if (userID) {
+					const userFriendsStore = userFriends()
+					const userinfo = await userFriendsStore.getInfoUser(userID)
+					if (userinfo && userinfo.avatarBase64) {
+						this.avatar = userinfo.avatarBase64
+						return userinfo.avatarBase64}
+			}} catch (error) {
+				console.error("Avatar error")
 			}
-
-			return this.avatar
+			this.avatar = bisonAvatar
+			return bisonAvatar
 		},
 		async fetchAvatarImage(file) {
 			const TokenStore = useTokenStore()
@@ -131,7 +109,7 @@ export const userAvatar = defineStore('useravatar', {
 				const data = await r.json()
 
 				console.log('Avatar updated !', data.avatar)
-				await this.setAvatar(data.avatar)
+				await this.getAvatar
 				return data.avatar
 			} catch (error) {
 				console.error('Error', error.message)
