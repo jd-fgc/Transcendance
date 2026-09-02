@@ -1,41 +1,27 @@
 import { defineStore } from 'pinia';
 import { useTokenStore } from '../Stores/token.js'
+import { userFriends } from './friends.js';
 
 export const UserName = defineStore('username', {
 	state: () => ({
 		name: localStorage.getItem('username') || 'Guest00',
 	}),
 	actions: {
-		getUsername() {
-			if (this.name && this.name !== 'Guest00') {
-				return this.name
-			}
-
+		async getUsername() {
 			const TokenStore = useTokenStore()
-			const token = TokenStore.token
-			if (!token) return this.name
 			try {
-				const base64Url = token.split('.')[1]
-				const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
-				const jsonPayload = decodeURIComponent(
-					atob(base64)
-					.split('')
-					.map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-					.join('')
-				)
-				const payloadData = JSON.parse(jsonPayload)
-
-				const extractedName = payloadData.username || this.name
-
-				if (payloadData.username) {
-					this.setName(payloadData.username)
-				}
-
-				return extractedName
-			} catch (error) {
-				console.error("Token decode error", error)
-				return this.name
+				const userID = await TokenStore.extractID()
+				if (userID) {
+					const userFriendsStore = userFriends()
+					const userinfo = await userFriendsStore.getInfoUser(userID)
+					if (userinfo && userinfo.username) {
+						this.name = userinfo.username
+						this.setName(userinfo.username)
+						return userinfo.username}
+			}} catch (error) {
+				console.error("name error")
 			}
+			return this.name
 		},
 		setName(new_name) {
 			this.name = new_name

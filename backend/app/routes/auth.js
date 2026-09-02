@@ -214,9 +214,9 @@ export default async function authRoutes(fastify, opts) {
 
     try {
       const verifToken = fastify.jwt.verify(refreshtoken)
-      const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username, role: verifToken.role }, { expiresIn: "15min"})
+      const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username}, { expiresIn: "15min"})
 
-      return reply.code(200).send({ new_token })
+      return reply.code(200).send(reply.code(200).send({ new_token }))
     } catch (err) {
       return reply.code(401).send({ error: "Refresh token expired or invalid"})
     }

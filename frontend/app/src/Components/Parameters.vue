@@ -51,14 +51,17 @@
 
 	.modal-content {
 		background-color: #e7e7e7;
-		width: calc(100vw - 850px);
-		max-width: 15vw;
-		text-align: center;
-		padding: calc(100vh - 850px);
+		min-width: 10%;
+		max-width: 20%;
+		min-height: 10vh;
+		padding: 50px;
 		border-radius: 7px;
+		overflow: hidden;
 	}
 
 	.field {
+		align-items: center;
+		justify-content: center;
 		display: grid;
 		gap: 15px;
 	}

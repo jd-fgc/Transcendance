@@ -4,12 +4,15 @@
 	import { useTokenStore } from '../Stores/token.js'
 	import { userPlace } from '../Stores/UserPlace.js'
 
+	defineProps({
+		title: { type: String, required: true }
+		})
 	const emit = defineEmits(['close'])
 	const TokenStore = useTokenStore()
 	const errorMsg = ref('')
 	const CurrentPlace = userPlace()
 
-	async function handleDeleteAccount() {
+	async function handleAction() {
 		errorMsg.value = ''
 		try {
 			await TokenStore.deleteAccount()
@@ -29,7 +32,7 @@
 				<p>Are you sure ?</p>
 				<div class="modal-body">
 					<div class="field">
-						<AppButton variant="secondary" @click="handleDeleteAccount()">Yes</AppButton>
+						<AppButton variant="secondary" @click="handleAction()">Yes</AppButton>
 						<AppButton variant="secondary" @click="emit('close')">Non</AppButton>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
