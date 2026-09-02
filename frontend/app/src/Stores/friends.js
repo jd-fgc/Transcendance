@@ -5,7 +5,8 @@ export const userFriends = defineStore( 'userFriends', {
 	state: () => ({
 		all_users: [],
 		all_infos: [],
-		my_requests: []
+		my_requests: [],
+		all_friends: []
 	}),
 	actions: {
 		async getAllUsers() {
@@ -166,6 +167,37 @@ export const userFriends = defineStore( 'userFriends', {
 				console.error("Server Error :", errorData)
 				throw new Error(errorData.message || `Server Error (${r.status}) : can't accept this request`)
 			}
+		},
+		async getAllFriends() {
+			const TokenStore = useTokenStore()
+			const baseURL = import.meta.env.VITE_API_URL.replace(/\/+$/, '')
+			const url = `${baseURL}/api/friends/`
+			const options = {
+				method: 'GET',
+				headers: { 'Authorization': `Bearer ${TokenStore.token}` }
+			}
+
+			let r = await fetch(url, options)
+			if (r.status === 401)
+			{
+				console.log("Error 401 : Invalid token")
+				const newToken = await TokenStore.fetchRefreshToken()
+				if (newToken) {
+					options.headers['Authorization'] = `Bearer ${newToken}`
+					r = await fetch(url, options)
+				} else {
+					await TokenStore.logout()
+					return []
+				}
+			}
+			if (!r.ok) {
+				const errorData = await r.json().catch(() => ({}))
+				console.error("Server Error :", errorData)
+				throw new Error(errorData.message || `Server Error (${r.status}) : can't get all friends`)
+			}
+			const data = await r.json()
+			this.all_friends = data
+			return data
 		}
 	}
 })

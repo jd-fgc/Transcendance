@@ -119,7 +119,7 @@
 <style scoped>
 
 	.modal-overlay {
-		position: fixed;
+		position: absolute;
 		inset: 0;
 		background-color: black;
 		display: flex;
@@ -132,7 +132,7 @@
 		text-align: center;
 		height: 100vh;
 		border-radius: 7px;
-		overflow: hidden;
+		overflow: auto;
 	}
 
 /* MAIN */

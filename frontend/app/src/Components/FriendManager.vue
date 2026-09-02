@@ -13,11 +13,35 @@
 	const UserNameStore = UserName()
 	const currentTab = ref('main')
 
+	const FriendsIDandNames = computed (() => {
+		const friends = Array.isArray(userFriendsStore.all_friends) ? userFriendsStore.all_friends : []
+		const idsAndnames = new Set()
+
+		friends.forEach(f => {
+			if (f.sender?.id) idsAndnames.add(f.sender.id)
+			if (f.sender?.username) idsAndnames.add(f.sender.username)
+			if (f.receiver?.id) idsAndnames.add(f.receiver.id)
+			if (f.receiver?.username) idsAndnames.add(f.receiver.username)
+			if (f.id) idsAndnames.add(f.id)
+			if (f.username) idsAndnames.add(f.username)
+		})
+		return idsAndnames
+	})
+
 	const filteredUsers = computed(() => {
 		const list = Array.isArray(userFriendsStore.all_users) ? userFriendsStore.all_users : []
 		const query = _friend.value.toLowerCase().trim()
-		if (!query) return list
-		return list.filter(u => u.username.toLowerCase().includes(query))
+		const knowFriends = FriendsIDandNames.value
+
+		return list.filter(u => {
+			if (u.username === UserNameStore.name || (UserNameStore.id && u.id ===UserNameStore.id)) {
+				return false };
+			if (knowFriends.has(u.id) || knowFriends.has(u.username)) {
+				return false };
+			if (query && !u.username.toLowerCase().includes(query)) {
+				return false };
+			return true
+		})
 	})
 
 	async function loadUsersInfo(users) {
@@ -38,6 +62,7 @@
 	onMounted(async () => {
 		try {
 			await userFriendsStore.getAllUsers()
+			await userFriendsStore.getAllFriends()
 			await userFriendsStore.checkRequests()
 		} catch (error) {
 			errorMsg.value = error.message
@@ -59,6 +84,7 @@
 	async function handleAddFriend(receivedId) {
 		try {
 			await userFriendsStore.addFriend(receivedId)
+			infolist.value = infolist.value.filter(u => u.id !== receivedId)
 		} catch (error) {
 			errorMsg.value = error.message
 			return
@@ -76,6 +102,7 @@
 		try {
 			await userFriendsStore.AcceptRequest(friendshipId)
 			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.id !== friendshipId)
+			await userFriendsStore.getAllFriends()
 		} catch (error) {
 			errorMsg.value = error.message
 			}
@@ -85,6 +112,7 @@
 		try {
 			await userFriendsStore.DeleteFriend(friendshipId)
 			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.id !== friendshipId)
+			await userFriendsStore.getAllFriends()
 		} catch (error) {
 			errorMsg.value = error.message
 			}

@@ -135,7 +135,7 @@
 	}
 
 	.sign {
-		position: absolute;
+		position: fixed;
 		top: 15px;
 		right: 15px;
 		display: flex;
@@ -146,7 +146,7 @@
 /* <!-- CHAT --> */
 
 	.chat {
-		position: absolute;
+		position: fixed;
 		bottom: 15px;
 		right: 15px;
 	}

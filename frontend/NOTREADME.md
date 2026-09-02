@@ -55,3 +55,13 @@ Ca peut être facile si on a utilisé des unités relatives, des conteneurs flex
 ## Problemes
 - les erreurs de mdp etc sont pas précises DU TOUUUUUUUUT
 - en ayant tout reset et delete tous les comptes, en créant un nouveau compte et en se connectant l'avatar c'etait le papillon alors que ca ne devrait pas
+- si je viens de créer un compte c@sfr.fr et que direct apres je me connecte avec a@sfr.fr, c'est sur le compte de a que j'atteris MAIS avec le pseudo de C, je peux ajouter A en ami, etc. Je suis sur A mais avec l'interface de C. Ca affiche peut etre seulement le pseudo de C au lieu du A, mais du coup dans les demandes d'amis ca m'affiche que je peux ajouter A car j'enleve l'affichage de l'ami qui a le meme pseudo que moi
+
+La liste d'amis est en place :
+- tester la liste d'amis avec pleinnnnnn d'amis
+- mettre la suppression d'amis quand on clique sur la poubelle
+- mettre taille fixe peu importe la taille des pseudos, si pseudo trop grands '...' ? ou on ecrit en dessous
+
+- l'ami s'affiche seulement dans un cas, je crois  seulement dans celui qui accepte la demande --> TEST : c demande b, b accepte, il a en ami c. Mais c n'a pas en ami b.
+
+coder d'abord la suppression de l'ami pour que ce soit plus simple

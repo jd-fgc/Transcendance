@@ -2,10 +2,13 @@
 	import AppButton from './AppButton.vue'
 	import { UserName } from '../Stores/Username.js'
 	import Parameters from './Parameters.vue'
-	import { ref, onMounted } from 'vue'
+	import { ref, onMounted, computed, watch } from 'vue'
 	import { userAvatar } from '../Stores/avatar.js'
 	import PutImage from './PutImage.vue'
 	import FriendManager from './FriendManager.vue'
+	import { userFriends } from '../Stores/friends.js'
+	import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
+
 
 	defineProps({
 	title: { type: String, required: true }
@@ -17,10 +20,86 @@
 	const avatarStore = userAvatar()
 	const showPutImage = ref(false)
 	const showFriendManager = ref(false)
+	const userFriendsStore = userFriends()
+	const errorMsg = ref('')
+	const _friend = ref('')
+	const infolist = ref([])
 
-	onMounted(() => {
+	onMounted(async() => {
 		avatarStore.getAvatar()
+		try {
+			await userFriendsStore.getAllFriends()
+			await userFriendsStore.checkRequests()
+		} catch (error) {
+			errorMsg.value = error.message
+		}
 	})
+
+	const RequestIDandNames = computed (() => {
+		const requester = Array.isArray(userFriendsStore.my_requests) ? userFriendsStore.my_requests : []
+		const idsAndnames = new Set()
+
+		requester.forEach(f => {
+			if (f.id) idsAndnames.add(f.id)
+			if (f.username) idsAndnames.add(f.username)
+			if (f.sender?.id) idsAndnames.add(f.sender.id)
+			if (f.sender?.username) idsAndnames.add(f.sender.username)
+			if (f.receiver?.id) idsAndnames.add(f.receiver.id)
+			if (f.receiver?.username) idsAndnames.add(f.receiver.username)
+		})
+		return idsAndnames
+	})
+
+	function getFriendUser(req) {
+		if (!req) return null
+		if (req.sender && req.sender.username !== UserNameStore.name) {
+			return req.sender
+		}
+		if (req.receiver && req.receiver.username !== UserNameStore.name) {
+			return req.receiver
+		}
+		return req.username !== UserNameStore.name ? req : null
+	}
+
+	const filteredFriends = computed(() => {
+		const list = Array.isArray(userFriendsStore.all_friends) ? userFriendsStore.all_friends : []
+		const query = _friend.value.toLowerCase().trim()
+		const knowRequest = RequestIDandNames.value
+
+		return list.filter(req => {
+			const friend = getFriendUser(req)
+			if (!friend) return false
+			if (knowRequest.has(friend.id) || knowRequest.has(friend.username)) return false
+			return true
+		})
+	})
+
+	watch(filteredFriends, (newUsers) => {
+		loadUsersInfo(newUsers)
+		}, {immediate: true})
+
+	async function loadUsersInfo(friends) {
+		if (!Array.isArray(friends) || friends.length === 0) {
+			infolist.value = []
+			return
+		}
+		try {
+			const r = await Promise.all(
+				friends.map(item => {
+					const friendObj = getFriendUser(item)
+					return friendObj?.id ? userFriendsStore.getInfoUser(friendObj.id) : null
+				})
+			)
+			infolist.value = r.filter(Boolean)
+		} catch (error) {
+			errorMsg.value = error.message
+		}
+	}
+
+	function getAvatarForUser(userId) {
+		const found = infolist.value.find(u => u.id === userId)
+		return found?.avatarBase64 || bisonAvatar
+	}
 </script>
 
 <template>
@@ -53,7 +132,28 @@
 						<h2>Friends</h2>
 					</div>
 					<div class="field-body">
-
+						<div class="friends-list" v-if="filteredFriends.length">
+							<template v-for="req in filteredFriends" :key="req.id">
+								<div class="friend" v-if="getFriendUser(req)">
+									<img :src="getAvatarForUser(getFriendUser(req).id)" alt="avatar" class="avatar" />
+									<span>{{ getFriendUser(req).username }}</span>
+									<div class="chat-button">
+										<AppButton variant="secondary">
+											<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width: 1.25rem; height: 1.25rem;">
+												<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+											</svg>
+										</AppButton>
+										<AppButton variant="secondary">
+											<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width: 1.25rem; height: 1.25rem;">
+												<path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m6 4.125 2.25 2.25m0 0 2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
+											</svg>
+										</AppButton>
+									</div>
+								</div>
+							</template>
+						</div>
+						<p v-else>You don't have friends.</p>
+						<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					</div>
 				</div>
 			</div>
@@ -70,6 +170,7 @@
 		display: flex;
 		justify-content: right;
 		align-items: top;
+		z-index: 1000;
 	}
 
 	.modal-content {
@@ -77,7 +178,7 @@
 		min-width: 10%;
 		max-width: 20%;
 		min-height: 35vh;
-		padding: 100px;
+		padding: 60px;
 		border-radius: 7px;
 		overflow: hidden;
 	}
@@ -87,7 +188,7 @@
 		flex-direction: column;
 		font-size: 33px;
 		align-items: center;
-		margin-top: -40px;
+		margin-top: -30px;
 	}
 
 	.field-buttons {
@@ -133,5 +234,35 @@
 
 	.field-buttons{
 		gap: 15px;
+	}
+
+	.field-body {
+		display: flex;
+		justify-content: center;
+		margin-bottom: 15px;
+		gap: 30px;
+	}
+
+	.friends-list {
+		max-height: 200px;
+		overflow-y: auto;
+	}
+
+	.friend {
+		background-color: hsl(0, 0%, 80%);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 65px;
+		padding: 6px;
+		margin-bottom: 5px;
+		border-radius: 4px;
+	}
+
+	.avatar {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		object-fit: cover;
 	}
 </style>
