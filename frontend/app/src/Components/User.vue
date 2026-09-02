@@ -69,7 +69,7 @@
 		return list.filter(req => {
 			const friend = getFriendUser(req)
 			if (!friend) return false
-			if (knowRequest.has(friend.id) || knowRequest.has(friend.username)) return false
+			if (req.status && req.status !== 'ACCEPTED') return false
 			return true
 		})
 	})
