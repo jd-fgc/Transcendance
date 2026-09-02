@@ -25,7 +25,7 @@
 					<div class="buttons">
 						<AppButton variant="secondary" @click="emit('close')">Resume</AppButton>
 						<AppButton variant="secondary" @click="showSettings=true">Settings</AppButton>
-						<AppButton variant="secondary" @click="CurrentPlace.setPlace('Pause', 'MainMenu')">Menu</AppButton>
+						<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 					</div>
 				</form>
 			</div>

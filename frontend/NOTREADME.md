@@ -1,7 +1,3 @@
-Interface user :
-- puis liste d'amis connectés, et ajout d'autres amis.
-- pour la recherche d'amis quand l'user entre un pseudo ca doit afficher les gens dont le pseudo ressemble
-
 Audio :
 - ajouter le son bizarre
 - gérer l'augmentation des différents sons
@@ -12,6 +8,7 @@ Chat :
 
 Settings :
 - faire le menu de keybinding
+- pas mal de pb avec la responsivité sur les settings
 
 Pause :
 - le 'settings' pour retourner aux settings ramene au 'menu' ou 'pause', ensuite il faut recliquer sur settings
@@ -50,18 +47,12 @@ Ca peut être facile si on a utilisé des unités relatives, des conteneurs flex
 
 ## BoostrapVueNext
 - installer BootstrapVueNext et l'utiliser : pour les boutons par exemple on peut les rendre plus facilement inutilisables avec ``:disabled```, cela rend le bouton gris, réduis son opacité et bloque les clics de la souris.
-- centrer les boutons parametres et avatar
 
 ## Problemes
-- les erreurs de mdp etc sont pas précises DU TOUUUUUUUUT
-- en ayant tout reset et delete tous les comptes, en créant un nouveau compte et en se connectant l'avatar c'etait le papillon alors que ca ne devrait pas
-- si je viens de créer un compte c@sfr.fr et que direct apres je me connecte avec a@sfr.fr, c'est sur le compte de a que j'atteris MAIS avec le pseudo de C, je peux ajouter A en ami, etc. Je suis sur A mais avec l'interface de C. Ca affiche peut etre seulement le pseudo de C au lieu du A, mais du coup dans les demandes d'amis ca m'affiche que je peux ajouter A car j'enleve l'affichage de l'ami qui a le meme pseudo que moi
+- les erreurs sont pas précises DU TOUUUUUUUUT
+- pb avec l'avatar, si null mettre bisonAvatar !!
+- pb avec l'username == à récuperer ailleurs (pas dans le local storage)
+Utiliser la route /me??????
 
-La liste d'amis est en place :
-- tester la liste d'amis avec pleinnnnnn d'amis
-- mettre la suppression d'amis quand on clique sur la poubelle
+La liste d'amis :
 - mettre taille fixe peu importe la taille des pseudos, si pseudo trop grands '...' ? ou on ecrit en dessous
-
-- l'ami s'affiche seulement dans un cas, je crois  seulement dans celui qui accepte la demande --> TEST : c demande b, b accepte, il a en ami c. Mais c n'a pas en ami b.
-
-coder d'abord la suppression de l'ami pour que ce soit plus simple

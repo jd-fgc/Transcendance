@@ -8,7 +8,7 @@
 	import FriendManager from './FriendManager.vue'
 	import { userFriends } from '../Stores/friends.js'
 	import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
-
+	import Validation from './Validation.vue'
 
 	defineProps({
 	title: { type: String, required: true }
@@ -24,6 +24,7 @@
 	const errorMsg = ref('')
 	const _friend = ref('')
 	const infolist = ref([])
+	const showValidation = ref(false)
 
 	onMounted(async() => {
 		avatarStore.getAvatar()
@@ -70,6 +71,7 @@
 			const friend = getFriendUser(req)
 			if (!friend) return false
 			if (req.status && req.status !== 'ACCEPTED') return false
+			if (query && !friend.username.toLowerCase().includes(query)) return false
 			return true
 		})
 	})
@@ -99,6 +101,15 @@
 	function getAvatarForUser(userId) {
 		const found = infolist.value.find(u => u.id === userId)
 		return found?.avatarBase64 || bisonAvatar
+	}
+
+	async function handleDeleteFriend(friendshipId) {
+		try {
+			await userFriendsStore.DeleteFriend(friendshipId)
+			await userFriendsStore.getAllFriends()
+		} catch (error) {
+			errorMsg.value = error.message
+			}
 	}
 </script>
 
@@ -131,6 +142,7 @@
 					<div class="field-header">
 						<h2>Friends</h2>
 					</div>
+					<input id="search_friend" v-model="_friend" type="text" placeholder="Search for a friend">
 					<div class="field-body">
 						<div class="friends-list" v-if="filteredFriends.length">
 							<template v-for="req in filteredFriends" :key="req.id">
@@ -143,11 +155,12 @@
 												<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
 											</svg>
 										</AppButton>
-										<AppButton variant="secondary">
+										<AppButton variant="secondary" @click="handleDeleteFriend(getFriendUser(req).id)">
 											<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width: 1.25rem; height: 1.25rem;">
 												<path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m6 4.125 2.25 2.25m0 0 2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
 											</svg>
 										</AppButton>
+										<Validation title="Validation" v-if="showValidation" @close="showValidation = false"></Validation>
 									</div>
 								</div>
 							</template>
@@ -228,8 +241,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		margin-top: 20px;
-		grid-gap: 25px;
+		margin-top: 10px;
+		grid-gap: 10px;
 	}
 
 	.field-buttons{
@@ -239,12 +252,10 @@
 	.field-body {
 		display: flex;
 		justify-content: center;
-		margin-bottom: 15px;
-		gap: 30px;
 	}
 
 	.friends-list {
-		max-height: 200px;
+		max-height: 645px;
 		overflow-y: auto;
 	}
 

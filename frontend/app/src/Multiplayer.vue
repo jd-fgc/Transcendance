@@ -21,9 +21,9 @@
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer', 'GameLocal')">Local</AppButton>
-		<AppButton variant="secondary" @click="isLoggedIn && CurrentPlace.setPlace('Multiplayer', 'GameOnline')">Online</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer', 'MainMenu')">Menu</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameLocal')">Local</AppButton>
+		<AppButton variant="secondary" @click="isLoggedIn && CurrentPlace.setPlace('GameOnline')">Online</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
 	</div>
 
 </template>

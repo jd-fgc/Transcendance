@@ -51,9 +51,9 @@
 <!-- Menu buttons -->
 	<Settings v-if="showSettings" @close="showSettings = false" />
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('MainMenu', 'Arcade')">Arcade mode</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu', 'Multiplayer')">Multiplayer</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu', 'Training')">Training</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">Multiplayer</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
 		<AppButton variant="secondary" @click="showSettings=true">Settings</AppButton>
 		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
 	</div>

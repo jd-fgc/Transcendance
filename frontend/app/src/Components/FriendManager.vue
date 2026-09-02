@@ -108,7 +108,7 @@
 			}
 	}
 
-	async function handleDeleteFriend(friendshipId) {
+	async function handleRefuseUser(friendshipId) {
 		try {
 			await userFriendsStore.DeleteFriend(friendshipId)
 			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.id !== friendshipId)
@@ -131,7 +131,7 @@
 				<div class="modal-body">
 					<div v-if="currentTab === 'main'">
 						<div class="field">
-							<input id="search_friend" v-model="_friend" type="text" placeholder="Search for a friend">
+							<input id="search_user" v-model="_friend" type="text" placeholder="Search an user">
 							<AppButton variant="secondary" @click="currentTab='request'">Request</AppButton>
 						</div>
 						<div class="users-list" v-if="filteredUsers.length">
@@ -158,7 +158,7 @@
 											<path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
 										</svg>
 									</AppButton>
-									<AppButton variant="secondary" @click="handleDeleteFriend(req.id)">
+									<AppButton variant="secondary" @click="handleRefuseUser(req.id)">
 										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width: 1.25rem; height: 1.25rem;">
 											<path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
 										</svg>
