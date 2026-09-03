@@ -41,7 +41,6 @@
 <template>
 
 <!-- LOGO -->
-
 	<h1>料理</h1>
 
 <!-- Menu buttons -->
@@ -54,23 +53,15 @@
 		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
 	</div>
 
-<!-- Chat -->
-
-  <div class="chat">
-    <AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="showChat = true">Chat</AppButton>
-  </div>
-  <div v-if="isLoggedIn">
-	<Chat title="Chat" v-if="showChat" @close="showChat = false"></Chat>
-  </div>
-
 <!-- Policy and terms of service -->
-	<div class="policy">
+	<div class="terms">
 		<AppButton variant="secondary" @click="openTerms()">Terms of service</AppButton>
+	</div>
+	<div class="policy">
 		<AppButton variant="secondary" @click="openPolicy()">Privacy policy</AppButton>
 	</div>
 
 <!-- Sign in and sign up buttons -->
-
 	<div class="sign">
 		<div v-if="isLoggedIn">
 			<button id="avatar-btn" @click="showUser = true" aria-label="User Profil">
@@ -89,7 +80,6 @@
 <style scoped>
 
 /* LOGO */
-
 	h1 {
 		color: #ece9e9;
 		text-align: center;
@@ -97,7 +87,6 @@
 	}
 
 /* Menu buttons */
-
 	.buttons {
 		display: grid;
 		grid-template-columns: repeat(1, 115px);
@@ -107,8 +96,7 @@
 		min-height: 72vh;
 	}
 
-/* <!-- Sign in and sign up buttons --> */
-
+/* Sign in and sign up buttons */
 	#avatar-btn {
 		background: transparent;
 		border-color: white;
@@ -143,15 +131,14 @@
 		gap: 10px;
 	}
 
-/* <!-- CHAT --> */
-
-	.chat {
+/* Policy and terms of service */
+	.policy {
 		position: fixed;
 		bottom: 15px;
 		right: 15px;
 	}
 
-	.policy {
+	.terms {
 		position: fixed;
 		bottom: 15px;
 		left: 15px;
