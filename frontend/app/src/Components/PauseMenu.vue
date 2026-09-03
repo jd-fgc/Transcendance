@@ -8,6 +8,10 @@
 	const CurrentPlace = userPlace()
 	const emit = defineEmits(['close'])
 	const showSettings = ref(false)
+
+	function reload() {
+		window.location.reload()
+	}
 </script>
 
 <!-- HTML -->
@@ -25,7 +29,7 @@
 					<div class="buttons">
 						<AppButton variant="secondary" @click="emit('close')">Resume</AppButton>
 						<AppButton variant="secondary" @click="showSettings=true">Settings</AppButton>
-						<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
+						<AppButton variant="secondary" @click="reload()">Menu</AppButton>
 					</div>
 				</form>
 			</div>
@@ -44,6 +48,7 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
+		z-index: 900
 	}
 	.modal-content {
 		background-color: rgba(0, 0, 0, 0.6);
@@ -60,10 +65,6 @@
 		color: #ece9e9;
 		text-align: center;
 		font-size: 42px;
-	}
-
-	.modal-body {
-		padding: 50px;
 	}
 
 	.buttons {

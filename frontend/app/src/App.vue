@@ -31,13 +31,10 @@ export default {
 
 <template>
   <div>
-	<!-- <Settings v-if="currentPlace === 'Settings'"/> -->
 	<Multiplayer v-if="currentPlace === 'Multiplayer'" :isLoggedIn="isLoggedIn"/>
 	<MainMenu v-else-if="currentPlace === 'MainMenu'" :isLoggedIn="isLoggedIn"/>
 	<Arcade v-else-if="currentPlace === 'Arcade'" :isLoggedIn="isLoggedIn"/>
 	<Training v-else-if="currentPlace === 'Training'" :isLoggedIn="isLoggedIn"/>
-	<!-- <Audio v-else-if="currentPlace === 'Audio'" :isLoggedIn="isLoggedIn"/>
-	<Credits v-else-if="currentPlace === 'Credits'" :isLoggedIn="isLoggedIn"/> -->
 	<Game v-else-if="currentPlace === 'GameTraining'" :isLoggedIn="isLoggedIn"/>
 	<Game v-else-if="currentPlace === 'GameLocal'" :isLoggedIn="isLoggedIn"/>
 	<Game v-else-if="currentPlace === 'GameArcade'" :isLoggedIn="isLoggedIn"/>

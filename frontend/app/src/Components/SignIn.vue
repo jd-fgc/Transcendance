@@ -59,9 +59,6 @@
 						<label for="password">Password</label>
 						<input id="password" v-model="password" type="password" required>
 					</div>
-					<div class="forgot-pass">
-						<a href="#">Forgot Password ?</a>
-					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">
 						<AppButton type="submit" variant="secondary">Submit</AppButton>
@@ -136,24 +133,6 @@
 
 	.field input:focus {
 		outline: none;
-	}
-
-	.forgot-pass {
-		align-self: flex-start;
-		margin-bottom: 10px;
-	}
-
-	.forgot-pass a,
-	.signup-link a {
-		color: blue;
-		text-decoration: none;
-		font-size: 15px;
-	}
-
-	.forgot-pass a:hover,
-	.signup-link a:hover {
-		transform: translateY(-2px);
-		color: rgb(15, 15, 70)
 	}
 
 	.submit {

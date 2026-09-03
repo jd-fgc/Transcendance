@@ -48,6 +48,14 @@
 			errorMsg.value = err.message
 		}
 	}
+
+	function openTerms() {
+		window.open('/terms.html', '_blank', 'noopener,noreferrer')
+	}
+
+	function openPolicy() {
+		window.open('/policy.html', '_blank', 'noopener,noreferrer')
+	}
 </script>
 
 <template>
@@ -73,6 +81,19 @@
 					<div class="field">
 						<label for="username">Username</label>
 						<input id="username" v-model="username" type="text" required>
+					</div>
+					<div class="field-policy">
+						<input type="checkbox" id="confidentiality" name="confidentiality" required>
+						<label for="confidentiality">
+							I have read and agree to the
+							<a href="#" @click.prevent="openPolicy()">privacy policy</a>
+						</label>
+						<br>
+						<input type="checkbox" id="terms" name="terms" required>
+						<label for="terms">
+							I have read and agree to the
+							<a href="#" @click.prevent="openTerms()">terms of service</a>
+						</label>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">
@@ -142,6 +163,10 @@
 
 	.field input:focus {
 		outline: none;
+	}
+
+	.field-policy {
+		margin-bottom: 15px;
 	}
 
 	.submit {

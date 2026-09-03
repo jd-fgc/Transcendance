@@ -1,14 +1,10 @@
-Audio :
-- ajouter le son bizarre
-- gérer l'augmentation des différents sons
-
 Chat :
 - pouvoir écrire et que ca affiche dedans
 - puis pouvoir communiquer en même temps avec d'autres users
 
-Pause :
-- le 'settings' pour retourner aux settings ramene au 'menu' ou 'pause', ensuite il faut recliquer sur settings
-- si je suis dans le menu et que jappuie sur settings, dans que jai la souris dessus le bouton ne devient pas le bouton des credits, des que ma souris s'enleve il change
+- politique de confidentialité jcrois
+
+ajouter des sécurités partout : avant de demander au back je dois verifier les trucs comme le back mais dans le front
 
 # TO DO :
 ## Système d'amis et chat :

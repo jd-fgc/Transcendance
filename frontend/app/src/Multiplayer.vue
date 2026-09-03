@@ -8,6 +8,10 @@
 	import AppButton from './Components/AppButton.vue'
 	import { userPlace } from './Stores/UserPlace.js'
 	const CurrentPlace = userPlace()
+
+	function reload() {
+		window.location.reload()
+	}
 </script>
 
 <!-- HTML -->
@@ -23,7 +27,7 @@
 	<div class="buttons">
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameLocal')">Local</AppButton>
 		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('GameOnline')">Online</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
+		<AppButton variant="secondary" @click="reload()">Menu</AppButton>
 	</div>
 
 </template>

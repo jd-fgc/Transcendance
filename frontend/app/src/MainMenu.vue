@@ -25,6 +25,15 @@
 	onMounted(() => {
 		avatarStore.getAvatar()
 	})
+
+	function openTerms() {
+		window.open('/terms.html', '_blank', 'noopener,noreferrer')
+	}
+
+	function openPolicy() {
+		window.open('/policy.html', '_blank', 'noopener,noreferrer')
+	}
+
 </script>
 
 <!-- HTML -->
@@ -53,6 +62,12 @@
   <div v-if="isLoggedIn">
 	<Chat title="Chat" v-if="showChat" @close="showChat = false"></Chat>
   </div>
+
+<!-- Policy and terms of service -->
+	<div class="policy">
+		<AppButton variant="secondary" @click="openTerms()">Terms of service</AppButton>
+		<AppButton variant="secondary" @click="openPolicy()">Privacy policy</AppButton>
+	</div>
 
 <!-- Sign in and sign up buttons -->
 
@@ -134,6 +149,12 @@
 		position: fixed;
 		bottom: 15px;
 		right: 15px;
+	}
+
+	.policy {
+		position: fixed;
+		bottom: 15px;
+		left: 15px;
 	}
 
 </style>
