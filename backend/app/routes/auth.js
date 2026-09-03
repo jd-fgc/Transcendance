@@ -96,7 +96,6 @@ export default async function authRoutes(fastify, opts) {
       return reply.code(401).send({ error: "Email or password incorrect"})
     }
 
-    // nouveau code !!!
     if (exist.isTwoFactorEnabled) {
       if (!code2fa) {
         return reply.code(403).send({ required2fa: true})
@@ -111,7 +110,6 @@ export default async function authRoutes(fastify, opts) {
             return reply.code(401).send({ error: "Invalid code" })
         }
     }
-    // fin du nouveau code !!!
 
     await prisma.user.update({
       where: { id: exist.id },
@@ -120,7 +118,7 @@ export default async function authRoutes(fastify, opts) {
 
     const token = fastify.jwt.sign({ id: exist.id, username: exist.username, role: exist.role }, { expiresIn: '15min'})
     const refreshtoken = fastify.jwt.sign({ id: exist.id, username: exist.username, role: exist.role }, { expiresIn: '7d'})
-    return reply.code(201).send({ token, refreshtoken })
+    return reply.code(200).send({ token, refreshtoken })
   })
 
 
@@ -140,6 +138,7 @@ export default async function authRoutes(fastify, opts) {
       });
 
       const tokenData = await tokenResponse.json();
+      console.log("RÉPONSE API 42 :", tokenData);
       if (!tokenResponse.ok || !tokenData.access_token) {
         return reply.code(401).send({ error: "42 code not found or unavailable" });
       }
@@ -182,7 +181,7 @@ export default async function authRoutes(fastify, opts) {
 
       const token = fastify.jwt.sign({ id: exist.id, username: exist.username, role: exist.role }, { expiresIn: '15min'})
       const refreshtoken = fastify.jwt.sign({ id: exist.id, username: exist.username, role: exist.role }, { expiresIn: '7d'})
-      return reply.code(201).send({ token, refreshtoken })
+      return reply.code(200).send({ token, refreshtoken })
     } catch (err) {
       return reply.code(500).send({ error: "Internal server error or API error"})
     }
@@ -192,7 +191,6 @@ export default async function authRoutes(fastify, opts) {
   })
 
 
-  // probleme ici le check du token n'importe qui peut mettre le status d'un joueur offline (voir avec ana pour rajouter de ltoken)
   fastify.post('/logout', { preHandler: [fastify.authenticate] }, async (request, reply) => {
       try {
         await prisma.user.update({
@@ -200,7 +198,7 @@ export default async function authRoutes(fastify, opts) {
           data: { status: false }
         })
 
-        return reply.code(201).send({ message: "disconnected succesfull" })
+        return reply.code(200).send({ message: "disconnected succesfull" })
     } catch (err) {
       return reply.code(400).send({ error: "Invalid Token" });
     }
@@ -257,7 +255,7 @@ export default async function authRoutes(fastify, opts) {
         const opAuth = authenticator.keyuri(user.username, "料理", secret)
         const toQrCode = await qrcode.toDataURL(opAuth)
 
-        return reply.code(201).send({ qrcode: toQrCode })
+        return reply.code(200).send({ qrcode: toQrCode })
     })
 
 
@@ -288,6 +286,6 @@ export default async function authRoutes(fastify, opts) {
             where: { id: userId },
             data: { isTwoFactorEnabled: true }
         })
-        return reply.code(201).send({ success: "2fa enable"})
+        return reply.code(200).send({ success: "2fa enable"})
     })
 }

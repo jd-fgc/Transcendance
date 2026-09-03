@@ -1,5 +1,5 @@
 <script setup>
-	import { ref } from 'vue'
+	import { ref, onMounted} from 'vue'
 	import AppButton from './AppButton.vue'
 	import { useTokenStore } from '../Stores/token.js'
 	import SignUp from './SignUp.vue'
@@ -11,6 +11,12 @@
 	const password = ref('')
 	const errorMsg = ref('')
 	const TokenStore = useTokenStore()
+	const loginWith42 = () => {
+		const clientId = import.meta.env.VITE_FORTYTWO_CLIENT_ID;
+		const redirectUri = import.meta.env.VITE_FORTYTWO_REDIRECT_URI;
+		console.log("Mon Client ID est :", clientId);
+		window.location.href = `https://api.intra.42.fr/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code`;
+	}
 
 	async function fetchLogin() {
 		errorMsg.value = ''
@@ -64,6 +70,11 @@
 					<div class="submit">
 						<AppButton type="submit" variant="secondary">Submit</AppButton>
 					</div>
+					<div class="submit-42" style="margin-top: 75px; display: flex; justify-content: center;">
+                        <AppButton type="button" variant="primary" @click="loginWith42">
+                            Login with 42
+                        </AppButton>
+                    </div>
 					<div class="signup-link">
 						<p>Don't have an account ? <AppButton type="button" variant="secondary" @click="showModalUp = true">Sign up</AppButton></p>
 						<SignUp v-if="showModalUp" @close="showModalUp = false"></SignUp>

@@ -1,13 +1,17 @@
-api publique, notif stat
 
 
+FAIRE LE BOUTON 2FA ET OAUTH
 
-ROUTES POUR BLOQUER ET DEBLOQUER DES GENS ET CHANGEMENT DANS LE SCHEMA ( LISTE DE GENS BLOCK)
+VERIF FRONT PUIS APPEL BACKEND
+
+NGINX 
+
+WS CHAT DE UP
+
+MULTI LANGUAGE
 
 
-
-
-
+API PUBLIC
 
 
 
@@ -50,7 +54,6 @@ ROUTES POUR BLOQUER ET DEBLOQUER DES GENS ET CHANGEMENT DANS LE SCHEMA ( LISTE D
 💬 Chat (si module "User interaction / Chat") ✅
     GET	    /api/messages/:userId	Historique des messages avec un user ✅
     POST	/api/messages	        Envoyer un message ✅
-    DELETE	/api/messages/:id	    Supprimer un message ✅
     POST	/api/users/:id/block	Bloquer un utilisateur (chat avancé) ✅
     WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel ✅
 

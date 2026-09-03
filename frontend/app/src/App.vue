@@ -24,7 +24,39 @@ export default {
 		}
 	},
 	methods: {
-
+		async fetchLogin42(code) {
+			try {
+				const r = await fetch(import.meta.env.VITE_API_URL + "api/auth/login/42", {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ code: code })
+				})
+				let data
+				try {
+					data = await r.json()
+				} catch {
+					throw new Error(`Invalid server response (status ${r.status})`)
+				}
+				if (!r.ok) {
+					throw new Error(data.error || "Unknown error")
+				}
+				this.TokenStore.connect(data)
+				window.history.replaceState({}, document.title, window.location.pathname)
+				window.location.reload()
+				
+			} catch (err) {
+				console.error("Error with 42 :", err.message)
+			}
+		}
+	},
+	mounted() {
+		const urlParams = new URLSearchParams(window.location.search)
+		const code = urlParams.get('code')
+		
+		if (code) {
+			this.fetchLogin42(code)
+			
+		}	
 	}
 }
 </script>

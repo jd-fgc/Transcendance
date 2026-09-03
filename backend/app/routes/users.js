@@ -26,7 +26,16 @@ export default async function userRoutes(fastify, opts) {
         }
       }
 
-  fastify.get('/', async (request, reply) => {
+
+    const idParamSchema = {
+        params: {
+            type: 'object',
+            required: ['id'],
+            properties: { id: { type: 'integer' } }
+        }
+    }
+
+  fastify.get('/',  { preHandler : [fastify.authenticate] }, async (request, reply) => {
     const users = await prisma.user.findMany()
     const safe_users = users.map(user => {
       return {
@@ -37,12 +46,8 @@ export default async function userRoutes(fastify, opts) {
     return reply.code(200).send(safe_users)
   })
 
-  fastify.get('/:id', async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.get('/:id', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
+    const id = request.params.id
 
     const user = await prisma.user.findUnique({where : { id: Number(id)}})
 
@@ -132,12 +137,8 @@ export default async function userRoutes(fastify, opts) {
     }
   })
 
-  fastify.post('/:id/avatar', {preHandler: [fastify.authenticate] },async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.post('/:id/avatar', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
+    const id = request.params.id
 
     if (request.user.id !== Number(id)) {
       return reply.code(403).send({ error: "Not authorized" })
@@ -156,18 +157,14 @@ export default async function userRoutes(fastify, opts) {
           where: { id: id },
           data: { avatarBase64: base64String }
       });
-      return reply.code(201).send({ message: "Updated avatar", avatar: base64String });
+      return reply.code(200).send({ message: "Updated avatar", avatar: base64String });
     } catch (err) {
       return reply.code(500).send({ error: "Internal server error"})
     }
   })
 
-  fastify.get('/:id/status', { preHandler: [fastify.authenticate]} , async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.get('/:id/status', { schema: idParamSchema, preHandler : [fastify.authenticate]} , async (request, reply) => {
+    const id = request.params.id
 
     const user = await prisma.user.findUnique({where : { id: Number(id)}})
 
