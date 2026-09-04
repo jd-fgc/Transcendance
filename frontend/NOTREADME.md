@@ -7,11 +7,8 @@
 ## Problemes
 - les erreurs sont pas précises DU TOUUUUUUUUT
 
-# Chat :
-- websocket
+- voir pour logout l'user quand on controle C
 
--> multilangage
+ajouter un favicon.ico
 
-savoir si l'user est log ou pas avec le status de l'user
-
-on peut pas mettre archi plein de msg -> pb d'affichage
+verif le multilanguage et changer la taille des boutons si l'ecriture depasse

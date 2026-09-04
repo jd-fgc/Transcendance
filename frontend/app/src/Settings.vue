@@ -5,7 +5,9 @@
 	import AppButton from './Components/AppButton.vue'
 	import App from './App.vue';
 	import { userPlace } from './Stores/UserPlace.js'
+	import { useI18n } from 'vue-i18n'
 
+	const { t, locale } = useI18n({useScope: 'global'})
 	const CurrentPlace = userPlace()
 	const toggleFullscreen = () => {
 		if (!document.fullscreenElement) {
@@ -27,11 +29,11 @@
 <div class="modal-overlay">
 <div class="modal-content">
 	<div v-if="currentTab === 'main'">
-		<h1 class="main-title">SETTINGS</h1>
+		<h1 class="main-title">{{t('settings.settings')}}</h1>
 		<div class="main-buttons">
-			<AppButton variant="secondary" @click="toggleFullscreen">Fullscreen</AppButton>
-			<AppButton variant="secondary" @click="currentTab='credits'">Credits</AppButton>
-			<AppButton variant="secondary" @click="emit('close')">Back</AppButton>
+			<AppButton variant="secondary" @click="toggleFullscreen">{{t('settings.fullscreen')}}</AppButton>
+			<AppButton variant="secondary" @click="currentTab='credits'">{{t('settings.credits')}}</AppButton>
+			<AppButton variant="secondary" @click="emit('close')">{{t('settings.back')}}</AppButton>
 		</div>
 	</div>
 	<div v-else-if="currentTab === 'credits'">
@@ -42,13 +44,13 @@
 
 				<h2 class="section-title">Direction</h2>
 					<div class="credit-row">
-						<div class="role">Creation Director</div>
+						<div class="role">{{t('settings.creation_director')}}</div>
 						<div class="name">Jogamber</div>
 					</div>
 
-				<h2 class="section-title">Developpement</h2>
+				<h2 class="section-title">{{t('settings.dev')}}</h2>
 					<div class="credit-row">
-						<div class="role">Game</div>
+						<div class="role">{{t('settings.game')}}</div>
 						<div class="name">Jogamber & Nisalmon</div>
 					</div>
 					<div class="credit-row">
@@ -62,27 +64,27 @@
 
 				<h2 class="section-title">Design</h2>
 					<div class="credit-row">
-						<div class="role">Game Design</div>
+						<div class="role">{{t('settings.game_design')}}</div>
 						<div class="name">Jogamber</div>
 					</div>
 					<div class="credit-row">
-						<div class="role">Web Design</div>
+						<div class="role">{{t('settings.web_design')}}</div>
 						<div class="name">Anacharp</div>
 					</div>
 
-				<h2 class="section-title">Audio & Music</h2>
+				<h2 class="section-title">{{t('settings.audio')}}</h2>
 					<div class="credit-row">
-						<div class="role">Compositeur</div>
+						<div class="role">Compositor</div>
 						<div class="name">Jogamber</div>
 					</div>
 
-				<h2 class="section-title">Thanks</h2>
-					<p class="thanks">Thanks to our beta-testers and to our community.</p>
-					<p class="thanks">Made in 2026.</p>
+				<h2 class="section-title">{{t('settings.thanks')}}</h2>
+					<p class="thanks">{{t('settings.thanks_long')}}</p>
+					<p class="thanks">{{t('settings.date')}}</p>
 
 					<form class="credits-field">
 						<div class="credits-buttons">
-							<AppButton variant="secondary" @click="emit('close')">Back</AppButton>
+							<AppButton variant="secondary" @click="emit('close')">{{t('settings.back')}}</AppButton>
 						</div>
 				</form>
 				</div>

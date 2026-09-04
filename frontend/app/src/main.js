@@ -1,9 +1,22 @@
 import { createApp } from 'vue';
-import { createPinia } from 'pinia'
+import { createPinia } from 'pinia';
 import App from './App.vue';
+import { createI18n } from 'vue-i18n';
+import english from './langs/english.js';
+import french from './langs/french.js';
 
+const i18n = createI18n({
+	legacy: false,
+	locale: 'en-US',
+	fallbackLocale: 'en-US',
+	messages: {
+		'en-US': english.messages,
+		'fr-FR': french.messages
+	}
+});
 const app = createApp(App);
-const pinia = createPinia()
+const pinia = createPinia();
 
-app.use(pinia)
-app.mount('#app')
+app.use(pinia);
+app.use(i18n);
+app.mount('#app');

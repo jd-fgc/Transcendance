@@ -13,7 +13,9 @@
 	import { userPlace } from './Stores/UserPlace.js'
 	import { userAvatar } from './Stores/avatar.js'
 	import Settings from './Settings.vue'
+	import { useI18n } from 'vue-i18n'
 
+	const { t, locale, availableLocales } = useI18n({useScope: 'global'})
 	const showChat = ref(false)
 	const showModalIn = ref(false)
 	const showUser = ref(false)
@@ -46,19 +48,19 @@
 <!-- Menu buttons -->
 	<Settings v-if="showSettings" @close="showSettings = false" />
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">Arcade mode</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">Multiplayer</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">Training</AppButton>
-		<AppButton variant="secondary" @click="showSettings=true">Settings</AppButton>
-		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">Logout</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">{{t('main.arcade')}}</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">{{t('main.multiplayer')}}</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">{{ t('main.training') }}</AppButton>
+		<AppButton variant="secondary" @click="showSettings=true">{{ t('main.settings') }}</AppButton>
+		<AppButton v-if="isLoggedIn" variant="secondary" @click="TokenStore.logout()">{{ t('main.logout') }}</AppButton>
 	</div>
 
 <!-- Policy and terms of service -->
 	<div class="terms">
-		<AppButton variant="secondary" @click="openTerms()">Terms of service</AppButton>
+		<AppButton variant="secondary" @click="openTerms()">{{ t('main.terms') }}</AppButton>
 	</div>
 	<div class="policy">
-		<AppButton variant="secondary" @click="openPolicy()">Privacy policy</AppButton>
+		<AppButton variant="secondary" @click="openPolicy()">{{ t('main.policy') }}</AppButton>
 	</div>
 
 <!-- Sign in and sign up buttons -->
@@ -70,9 +72,17 @@
 			<User v-if="showUser" @close="showUser = false"></User>
 		</div>
 		<div v-else>
-			<AppButton variant="secondary" @click="showModalIn = true">sign in</AppButton>
+			<AppButton variant="secondary" @click="showModalIn = true">{{ t('main.signin') }}</AppButton>
 			<SignIn v-if="showModalIn" @close="showModalIn = false"></SignIn>
 		</div>
+	</div>
+
+	<div class="translate">
+		<select v-model="locale">
+			<option v-for="locale in availableLocales" :key="`locale-${locale}`" :value="locale">
+				{{ locale }}
+			</option>
+		</select>
 	</div>
 
 </template>
@@ -141,6 +151,12 @@
 	.terms {
 		position: fixed;
 		bottom: 15px;
+		left: 15px;
+	}
+
+	.translate {
+		position: fixed;
+		top: 15px;
 		left: 15px;
 	}
 

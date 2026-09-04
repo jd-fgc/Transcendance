@@ -3,6 +3,9 @@
 	import AppButton from './AppButton.vue'
 	import { useTokenStore } from '../Stores/token.js'
 	import { userPlace } from '../Stores/UserPlace.js'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	defineProps({
 		title: { type: String, required: true }
@@ -29,11 +32,11 @@
 	<Teleport to="body">
 		<div class="modal-overlay" @click.self="emit('close')">
 			<div class="modal-content">
-				<p>Are you sure ?</p>
+				<p>{{t('validation.sure')}}</p>
 				<div class="modal-body">
 					<div class="field">
-						<AppButton variant="secondary" @click="handleAction()">Yes</AppButton>
-						<AppButton variant="secondary" @click="emit('close')">Non</AppButton>
+						<AppButton variant="secondary" @click="handleAction()">{{t('validation.yes')}}</AppButton>
+						<AppButton variant="secondary" @click="emit('close')">{{t('validation.no')}}</AppButton>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 				</div>

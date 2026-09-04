@@ -5,6 +5,9 @@
 	import Validation from './Validation.vue'
 	import Change from './Change.vue'
 	import { userAction } from '../Stores/UserAction.js'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	const emit = defineEmits(['close'])
 	const TokenStore = useTokenStore()
@@ -25,11 +28,11 @@
 			<div class="modal-content">
 				<div class="modal-body">
 					<div class="field">
-						<AppButton variant="secondary" @click="openChangeModal('change_mail')">Change mail</AppButton>
-						<AppButton variant="secondary" @click="openChangeModal('change_username')">Change username</AppButton>
-						<AppButton variant="secondary" @click="openChangeModal('change_password')">Change password</AppButton>
+						<AppButton variant="secondary" @click="openChangeModal('change_mail')">{{t('parameters.changemail')}}</AppButton>
+						<AppButton variant="secondary" @click="openChangeModal('change_username')">{{t('parameters.changeusername')}}</AppButton>
+						<AppButton variant="secondary" @click="openChangeModal('change_password')">{{t('parameters.changepassword')}}</AppButton>
 						<Change title="Change" v-if="showChange" @close="showChange = false"></Change>
-						<AppButton variant="secondary" @click="showValidation = true">Delete account</AppButton>
+						<AppButton variant="secondary" @click="showValidation = true">{{t('parameters.delete')}}</AppButton>
 						<Validation title="Validation" v-if="showValidation" @close="showValidation = false"></Validation>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>

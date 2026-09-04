@@ -10,6 +10,9 @@
 	import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
 	import Validation from './Validation.vue'
 	import Chat from './Chat.vue'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	defineProps({
 	title: { type: String, required: true }
@@ -122,6 +125,11 @@
 			errorMsg.value = error.message
 			}
 	}
+
+	function getStatusForUser(userId) {
+		const found = infolist.value.find(u => u.id === userId)
+		return found ? found.status : false
+	}
 </script>
 
 <template>
@@ -151,14 +159,19 @@
 				</div>
 				<div class=field>
 					<div class="field-header">
-						<h2>Friends</h2>
+						<h2>{{t('user.friends')}}</h2>
 					</div>
 					<input id="search_friend" v-model="_friend" type="text" placeholder="Search for a friend">
 					<div class="field-body">
 						<div class="friends-list" v-if="filteredFriends.length">
 							<template v-for="req in filteredFriends" :key="req.id">
 								<div class="friend" v-if="getFriendUser(req)">
-									<img :src="getAvatarForUser(getFriendUser(req).id)" alt="avatar" class="avatar" />
+									<div v-if="getStatusForUser(getFriendUser(req).id)">
+										<img :src="getAvatarForUser(getFriendUser(req).id)" alt="avatar" class="connected_avatar" />
+									</div>
+									<div v-else>
+										<img :src="getAvatarForUser(getFriendUser(req).id)" alt="avatar" class="disconnected_avatar" />
+									</div>
 									<span>{{ getFriendUser(req).username }}</span>
 									<div class="chat-button">
 										<AppButton variant="secondary" @click="openChatWith(getFriendUser(req))">
@@ -176,7 +189,7 @@
 								</div>
 							</template>
 						</div>
-						<p v-else>You don't have friends.</p>
+						<p v-else>{{t('user.no_friends')}}</p>
 						<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					</div>
 				</div>
@@ -289,10 +302,21 @@
 		border-radius: 4px;
 	}
 
-	.avatar {
+	.connected_avatar {
 		width: 32px;
 		height: 32px;
 		border-radius: 50%;
 		object-fit: cover;
+		border-style: groove;
+		border-color: green;
+	}
+
+	.disconnected_avatar {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		object-fit: cover;
+		border-style: groove;
+		border-color: red;
 	}
 </style>

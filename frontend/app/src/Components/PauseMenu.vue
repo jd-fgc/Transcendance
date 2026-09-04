@@ -5,6 +5,9 @@
 	import AppButton from './AppButton.vue'
 	import { userPlace } from '../Stores/UserPlace.js'
 	import Settings from '../Settings.vue'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 	const CurrentPlace = userPlace()
 	const emit = defineEmits(['close'])
 	const showSettings = ref(false)
@@ -27,8 +30,8 @@
 			<div class="modal-body">
 				<form class="field-pause">
 					<div class="buttons">
-						<AppButton variant="secondary" @click="emit('close')">Resume</AppButton>
-						<AppButton variant="secondary" @click="showSettings=true">Settings</AppButton>
+						<AppButton variant="secondary" @click="emit('close')">{{t('pause.resume')}}</AppButton>
+						<AppButton variant="secondary" @click="showSettings=true">{{t('pause.settings')}}</AppButton>
 						<AppButton variant="secondary" @click="reload()">Menu</AppButton>
 					</div>
 				</form>
