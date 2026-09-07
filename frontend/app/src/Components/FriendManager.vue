@@ -101,10 +101,10 @@
 		return listrequests.filter(req => req.sender && req.sender.username.toLowerCase().includes(query))
 	})
 
-	async function handleAcceptFriend(friendshipId) {
+	async function handleAcceptFriend(senderId) {
 		try {
-			await userFriendsStore.AcceptRequest(friendshipId)
-			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.id !== friendshipId)
+			await userFriendsStore.AcceptRequest(senderId)
+			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.sender?.id !== senderId)
 			await userFriendsStore.getAllFriends()
 		} catch (error) {
 			errorMsg.value = error.message

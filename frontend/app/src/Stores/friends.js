@@ -11,10 +11,24 @@ export const userFriends = defineStore( 'userFriends', {
 	actions: {
 		async getAllUsers() {
 			try {
+				const TokenStore = useTokenStore()
 				const baseURL = import.meta.env.VITE_API_URL.replace(/\/+$/, '')
 				const url = `${baseURL}/api/users`
+				const options = {
+					method: 'GET',
+					headers: { 'Authorization': `Bearer ${TokenStore.token}` },
+				}
+				let r = await fetch(url, options)
 
-				let r = await fetch(url)
+				if (r.status === 401) {
+				console.log("Error 401 : Invalid token")
+				const newToken = await TokenStore.fetchRefreshToken()
+				if (newToken) {
+					options.headers['Authorization'] = `Bearer ${newToken}`
+					r = await fetch(url, options)
+				} else {
+					await TokenStore.logout()
+				}}
 
 				if (!r.ok) {
 					const errorData = await r.json().catch(() => ({}))
@@ -29,10 +43,24 @@ export const userFriends = defineStore( 'userFriends', {
 		},
 		async getInfoUser(userID) {
 			try {
+				const TokenStore = useTokenStore()
 				const baseURL = import.meta.env.VITE_API_URL.replace(/\/+$/, '')
 				const url = `${baseURL}/api/users/${userID}`
+				const options = {
+					method: 'GET',
+					headers: { 'Authorization': `Bearer ${TokenStore.token}` },
+				}
+				let r = await fetch(url, options)
 
-				let r = await fetch(url)
+				if (r.status === 401) {
+				console.log("Error 401 : Invalid token")
+				const newToken = await TokenStore.fetchRefreshToken()
+				if (newToken) {
+					options.headers['Authorization'] = `Bearer ${newToken}`
+					r = await fetch(url, options)
+				} else {
+					await TokenStore.logout()
+				}}
 
 				if (!r.ok) {
 					const errorData = await r.json().catch(() => ({}))
