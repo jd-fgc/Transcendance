@@ -4,6 +4,4 @@
 ## Problemes
 - les erreurs sont pas précises DU TOUUUUUUUUT
 
-- régler les warnings dans le console log
-
 - enlever la commande qui supprime les users de la database

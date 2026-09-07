@@ -19,6 +19,7 @@
 	const chatBody = ref(null)
 	const storeToken = useTokenStore()
 	const isWsConnected = ref(false)
+	const ip = import.meta.env.VITE_IP
 	let ws = null
 
 	onMounted(async() => {
@@ -29,7 +30,7 @@
 			}
 			const token = storeToken.token
 			ws = new WebSocket(
-				`ws://10.11.5.2:3000/api/messages/ws/chat?token=${encodeURIComponent(token)}`
+				`ws://${ip}:3000/api/messages/ws/chat?token=${encodeURIComponent(token)}`
 			)
 			ws.onopen = () => {
 				isWsConnected.value = true
