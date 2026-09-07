@@ -138,7 +138,6 @@ export default async function authRoutes(fastify, opts) {
       });
 
       const tokenData = await tokenResponse.json();
-      console.log("RÉPONSE API 42 :", tokenData);
       if (!tokenResponse.ok || !tokenData.access_token) {
         return reply.code(401).send({ error: "42 code not found or unavailable" });
       }
@@ -184,11 +183,7 @@ export default async function authRoutes(fastify, opts) {
       return reply.code(200).send({ token, refreshtoken })
     } catch (err) {
       return reply.code(500).send({ error: "Internal server error or API error"})
-    }
-
-
-    
-  })
+    }})
 
 
   fastify.post('/logout', { preHandler: [fastify.authenticate] }, async (request, reply) => {

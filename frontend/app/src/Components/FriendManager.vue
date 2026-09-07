@@ -4,6 +4,9 @@
 	import AppButton from './AppButton.vue';
 	import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
 	import { UserName } from '../Stores/Username.js';
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	const emit = defineEmits(['close'])
 	const userFriendsStore = userFriends()
@@ -132,18 +135,18 @@
 					<div v-if="currentTab === 'main'">
 						<div class="field">
 							<input id="search_user" v-model="_friend" type="text" placeholder="Search an user">
-							<AppButton variant="secondary" @click="currentTab='request'">Request</AppButton>
+							<AppButton variant="secondary" @click="currentTab='request'">{{t('friendmanager.request')}}</AppButton>
 						</div>
 						<div class="users-list" v-if="filteredUsers.length">
 							<template v-for="info in infolist" :key="info.id || info.username">
 							<div class="user" v-if="info.username != UserNameStore.name">
 								<img :src="info.avatarBase64 || bisonAvatar" alt="avatar" class="avatar" />
 								<span>{{ info.username }}</span>
-								<AppButton variant='secondary' @click="handleAddFriend(info.id)">Add</AppButton>
+								<AppButton variant='secondary' @click="handleAddFriend(info.id)">{{t('friendmanager.add')}}</AppButton>
 							</div>
 						</template>
 						</div>
-						<p v-else>No user found.</p>
+						<p v-else>{{t('friendmanager.no_user')}}</p>
 						<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					</div>
 					<div v-else-if="currentTab === 'request'">
@@ -153,7 +156,7 @@
 								<img :src="getAvatarForUser(req.sender.id)" alt="avatar" class="avatar" />
 								<span>{{ req.sender.username }}</span>
 								<div class="acceptbuttons">
-									<AppButton variant="secondary" @click="handleAcceptFriend(req.id)">
+									<AppButton variant="secondary" @click="handleAcceptFriend(req.sender.id)">
 										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width: 1.25rem; height: 1.25rem;">
 											<path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
 										</svg>
@@ -167,7 +170,7 @@
 							</div>
 						</template>
 						</div>
-						<p v-else>No request found.</p>
+						<p v-else>{{t('friendmanager.no_request')}}</p>
 						<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					</div>
 				</div>

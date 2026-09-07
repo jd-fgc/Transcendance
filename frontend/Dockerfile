@@ -1,5 +1,5 @@
 # Étape 1 : build de l'app Vue avec Vite (nécessite Node, mais seulement pour builder)
-FROM node:20-alpine
+FROM node:22-alpine
 WORKDIR /app
 
 
@@ -7,6 +7,6 @@ WORKDIR /app
 # pas lues au runtime -- d'où le passage en ARG/ENV avant "npm run build".
 # ARG VITE_API_URL=/api
 # ENV VITE_API_URL=$VITE_API_URL
-CMD ["sh", "-c", "npm install && npm run dev"]
+CMD ["sh", "-c", "npm update && npm install --no-audit && npm run dev"]
 
 # CMD ["sleep", "1000000000"]

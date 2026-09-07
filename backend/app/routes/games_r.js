@@ -14,6 +14,7 @@ export default async function gamesRoutes(fastify, opts) {
         const token = req.query.token
 
         if (!token) {
+            console.error("Invalid token");
             connection.close(1008, "Token is missing");
             return;
         }
@@ -211,6 +212,7 @@ export default async function gamesRoutes(fastify, opts) {
 
                                 activeRooms.delete(connection.roomId)
                             } catch (err) {
+                                console.log(err)
                                 connection.close(1008, "Invalid data");
                                 return;
                             }

@@ -4,7 +4,14 @@
 	import { ref } from 'vue'
 	import AppButton from './Components/AppButton.vue'
 	import { userPlace } from './Stores/UserPlace.js'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 	const CurrentPlace = userPlace()
+
+	function reload() {
+		window.location.reload()
+	}
 </script>
 
 <!-- HTML -->
@@ -13,13 +20,13 @@
 
 <!-- LOGO -->
 
-	<h1>Training Mode</h1>
+	<h1>{{t('main.training')}}</h1>
 
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameTraining')">Play</AppButton>
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('MainMenu')">Menu</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameTraining')">{{t('play.play')}}</AppButton>
+		<AppButton variant="secondary" @click="reload()">Menu</AppButton>
 	</div>
 
 </template>

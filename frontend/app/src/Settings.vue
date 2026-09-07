@@ -5,7 +5,9 @@
 	import AppButton from './Components/AppButton.vue'
 	import App from './App.vue';
 	import { userPlace } from './Stores/UserPlace.js'
+	import { useI18n } from 'vue-i18n'
 
+	const { t, locale } = useI18n({useScope: 'global'})
 	const CurrentPlace = userPlace()
 	const toggleFullscreen = () => {
 		if (!document.fullscreenElement) {
@@ -27,33 +29,11 @@
 <div class="modal-overlay">
 <div class="modal-content">
 	<div v-if="currentTab === 'main'">
-		<h1 class="main-title">SETTINGS</h1>
+		<h1 class="main-title">{{t('settings.settings')}}</h1>
 		<div class="main-buttons">
-			<AppButton variant="secondary" @click="currentTab='audio'">Audio</AppButton>
-			<AppButton variant="secondary" @click="toggleFullscreen">Fullscreen</AppButton>
-			<AppButton variant="secondary">Keybinding</AppButton>
-			<AppButton variant="secondary" @click="currentTab='credits'">Credits</AppButton>
-			<AppButton variant="secondary" @click="emit('close')">Back</AppButton>
-		</div>
-	</div>
-	<div v-else-if="currentTab === 'audio'">
-		<h1 class="audio-title">AUDIO MANAGER</h1>
-		<div class="audio-body">
-			<form class="audio-field">
-				<label>SFX :</label>
-				<input type="range" value="20" min="0" max="100"/>
-				<label>Music :</label>
-				<input type="range" value="20" min="0" max="100"/>
-				<label>General :</label>
-				<input type="range" value="20" min="0" max="100"/>
-			</form>
-			<form class="audio-field">
-				<div class="audio-buttons">
-					<AppButton type="button" variant="secondary">Test sound</AppButton>
-					<br>
-					<AppButton variant="secondary" @click="emit('close')">Settings</AppButton>
-				</div>
-			</form>
+			<AppButton variant="secondary" @click="toggleFullscreen">{{t('settings.fullscreen')}}</AppButton>
+			<AppButton variant="secondary" @click="currentTab='credits'">{{t('settings.credits')}}</AppButton>
+			<AppButton variant="secondary" @click="emit('close')">{{t('settings.back')}}</AppButton>
 		</div>
 	</div>
 	<div v-else-if="currentTab === 'credits'">
@@ -64,13 +44,13 @@
 
 				<h2 class="section-title">Direction</h2>
 					<div class="credit-row">
-						<div class="role">Creation Director</div>
+						<div class="role">{{t('settings.creation_director')}}</div>
 						<div class="name">Jogamber</div>
 					</div>
 
-				<h2 class="section-title">Developpement</h2>
+				<h2 class="section-title">{{t('settings.dev')}}</h2>
 					<div class="credit-row">
-						<div class="role">Game</div>
+						<div class="role">{{t('settings.game')}}</div>
 						<div class="name">Jogamber & Nisalmon</div>
 					</div>
 					<div class="credit-row">
@@ -84,27 +64,27 @@
 
 				<h2 class="section-title">Design</h2>
 					<div class="credit-row">
-						<div class="role">Game Design</div>
+						<div class="role">{{t('settings.game_design')}}</div>
 						<div class="name">Jogamber</div>
 					</div>
 					<div class="credit-row">
-						<div class="role">Web Design</div>
+						<div class="role">{{t('settings.web_design')}}</div>
 						<div class="name">Anacharp</div>
 					</div>
 
-				<h2 class="section-title">Audio & Music</h2>
+				<h2 class="section-title">{{t('settings.audio')}}</h2>
 					<div class="credit-row">
-						<div class="role">Compositeur</div>
+						<div class="role">Compositor</div>
 						<div class="name">Jogamber</div>
 					</div>
 
-				<h2 class="section-title">Thanks</h2>
-					<p class="thanks">Thanks to our beta-testers and to our community.</p>
-					<p class="thanks">Made in 2026.</p>
+				<h2 class="section-title">{{t('settings.thanks')}}</h2>
+					<p class="thanks">{{t('settings.thanks_long')}}</p>
+					<p class="thanks">{{t('settings.date')}}</p>
 
 					<form class="credits-field">
 						<div class="credits-buttons">
-							<AppButton variant="secondary" @click="emit('close')">Settings</AppButton>
+							<AppButton variant="secondary" @click="emit('close')">{{t('settings.back')}}</AppButton>
 						</div>
 				</form>
 				</div>
@@ -125,6 +105,7 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
+		z-index: 1000;
 	}
 	.modal-content {
 		background-color: black;
@@ -150,45 +131,6 @@
 		grid-auto-rows: minmax(75px, auto);
 		place-content: center;
 		min-height: 83vh;
-	}
-
-/* AUDIO */
-
-	.audio-title {
-		color: #ece9e9;
-		text-align: center;
-		font-size: 42px;
-	}
-
-	.audio-body {
-		text-align: center;
-	}
-
-	.audio-field {
-		width: 100%;
-		margin-top: 200px;
-		margin-top: 200px;
-	}
-
-	.audio-field label {
-		display: block;
-		font-size: 30px;
-		margin-bottom: 5px;
-		color: #ece9e9;
-	}
-
-	.audio-field input {
-		width: 50%;
-		height: 40px;
-	}
-
-	.audio-buttons button {
-		place-content: center;
-		height: 50px;
-		width: 100px;
-		text-transform: uppercase;
-		cursor: pointer;
-		margin-top: 5px;
 	}
 
 /* CREDITS */
