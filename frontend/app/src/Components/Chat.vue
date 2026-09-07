@@ -83,9 +83,11 @@
 
 	async function scrollToBottom() {
 		await nextTick()
-		if (chatBody.value) {
-			chatBody.value.scrollTop = chatBody.value.scrollHeight
-		}
+		requestAnimationFrame(() => {
+			if (chatBody.value) {
+				chatBody.value.scrollTop = chatBody.value.scrollHeight
+			}
+		})
 	}
 
 	async function handleSend() {
