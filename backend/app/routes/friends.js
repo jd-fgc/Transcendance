@@ -75,7 +75,6 @@ export default async function friendsRoutes(fastify, opts) {
             })
 
             if (!receiver) { return reply.code(404).send({error: "User not found"})}
-            // ici regarder si jai bloque la personne avant de pouvoir cree le friendship
             const friendship = await prisma.friendship.create({
                 data: { senderId: userId, receiverId: receiverId, status: "PENDING" }
             })

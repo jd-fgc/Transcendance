@@ -81,8 +81,6 @@ export default async function userRoutes(fastify, opts) {
 
   fastify.get('/:id', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
     const id = request.params.id
-  fastify.get('/:id', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
-    const id = request.params.id
 
     const user = await prisma.user.findUnique({where : { id: Number(id)}})
 
@@ -97,7 +95,6 @@ export default async function userRoutes(fastify, opts) {
       })
   })
 
-  fastify.put('/:id', {schema: validChangeSchema, preHandler: [fastify.authenticate]} , async (request, reply) => {
   fastify.put('/:id', {schema: validChangeSchema, preHandler: [fastify.authenticate]} , async (request, reply) => {
     const id = Number(request.params.id)
 
@@ -116,15 +113,7 @@ export default async function userRoutes(fastify, opts) {
         return reply.code(400).send({ error: "No data provided to update" });
     }
 
-    if (!email && !password && !username) {
-        return reply.code(400).send({ error: "No data provided to update" });
-    }
-
     if (email) {
-      const emailExist = await prisma.user.findUnique({ where: { email: email }})
-      if (emailExist) {
-        return reply.code(409).send({ error: "This email is already used"})
-      }
       const emailExist = await prisma.user.findUnique({ where: { email: email }})
       if (emailExist) {
         return reply.code(409).send({ error: "This email is already used"})
@@ -133,10 +122,6 @@ export default async function userRoutes(fastify, opts) {
     }
 
     if (username) {
-      const usernameExist = await prisma.user.findUnique({ where: { username: username }})
-      if (usernameExist) {
-        return reply.code(409).send({ error: "This username is already used"})
-      }
       const usernameExist = await prisma.user.findUnique({ where: { username: username }})
       if (usernameExist) {
         return reply.code(409).send({ error: "This username is already used"})
@@ -159,12 +144,8 @@ export default async function userRoutes(fastify, opts) {
     }
   })
 
-  fastify.delete('/:id', { preHandler: [fastify.authenticate]},  async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.delete('/:id', { idParamSchema, preHandler: [fastify.authenticate]},  async (request, reply) => {
+    const id = request.params.id
 
     if (request.user.id !== Number(id)) {
       return reply.code(403).send({ error: "Not authorized" })
@@ -182,12 +163,9 @@ export default async function userRoutes(fastify, opts) {
       });
     } catch (error) {
         return reply.code(500).send({ error: "Could not delete user" })
-        return reply.code(500).send({ error: "Could not delete user" })
     }
   })
 
-  fastify.post('/:id/avatar', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
-    const id = request.params.id
   fastify.post('/:id/avatar', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
     const id = request.params.id
 
@@ -209,14 +187,11 @@ export default async function userRoutes(fastify, opts) {
           data: { avatarBase64: base64String }
       });
       return reply.code(200).send({ message: "Updated avatar", avatar: base64String });
-      return reply.code(200).send({ message: "Updated avatar", avatar: base64String });
     } catch (err) {
       return reply.code(500).send({ error: "Internal server error"})
     }
   })
 
-  fastify.get('/:id/status', { schema: idParamSchema, preHandler : [fastify.authenticate]} , async (request, reply) => {
-    const id = request.params.id
   fastify.get('/:id/status', { schema: idParamSchema, preHandler : [fastify.authenticate]} , async (request, reply) => {
     const id = request.params.id
 
