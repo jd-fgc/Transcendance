@@ -90,21 +90,22 @@
 
 	.modal-content {
 		background-color: #e7e7e7;
-		width: calc(100vw - 850px);
-		max-width: 15vw;
+		min-width: 10vw;
 		text-align: center;
-		padding: calc(100vh - 850px);
+		min-height: 10vh;
 		border-radius: 7px;
+		overflow: hidden;
+		padding: 10px;
 	}
 
 	.field {
 		justify-content: center;
 		display: grid;
-		gap: 15px;
+		gap: 10px;
 	}
 
 	.submit {
-		margin-top: 20px;
+		margin-top: 10px;
 	}
 
 </style>

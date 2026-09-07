@@ -62,12 +62,11 @@ export default {
   <div>
 	<Multiplayer v-if="currentPlace === 'Multiplayer'" :isLoggedIn="isLoggedIn"/>
 	<MainMenu v-else-if="currentPlace === 'MainMenu'" :isLoggedIn="isLoggedIn"/>
-	<Arcade v-else-if="currentPlace === 'Arcade'" :isLoggedIn="isLoggedIn"/>
-	<Training v-else-if="currentPlace === 'Training'" :isLoggedIn="isLoggedIn"/>
-	<Game v-else-if="currentPlace === 'GameTraining'" :isLoggedIn="isLoggedIn"/>
-	<Game v-else-if="currentPlace === 'GameLocal'" :isLoggedIn="isLoggedIn"/>
-	<Game v-else-if="currentPlace === 'GameArcade'" :isLoggedIn="isLoggedIn"/>
-	<Game v-else-if="currentPlace === 'GameOnline'" :isLoggedIn="isLoggedIn"/>
-    <MainMenu v-else :isLoggedIn="isLoggedIn"/>
+	<Arcade v-else-if="currentPlace === 'Arcade'"/>
+	<Training v-else-if="currentPlace === 'Training'"/>
+	<Game v-else-if="currentPlace === 'GameTraining'"/>
+	<Game v-else-if="currentPlace === 'GameLocal'"/>
+	<Game v-else-if="currentPlace === 'GameArcade'"/>
+	<Game v-else-if="currentPlace === 'GameOnline'"/>
   </div>
 </template>

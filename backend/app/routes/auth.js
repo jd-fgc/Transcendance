@@ -60,6 +60,7 @@ export default async function authRoutes(fastify, opts) {
   }
 
 
+
   fastify.post('/register', { schema: createUserSchema }, async (request, reply) => {
       const { email, password, username } = request.body
 
@@ -200,6 +201,7 @@ export default async function authRoutes(fastify, opts) {
   });
 
 
+
   fastify.post('/refresh', async (request, reply) => {
     const { refreshtoken } = request.body
 
@@ -216,6 +218,7 @@ export default async function authRoutes(fastify, opts) {
       return reply.code(401).send({ error: "Refresh token expired or invalid"})
     }
   })
+
 
 
   fastify.get('/me', { preHandler: [fastify.authenticate] }, async (request, reply) => {
@@ -283,4 +286,4 @@ export default async function authRoutes(fastify, opts) {
         })
         return reply.code(200).send({ success: "2fa enable"})
     })
-}
+  }

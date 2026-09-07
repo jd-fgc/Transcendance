@@ -36,6 +36,39 @@ export default async function userRoutes(fastify, opts) {
     }
 
   fastify.get('/',  { preHandler : [fastify.authenticate] }, async (request, reply) => {
+  const validChangeSchema = {
+      params: {
+          type: 'object',
+          required: ['id'],
+          properties: {
+            id: { type: 'integer' }
+          }
+        },
+        body: {
+          type: 'object',
+          properties: {
+            email: { type: 'string', format: 'email' },
+            username: {
+              type: 'string',
+              minLength: 2,
+              pattern: '^[^\\s]+$'
+            },
+            password: { type: 'string', minLength: 8 }
+          },
+          additionalProperties: false
+        }
+      }
+
+
+    const idParamSchema = {
+        params: {
+            type: 'object',
+            required: ['id'],
+            properties: { id: { type: 'integer' } }
+        }
+    }
+
+  fastify.get('/',  { preHandler : [fastify.authenticate] }, async (request, reply) => {
     const users = await prisma.user.findMany()
     const safe_users = users.map(user => {
       return {
@@ -111,12 +144,8 @@ export default async function userRoutes(fastify, opts) {
     }
   })
 
-  fastify.delete('/:id', { preHandler: [fastify.authenticate]},  async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.delete('/:id', { idParamSchema, preHandler: [fastify.authenticate]},  async (request, reply) => {
+    const id = request.params.id
 
     if (request.user.id !== Number(id)) {
       return reply.code(403).send({ error: "Not authorized" })
@@ -172,5 +201,6 @@ export default async function userRoutes(fastify, opts) {
       return reply.code(404).send({ message: "User not found"})
     }
     return reply.code(200).send({ id: id, status: user.status })
+  })
   })
 }

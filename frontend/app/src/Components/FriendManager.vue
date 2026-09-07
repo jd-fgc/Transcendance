@@ -101,10 +101,10 @@
 		return listrequests.filter(req => req.sender && req.sender.username.toLowerCase().includes(query))
 	})
 
-	async function handleAcceptFriend(friendshipId) {
+	async function handleAcceptFriend(senderId) {
 		try {
-			await userFriendsStore.AcceptRequest(friendshipId)
-			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.id !== friendshipId)
+			await userFriendsStore.AcceptRequest(senderId)
+			userFriendsStore.my_requests = userFriendsStore.my_requests.filter(req => req.sender?.id !== senderId)
 			await userFriendsStore.getAllFriends()
 		} catch (error) {
 			errorMsg.value = error.message
@@ -134,7 +134,7 @@
 				<div class="modal-body">
 					<div v-if="currentTab === 'main'">
 						<div class="field">
-							<input id="search_user" v-model="_friend" type="text" placeholder="Search an user">
+							<input id="search_user" v-model="_friend" type="text" :placeholder="t('friendmanager.search')">
 							<AppButton variant="secondary" @click="currentTab='request'">{{t('friendmanager.request')}}</AppButton>
 						</div>
 						<div class="users-list" v-if="filteredUsers.length">

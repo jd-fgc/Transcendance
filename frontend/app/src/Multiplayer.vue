@@ -1,13 +1,13 @@
 <!-- JS -->
 
 <script setup>
-	defineProps({
-		isLoggedIn: { type: Boolean, required: true }
-	})
 	import { ref } from 'vue'
 	import AppButton from './Components/AppButton.vue'
 	import { userPlace } from './Stores/UserPlace.js'
 	import { useI18n } from 'vue-i18n'
+	defineProps({
+		isLoggedIn: { type: Boolean, required: true }
+	})
 
 	const { t, locale } = useI18n({useScope: 'global'})
 	const CurrentPlace = userPlace()
@@ -29,7 +29,7 @@
 
 	<div class="buttons">
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameLocal')">Local</AppButton>
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('GameOnline')">{{ t('multiplayer.online') }}</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" :disabled="!isLoggedIn" @click="CurrentPlace.setPlace('GameOnline')">{{ t('multiplayer.online') }}</AppButton>
 		<AppButton variant="secondary" @click="reload()">Menu</AppButton>
 	</div>
 

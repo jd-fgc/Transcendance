@@ -26,10 +26,27 @@ export const useTokenStore = defineStore( 'tokenstore', {
 		},
 		async logout() {
 			try {
-				await fetch(import.meta.env.VITE_API_URL + "api/auth/logout", {
+				const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
+				const url = `${baseURL}api/auth/logout`
+				const options = {
 					method: 'POST',
 					headers: { 'Authorization': `Bearer ${this.token}` }
-				})
+				}
+				let r = await fetch(url, options)
+				if (r.status === 401) {
+					console.log("Error 401 : Invalid Token")
+					const newToken = await this.fetchRefreshToken()
+					if (newToken) {
+						options.headers['Authorization'] = `Bearer ${newToken}`
+						r = await fetch(url, options)
+					} else {
+						this.disconnect()
+					}
+				}
+				if (!r.ok) {
+				const errorData = await r.json().catch(() => ({}))
+				throw new Error(errorData.message || "Error during logout")
+				}
 			} catch (err) {
 				console.error(err)
 			} finally {

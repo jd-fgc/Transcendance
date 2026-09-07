@@ -3,6 +3,9 @@
 	import AppButton from './AppButton.vue'
 	import { userChat } from '../Stores/chat.js'
 	import { useTokenStore } from '../Stores/token.js'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	const props = defineProps({
 		title: { type: String, required: true },
@@ -16,6 +19,7 @@
 	const chatBody = ref(null)
 	const storeToken = useTokenStore()
 	const isWsConnected = ref(false)
+	const ip = import.meta.env.VITE_IP
 	let ws = null
 
 	onMounted(async() => {
@@ -79,9 +83,11 @@
 
 	async function scrollToBottom() {
 		await nextTick()
-		if (chatBody.value) {
-			chatBody.value.scrollTop = chatBody.value.scrollHeight
-		}
+		requestAnimationFrame(() => {
+			if (chatBody.value) {
+				chatBody.value.scrollTop = chatBody.value.scrollHeight
+			}
+		})
 	}
 
 	async function handleSend() {
@@ -137,12 +143,12 @@
 						</div>
 					</template>
 				</div>
-				<div v-else>Send a message to start the talk !</div>
+				<div v-else>{{ t('chat.sendmsg') }}</div>
 			</div>
 			<div class="footer">
-				<input id="message" v-model="newMessage" type="text" name="message" placeholder="Send message" @keyup.enter="handleSend">
+				<input id="message" v-model="newMessage" type="text" name="message" :placeholder="t('chat.msg')" @keyup.enter="handleSend">
 				<div class="close_chat">
-					<AppButton variant="secondary" @click="emit('close')">Close chat</AppButton>
+					<AppButton variant="secondary" @click="emit('close')">{{t('chat.close')}}</AppButton>
 				</div>
 			</div>
 			<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
@@ -152,21 +158,20 @@
 
 <style scoped>
 	.modal-overlay {
-		position: absolute;
+		position: fixed;
 		inset: 0;
+		background-color: rgba(0, 0, 0, 0.6);
 		display: flex;
-		pointer-events: auto;
 		justify-content: right;
+		z-index: 1000;
 	}
 
 	.modal-content {
 		pointer-events: auto;
 		position: absolute;
 		bottom: 0px;
-		max-width: 40vw;
-		width: calc(100vw - 600px);
+		max-width: 75vw;
 		min-width: 40vw;
-		height: calc(100vh - 520px);
 		min-height: 50vh;
 		background-color: #e7e7e7;
 		border-radius: 8px 8px 0 0;
@@ -178,7 +183,7 @@
 	.body {
 		flex: 1;
 		overflow-y: auto;
-		padding: 10px;
+		padding: 5px;
 		display: flex;
 		flex-direction: column;
 	}
@@ -216,12 +221,6 @@
 		align-items: center;
 		gap: 10px;
 		background-color: #dcdcdc;
-	}
-
-	.close_chat {
-		position: fixed;
-		bottom: 15px;
-		right: 15px;
 	}
 
 	.not_my_msg {
