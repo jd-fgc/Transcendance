@@ -161,7 +161,7 @@
 					<div class="field-header">
 						<h2>{{t('user.friends')}}</h2>
 					</div>
-					<input id="search_friend" v-model="_friend" type="text" placeholder="Search for a friend">
+					<input id="search_friend" v-model="_friend" type="text" :placeholder="t('user.search')">
 					<div class="field-body">
 						<div class="friends-list" v-if="filteredFriends.length">
 							<template v-for="req in filteredFriends" :key="req.id">

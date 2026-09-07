@@ -11,7 +11,8 @@ const english = {
 			signin: 'sign in'
 		},
 		play: {
-			play: 'Play'
+			play: 'Play',
+			arcade: 'Arcade Mode'
 		},
 		multiplayer: {
 			local: 'Local',
@@ -42,7 +43,8 @@ const english = {
 		},
 		user: {
 			friends: 'Friends',
-			no_friends: `You don't have friends.`
+			no_friends: `You don't have friends.`,
+			search: 'Search for a friend'
 		},
 		signup: {
 			signup: 'SIGN UP',
@@ -81,13 +83,19 @@ const english = {
 			request: 'Request',
 			add: 'Add',
 			no_user: 'No user found.',
-			no_request: 'No request found.'
+			no_request: 'No request found.',
+			search: 'Search an user'
 		},
 		change: {
 			entermail: 'Enter your new email',
 			enterpassword: 'Enter your new password',
 			enterusername: 'Enter your new username',
 			submit: 'Submit'
+		},
+		chat: {
+			sendmsg: 'Send a message to start the talk !',
+			close: 'Close chat',
+			msg: 'Send message'
 		}
 	},
 }

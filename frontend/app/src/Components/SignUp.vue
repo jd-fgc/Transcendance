@@ -180,7 +180,6 @@
 
 	.submit button {
 		height: 35px;
-		width: 90px;
 		background: #f7f6fb;
 		background-size: 100%;
 		color: rgb(0, 0, 0);

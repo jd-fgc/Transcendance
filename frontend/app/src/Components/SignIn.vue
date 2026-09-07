@@ -160,7 +160,6 @@
 	.signup-link button {
 		font-size: 14px;
 		height: 25px;
-		width: 75px;
 		margin-top: 10px;
 	}
 

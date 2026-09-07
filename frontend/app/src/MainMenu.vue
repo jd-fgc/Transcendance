@@ -99,7 +99,7 @@
 /* Menu buttons */
 	.buttons {
 		display: grid;
-		grid-template-columns: repeat(1, 115px);
+		grid-template-columns: repeat(1);
 		grid-gap: 20px;
 		grid-auto-rows: minmax(75px, auto);
 		place-content: center;

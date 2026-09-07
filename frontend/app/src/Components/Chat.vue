@@ -3,6 +3,9 @@
 	import AppButton from './AppButton.vue'
 	import { userChat } from '../Stores/chat.js'
 	import { useTokenStore } from '../Stores/token.js'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	const props = defineProps({
 		title: { type: String, required: true },
@@ -137,12 +140,12 @@
 						</div>
 					</template>
 				</div>
-				<div v-else>Send a message to start the talk !</div>
+				<div v-else>{{ t('chat.sendmsg') }}</div>
 			</div>
 			<div class="footer">
-				<input id="message" v-model="newMessage" type="text" name="message" placeholder="Send message" @keyup.enter="handleSend">
+				<input id="message" v-model="newMessage" type="text" name="message" :placeholder="t('chat.msg')" @keyup.enter="handleSend">
 				<div class="close_chat">
-					<AppButton variant="secondary" @click="emit('close')">Close chat</AppButton>
+					<AppButton variant="secondary" @click="emit('close')">{{t('chat.close')}}</AppButton>
 				</div>
 			</div>
 			<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>

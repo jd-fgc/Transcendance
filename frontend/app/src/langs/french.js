@@ -5,13 +5,14 @@ const french = {
 			multiplayer: 'Multijoueur',
 			training: 'Entrainement',
 			settings: 'Options',
-			logout: 'Se déconnecter',
+			logout: 'Déconnexion',
 			terms: `Conditions d'utilisation`,
 			policy: 'Politique de confidentialité',
-			signin: 'Se connecter'
+			signin: 'Connexion'
 		},
 		play: {
-			play: 'Jouer'
+			play: 'Jouer',
+			arcade: 'Mode Arcade'
 		},
 		multiplayer: {
 			online: 'En ligne'
@@ -27,7 +28,7 @@ const french = {
 			game_design: 'Design du jeu',
 			web_design: 'Design du site',
 			audio: 'Audio et Musique',
-			compisitor: 'Compositeur',
+			compositor: 'Compositeur',
 			thanks: 'Remerciements',
 			thanks_long: 'Nous remercions nos beta-testers et notre communauté.',
 			date: 'Réalisé en 2026.'
@@ -39,10 +40,11 @@ const french = {
 		},
 		user: {
 			friends: 'Amis',
-			no_friends: `Tu n'as pas d'amis.`
+			no_friends: `Tu n'as pas d'amis.`,
+			search: 'Chercher un ami'
 		},
 		signup: {
-			signup: 'Inscris toi',
+			signup: 'Inscription',
 			password: 'Mot de passe',
 			conf_password: 'Confirme ton mot de passe',
 			username: 'Pseudo',
@@ -52,7 +54,7 @@ const french = {
 			submit: 'Soumettre'
 		},
 		signin: {
-			signin: 'Se connecter',
+			signin: 'Connexion',
 			password: 'Mot de passe',
 			submit: 'Soumettre',
 			no_account: `Tu n'as pas de compte ?`,
@@ -75,16 +77,22 @@ const french = {
 			delete: 'Supprime ton compte'
 		},
 		friendmanager: {
-			request: 'Requete',
+			request: 'Requête',
 			add: 'Ajouter',
 			no_user: 'Aucun utilisateur trouvé.',
-			no_request: 'Aucune requete trouvée.'
+			no_request: 'Aucune requête trouvée.',
+			search: 'Chercher un utilisateur'
 		},
 		change: {
 			entermail: 'Entre ton nouveau mail',
 			enterpassword: 'Entre ton nouveau mot de passe',
 			enterusername: 'Entre ton nouveau pseudo',
 			submit: 'Soumettre'
+		},
+		chat: {
+			sendmsg: 'Envoi un message pour commencer la conversation !',
+			close: 'Fermer le chat',
+			msg: 'Envoi un message'
 		}
 	},
 }

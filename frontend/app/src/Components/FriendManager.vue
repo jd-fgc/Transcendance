@@ -134,7 +134,7 @@
 				<div class="modal-body">
 					<div v-if="currentTab === 'main'">
 						<div class="field">
-							<input id="search_user" v-model="_friend" type="text" placeholder="Search an user">
+							<input id="search_user" v-model="_friend" type="text" :placeholder="t('friendmanager.search')">
 							<AppButton variant="secondary" @click="currentTab='request'">{{t('friendmanager.request')}}</AppButton>
 						</div>
 						<div class="users-list" v-if="filteredUsers.length">
