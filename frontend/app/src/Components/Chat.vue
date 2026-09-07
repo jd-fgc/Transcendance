@@ -26,7 +26,7 @@
 			}
 			const token = storeToken.token
 			ws = new WebSocket(
-				`ws://10.11.5.2:3000/api/messages/ws/chat?token=${encodeURIComponent(token)}`
+				`wss://${window.location.host}/api/messages/ws/chat?token=${encodeURIComponent(token)}`
 			)
 			ws.onopen = () => {
 				isWsConnected.value = true
