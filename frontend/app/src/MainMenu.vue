@@ -48,7 +48,7 @@
 <!-- Menu buttons -->
 	<Settings v-if="showSettings" @close="showSettings = false" />
 	<div class="buttons">
-		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" @click="isLoggedIn && CurrentPlace.setPlace('Arcade')">{{t('main.arcade')}}</AppButton>
+		<AppButton :variant="isLoggedIn ? 'secondary' : 'primary'" :disabled="!isLoggedIn" @click="CurrentPlace.setPlace('Arcade')">{{t('main.arcade')}}</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Multiplayer')">{{t('main.multiplayer')}}</AppButton>
 		<AppButton variant="secondary" @click="CurrentPlace.setPlace('Training')">{{ t('main.training') }}</AppButton>
 		<AppButton variant="secondary" @click="showSettings=true">{{ t('main.settings') }}</AppButton>
@@ -99,7 +99,6 @@
 /* Menu buttons */
 	.buttons {
 		display: grid;
-		grid-template-columns: repeat(1);
 		grid-gap: 20px;
 		grid-auto-rows: minmax(75px, auto);
 		place-content: center;

@@ -4,4 +4,6 @@
 ## Problemes
 - les erreurs sont pas précises DU TOUUUUUUUUT
 
-- voir pour logout l'user quand on controle C
+- régler les warnings dans le console log
+
+- enlever la commande qui supprime les users de la database

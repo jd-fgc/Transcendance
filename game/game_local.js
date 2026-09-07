@@ -5,7 +5,6 @@ import { select_screen, Icons } from "./select_screen.js"
 import frameDataJSON from './data/frame_data.json'
 import spriteDataJSON from './data/sprite_manifest.json'
 
-
 export let canvas = null
 export let ctx = null
 export let size_x = 0

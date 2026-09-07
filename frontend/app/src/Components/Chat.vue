@@ -160,7 +160,6 @@
 		background-color: rgba(0, 0, 0, 0.6);
 		display: flex;
 		justify-content: right;
-		align-items: bottom;
 		z-index: 1000;
 	}
 
@@ -179,6 +178,7 @@
 	}
 
 	.body {
+		flex: 1;
 		overflow-y: auto;
 		padding: 5px;
 		display: flex;

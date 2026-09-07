@@ -31,9 +31,9 @@
 						<AppButton variant="secondary" @click="openChangeModal('change_mail')">{{t('parameters.changemail')}}</AppButton>
 						<AppButton variant="secondary" @click="openChangeModal('change_username')">{{t('parameters.changeusername')}}</AppButton>
 						<AppButton variant="secondary" @click="openChangeModal('change_password')">{{t('parameters.changepassword')}}</AppButton>
-						<Change title="Change" v-if="showChange" @close="showChange = false"></Change>
+						<Change v-if="showChange" @close="showChange = false"></Change>
 						<AppButton variant="secondary" @click="showValidation = true">{{t('parameters.delete')}}</AppButton>
-						<Validation title="Validation" v-if="showValidation" @close="showValidation = false"></Validation>
+						<Validation v-if="showValidation" @close="showValidation = false"></Validation>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 				</div>

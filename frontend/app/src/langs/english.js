@@ -31,7 +31,7 @@ const english = {
 			game_design: 'Game Design',
 			web_design: 'Web Design',
 			audio: 'Audio & Music',
-			compisitor: 'Compositor',
+			compositor: 'Compositor',
 			thanks: 'Thanks',
 			thanks_long: 'Thanks to our beta-testers and to our community.',
 			date: 'Made in 2026.'
