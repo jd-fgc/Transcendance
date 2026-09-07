@@ -5,15 +5,15 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_USER: transcendence_user
-      POSTGRES_PASSWORD: transcendence_password
-      POSTGRES_DB: transcendence_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data_v2:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U transcendence_user -d transcendence_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -38,7 +38,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://transcendence_user:transcendence_password@data_base:5432/transcendence_db?schema=public
+      DATABASE_URL: ${DATABASE_URL}
       JWT_SECRET: ${JWT_SECRET}
       NODE_ENV: production
     networks:
@@ -74,7 +74,7 @@ services:
       - ./game:/game
 
 volumes:
-  postgres_data:
+  postgres_data_v2:
 
 networks:
   transcendence_net:

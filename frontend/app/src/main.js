@@ -14,6 +14,15 @@ const i18n = createI18n({
 		'fr-FR': french.messages
 	}
 });
+
+const urlParams = new URLSearchParams(window.location.search);
+const code = urlParams.get('code');
+
+if (code) {
+    sessionStorage.setItem('code_42', code);
+    window.history.replaceState({}, document.title, window.location.pathname);
+}
+
 const app = createApp(App);
 const pinia = createPinia();
 

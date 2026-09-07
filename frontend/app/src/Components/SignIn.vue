@@ -15,11 +15,19 @@
 	const password = ref('')
 	const errorMsg = ref('')
 	const TokenStore = useTokenStore()
+	const UserNameStore = UserName()
 	const loginWith42 = () => {
-		const clientId = import.meta.env.VITE_FORTYTWO_CLIENT_ID;
-		const redirectUri = import.meta.env.VITE_FORTYTWO_REDIRECT_URI;
-		console.log("Mon Client ID est :", clientId);
-		window.location.href = `https://api.intra.42.fr/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code`;
+		const clientId = import.meta.env.VITE_FORTYTWO_CLIENT_ID
+		const redirectUri = import.meta.env.VITE_FORTYTWO_REDIRECT_URI || window.location.origin + '/'
+		if (!clientId) {
+			errorMsg.value = '42 client id is missing.'
+			return
+		}
+		const oauthUrl = new URL('https://api.intra.42.fr/oauth/authorize')
+		oauthUrl.searchParams.set('client_id', clientId)
+		oauthUrl.searchParams.set('redirect_uri', redirectUri)
+		oauthUrl.searchParams.set('response_type', 'code')
+		window.location.assign(oauthUrl.toString())
 	}
 
 	async function fetchLogin() {
@@ -46,7 +54,7 @@
 		} catch (err) {
 			errorMsg.value = err.message
 		}
-		await userStore.getUsername()
+		await UserNameStore.getUsername()
 	}
 </script>
 
@@ -72,7 +80,7 @@
 						<AppButton type="submit" variant="secondary">Submit</AppButton>
 					</div>
 					<div class="submit-42" style="margin-top: 75px; display: flex; justify-content: center;">
-                        <AppButton type="button" variant="primary" @click="loginWith42">
+                        <AppButton type="button" variant="secondary" @click="loginWith42">
                             Login with 42
                         </AppButton>
                     </div>
