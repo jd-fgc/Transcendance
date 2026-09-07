@@ -4,7 +4,7 @@ import frameDataJSON from './data/frame_data.json'
 import spriteDataJSON from './data/sprite_manifest.json'
 import { select_screen, Icons, reset_icons } from "./select_screen.js"
 
-
+const ip = import.meta.env.VITE_IP
 let token = localStorage.getItem("token")
 let ws = null
 const game = new GameState("joining_queue", "")

@@ -74,7 +74,7 @@
 
 				<h2 class="section-title">{{t('settings.audio')}}</h2>
 					<div class="credit-row">
-						<div class="role">Compositor</div>
+						<div class="role">{{t('settings.compositor')}}</div>
 						<div class="name">Jogamber</div>
 					</div>
 

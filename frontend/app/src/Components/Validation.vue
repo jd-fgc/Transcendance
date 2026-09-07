@@ -7,9 +7,6 @@
 
 	const { t, locale } = useI18n({useScope: 'global'})
 
-	defineProps({
-		title: { type: String, required: true }
-		})
 	const emit = defineEmits(['close'])
 	const TokenStore = useTokenStore()
 	const errorMsg = ref('')

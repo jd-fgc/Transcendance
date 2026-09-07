@@ -4,6 +4,9 @@
 	import { ref } from 'vue'
 	import AppButton from './Components/AppButton.vue'
 	import { userPlace } from './Stores/UserPlace.js'
+	import { useI18n } from 'vue-i18n'
+
+	const { t, locale, availableLocales } = useI18n({useScope: 'global'})
 	const CurrentPlace = userPlace()
 	function reload() {
 		window.location.reload()
@@ -16,12 +19,12 @@
 
 <!-- LOGO -->
 
-	<h1>Arcade Mode</h1>
+	<h1>{{t('play.arcade')}}</h1>
 
 <!-- Menu buttons -->
 
 	<div class="buttons">
-		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameArcade')">Play</AppButton>
+		<AppButton variant="secondary" @click="CurrentPlace.setPlace('GameArcade')">{{t('play.play')}}</AppButton>
 		<AppButton variant="secondary" @click="reload()">Menu</AppButton>
 	</div>
 
