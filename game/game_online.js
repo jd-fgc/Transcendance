@@ -288,7 +288,7 @@ function connectWebSocket() {
     const token = getToken()
 
     ws = new WebSocket(
-        `ws://10.11.5.2:3000/ws/play?token=${encodeURIComponent(token)}`
+        `wss://${window.location.host}/ws/play?token=${encodeURIComponent(token)}`
     )
 }
 
@@ -462,7 +462,7 @@ function setup_global_variables(canvasElements) {
 }
 
 function new_url(new_token) {
-    ws.url = `ws://10.11.4.3:3000/ws/play?token=${new_token}`
+    ws.url = `wss://${window.location.host}/ws/play?token=${new_token}`
 }
 
 function setup_canvas_listener() {
