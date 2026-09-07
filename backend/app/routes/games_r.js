@@ -7,10 +7,8 @@ const activeRooms = new Map();
 const connectedClients = new Set()
 
 export default async function gamesRoutes(fastify, opts) {
+
     fastify.get('/ws/play', { websocket: true }, (connection, req) => {
-
-
-
         connectedClients.add(connection)
 
         const token = req.query.token

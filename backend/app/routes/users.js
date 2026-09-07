@@ -3,7 +3,39 @@ import bcrypt from 'bcrypt'
 
 export default async function userRoutes(fastify, opts) {
 
-  fastify.get('/', async (request, reply) => {
+  const validChangeSchema = {
+      params: {
+          type: 'object',
+          required: ['id'],
+          properties: {
+            id: { type: 'integer' }
+          }
+        },
+        body: {
+          type: 'object',
+          properties: {
+            email: { type: 'string', format: 'email' },
+            username: {
+              type: 'string',
+              minLength: 2,
+              pattern: '^[^\\s]+$'
+            },
+            password: { type: 'string', minLength: 8 }
+          },
+          additionalProperties: false
+        }
+      }
+
+
+    const idParamSchema = {
+        params: {
+            type: 'object',
+            required: ['id'],
+            properties: { id: { type: 'integer' } }
+        }
+    }
+
+  fastify.get('/',  { preHandler : [fastify.authenticate] }, async (request, reply) => {
     const users = await prisma.user.findMany()
     const safe_users = users.map(user => {
       return {
@@ -14,12 +46,8 @@ export default async function userRoutes(fastify, opts) {
     return reply.code(200).send(safe_users)
   })
 
-  fastify.get('/:id', async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.get('/:id', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
+    const id = request.params.id
 
     const user = await prisma.user.findUnique({where : { id: Number(id)}})
 
@@ -34,7 +62,7 @@ export default async function userRoutes(fastify, opts) {
       })
   })
 
-  fastify.put('/:id', { preHandler: [fastify.authenticate]} , async (request, reply) => {
+  fastify.put('/:id', {schema: validChangeSchema, preHandler: [fastify.authenticate]} , async (request, reply) => {
     const id = Number(request.params.id)
 
     if (!Number.isInteger(id)) {
@@ -48,20 +76,28 @@ export default async function userRoutes(fastify, opts) {
     const { email, password, username } = request.body;
     const data = {}
 
+    if (!email && !password && !username) {
+        return reply.code(400).send({ error: "No data provided to update" });
+    }
+
     if (email) {
+      const emailExist = await prisma.user.findUnique({ where: { email: email }})
+      if (emailExist) {
+        return reply.code(409).send({ error: "This email is already used"})
+      }
       data.email = email
     }
 
     if (username) {
+      const usernameExist = await prisma.user.findUnique({ where: { username: username }})
+      if (usernameExist) {
+        return reply.code(409).send({ error: "This username is already used"})
+      }
       data.username = username
     }
 
     if (password) {
       data.password = await bcrypt.hash(password, 10)
-    }
-
-    if (username) {
-      data.username = username
     }
 
     try {
@@ -73,7 +109,6 @@ export default async function userRoutes(fastify, opts) {
     } catch (error) {
       return reply.code(404).send({error: "User not found"})
     }
-
   })
 
   fastify.delete('/:id', { preHandler: [fastify.authenticate]},  async (request, reply) => {
@@ -87,7 +122,6 @@ export default async function userRoutes(fastify, opts) {
       return reply.code(403).send({ error: "Not authorized" })
     }
 
-
     try {
       const delete_user = await prisma.user.delete(
         {
@@ -99,17 +133,12 @@ export default async function userRoutes(fastify, opts) {
         id: id
       });
     } catch (error) {
-        console.error("Erreur lors de la suppression :", err)
-        return reply.code(500).send({ error: err.message })
+        return reply.code(500).send({ error: "Could not delete user" })
     }
   })
 
-  fastify.post('/:id/avatar', {preHandler: [fastify.authenticate] },async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.post('/:id/avatar', { schema: idParamSchema, preHandler : [fastify.authenticate]}, async (request, reply) => {
+    const id = request.params.id
 
     if (request.user.id !== Number(id)) {
       return reply.code(403).send({ error: "Not authorized" })
@@ -128,18 +157,14 @@ export default async function userRoutes(fastify, opts) {
           where: { id: id },
           data: { avatarBase64: base64String }
       });
-      return reply.code(201).send({ message: "Updated avatar", avatar: base64String });
+      return reply.code(200).send({ message: "Updated avatar", avatar: base64String });
     } catch (err) {
       return reply.code(500).send({ error: "Internal server error"})
     }
   })
 
-  fastify.get('/:id/status', { preHandler: [fastify.authenticate]} , async (request, reply) => {
-    const id = Number(request.params.id)
-
-    if (!Number.isInteger(id)) {
-      return reply.code(400).send({ error: "Invalid ID" })
-    }
+  fastify.get('/:id/status', { schema: idParamSchema, preHandler : [fastify.authenticate]} , async (request, reply) => {
+    const id = request.params.id
 
     const user = await prisma.user.findUnique({where : { id: Number(id)}})
 
@@ -147,5 +172,5 @@ export default async function userRoutes(fastify, opts) {
       return reply.code(404).send({ message: "User not found"})
     }
     return reply.code(200).send({ id: id, status: user.status })
-    })
+  })
 }
