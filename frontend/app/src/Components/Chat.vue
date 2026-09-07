@@ -155,21 +155,21 @@
 
 <style scoped>
 	.modal-overlay {
-		position: absolute;
+		position: fixed;
 		inset: 0;
+		background-color: rgba(0, 0, 0, 0.6);
 		display: flex;
-		pointer-events: auto;
 		justify-content: right;
+		align-items: bottom;
+		z-index: 1000;
 	}
 
 	.modal-content {
 		pointer-events: auto;
 		position: absolute;
 		bottom: 0px;
-		max-width: 40vw;
-		width: calc(100vw - 600px);
+		max-width: 75vw;
 		min-width: 40vw;
-		height: calc(100vh - 520px);
 		min-height: 50vh;
 		background-color: #e7e7e7;
 		border-radius: 8px 8px 0 0;
@@ -179,9 +179,8 @@
 	}
 
 	.body {
-		flex: 1;
 		overflow-y: auto;
-		padding: 10px;
+		padding: 5px;
 		display: flex;
 		flex-direction: column;
 	}
@@ -219,12 +218,6 @@
 		align-items: center;
 		gap: 10px;
 		background-color: #dcdcdc;
-	}
-
-	.close_chat {
-		position: fixed;
-		bottom: 15px;
-		right: 15px;
 	}
 
 	.not_my_msg {

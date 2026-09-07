@@ -92,10 +92,8 @@
 	.modal-content {
 		background-color: #e7e7e7;
 		min-width: 35vw;
-		width: calc(100vw - 850px);
 		text-align: center;
 		min-height: 35vh;
-		padding: calc(100vh - 850px);
 		border-radius: 7px;
 		overflow: hidden;
 	}
@@ -107,11 +105,10 @@
 	.modal-title {
 		color: rgb(1, 1, 1);
 		font-size: 35px;
-		margin: 0;
 	}
 
 	.modal-body {
-		padding: 50px;
+		padding: 15px;
 	}
 
 	.field {
@@ -120,25 +117,31 @@
 	}
 
 	.field label {
-		display: block;
+		display: flex;
+		justify-content: center;
 		font-size: 22px;
 		margin-bottom: 5px;
 	}
 
 	.field input {
+		display: flex;
+		justify-content: center;
 		width: 100%;
 		height: 40px;
-		padding-left: 10px;
 		font-size: 16px;
 		border: 1px solid rgb(91, 91, 91);
 		border-radius: 10px;
 	}
 
 	.field input:focus {
+		display: flex;
+		justify-content: center;
 		outline: none;
 	}
 
 	.submit {
+		display: flex;
+		justify-content: center;
 		height: 2px;
 		width: 100%;
 		margin-bottom: 1px;
@@ -152,14 +155,12 @@
 	}
 
 	.signup-link p {
-		text-align: center;
 		margin-top: 60px;
 		font-size: 14px;
 	}
 
 	.signup-link button {
 		font-size: 14px;
-		height: 25px;
 		margin-top: 10px;
 	}
 

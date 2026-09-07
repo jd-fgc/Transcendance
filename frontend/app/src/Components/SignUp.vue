@@ -100,7 +100,7 @@
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">
-						<AppButton type="submit">{{t('signup.submit')}}</AppButton>
+						<AppButton type="submit" variant="secondary">{{t('signup.submit')}}</AppButton>
 					</div>
 				</form>
 			</div>
@@ -122,10 +122,8 @@
 	.modal-content {
 		background-color: #e7e7e7;
 		min-width: 35vw;
-		width: calc(100vw - 850px);
 		text-align: center;
 		min-height: 35vh;
-		padding: calc(100vh - 850px);
 		border-radius: 7px;
 		overflow: hidden;
 	}
@@ -137,16 +135,15 @@
 	.modal-title {
 		color: black;
 		font-size: 35px;
-		margin: 0;
 	}
 
 	.modal-body {
-		padding: 50px;
+		padding: 35px;
 	}
 
 	.field {
 		width: 100%;
-		margin-bottom: 30px;
+		margin-bottom: 10px;
 	}
 
 	.field label {
@@ -158,7 +155,6 @@
 	.field input {
 		width: 100%;
 		height: 40px;
-		padding-left: 10px;
 		font-size: 16px;
 		border: 1px solid rgb(91, 91, 91);
 		border-radius: 10px;
@@ -173,30 +169,12 @@
 	}
 
 	.submit {
-		height: 2px;
 		width: 100%;
-		margin-bottom: 1px;
 	}
 
 	.submit button {
-		height: 35px;
-		background: #f7f6fb;
-		background-size: 100%;
-		color: rgb(0, 0, 0);
-		font-size: 18px;
-		font-weight: 800;
-		border-color: rgb(0, 0, 0);
 		text-transform: uppercase;
 		cursor: pointer;
-	}
-
-	.submit button:hover {
-		background-color: #cecefc;
-		transform: translateY(-2px);
-	}
-
-	.submit button:active {
-		transform: translateY(0);
 	}
 
 </style>

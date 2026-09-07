@@ -213,17 +213,18 @@
 		display: flex;
 		justify-content: right;
 		align-items: top;
-		z-index: 1000;
+		z-index: 900;
 	}
 
 	.modal-content {
 		background-color: #e7e7e7;
-		min-width: 10%;
-		max-width: 20%;
-		min-height: 35vh;
-		padding: 60px;
+		min-width: 10vw;
+		max-width: 70vw;
+		text-align: center;
+		min-height: 10vh;
 		border-radius: 7px;
 		overflow: hidden;
+		padding: 10px;
 	}
 
 	.modal-title {
@@ -231,7 +232,7 @@
 		flex-direction: column;
 		font-size: 33px;
 		align-items: center;
-		margin-top: -30px;
+		margin-top: 10px;
 		word-break: break-word;
 	}
 
