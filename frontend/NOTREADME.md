@@ -1,33 +1,14 @@
-Interface user :
-- puis liste d'amis connectés, et ajout d'autres amis.
-- pour la recherche d'amis quand l'user entre un pseudo ca doit afficher les gens dont le pseudo ressemble
+# important
+- ajouter des sécurités partout : avant de demander au back je dois verifier les trucs comme le back mais dans le front
 
-Audio :
-- ajouter le son bizarre
-- gerer l'augmentation des differents sons
+## BoostrapVueNext
+- installer BootstrapVueNext et l'utiliser : pour les boutons par exemple on peut les rendre plus facilement inutilisables avec ``:disabled```, cela rend le bouton gris, réduis son opacité et bloque les clics de la souris.
 
-Chat :
-- pouvoir ecrire et que ca affiche dedans
-- puis pouvoir communiquer en meme temps avec d'autres users
+## Problemes
+- les erreurs sont pas précises DU TOUUUUUUUUT
 
-Multiplayer :
-- online vs local
-- faire un menu/pop up pour host
-- faire un menu/pop up pour join -> pouvoir se créer un pseudo juste le temps du serv ? ou pseudo aleatoire ?
+- voir pour logout l'user quand on controle C
 
-Options :
-- faire le menu de keybinding
-- faire les crédits
+ajouter un favicon.ico
 
-Pause :
-- intégrer le menu pause au jeu
-
-Sign in :
-- forgot password
-
-
-
-centrer les boutons parametres et avatar
-
-implémenter le refresh token sinon jai des erreurs 401 au bout d'un moment
-puis gérer les erreurs 401 au cas ou le refresh token suffise pas : on logout quand le temps du refresh token est terminé ?
+verif le multilanguage et changer la taille des boutons si l'ecriture depasse

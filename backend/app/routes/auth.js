@@ -96,7 +96,7 @@ export default async function authRoutes(fastify, opts) {
           data: { status: false }
         })
 
-        return { message: "disconnected succesfull" };
+        return reply.code(201).send({ message: "disconnected succesfull" })
     } catch (err) {
       return reply.code(400).send({ error: "Invalid Token" });
     }
@@ -110,10 +110,10 @@ export default async function authRoutes(fastify, opts) {
     }
 
     try {
-      const verifToken = fastify.jwtVerify(refreshtoken)
+      const verifToken = fastify.jwt.verify(refreshtoken)
       const new_token = fastify.jwt.sign({ id: verifToken.id, username: verifToken.username}, { expiresIn: "15min"})
 
-      return { new_token }
+      return reply.code(200).send({ new_token })
     } catch (err) {
       return reply.code(401).send({ error: "Refresh token expired or invalid"})
     }

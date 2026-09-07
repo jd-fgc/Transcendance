@@ -2,6 +2,9 @@
 import { ref } from 'vue'
 import AppButton from './AppButton.vue'
 import { userAvatar } from '../Stores/avatar.js'
+import { useI18n } from 'vue-i18n'
+
+const { t, locale } = useI18n({useScope: 'global'})
 
 const emit = defineEmits(['close'])
 const avatarStore = userAvatar()
@@ -69,7 +72,7 @@ const handleSubmit = async () => {
 	try {
 		await avatarStore.fetchAvatarImage(selectedFile.value)
 		emit('close')
-		// window.location.reload()
+		window.location.reload()
 	} catch (err) {
 		errorMsg.value = err.message
 	}
@@ -94,8 +97,8 @@ const handleSubmit = async () => {
 									<img :src="previewUrl" alt="Avatar" class="preview-img">
 								</template>
 								<template v-else>
-									Put a file <strong>.png</strong> here <br>
-									or click to open file manager
+									{{t('putimage.put_a_file')}} <strong>.png</strong> {{t('putimage.here')}} <br>
+									{{t('putimage.or_click')}}
 								</template>
 
 								<input
@@ -109,7 +112,7 @@ const handleSubmit = async () => {
 						</div>
 
 						<div class="submit">
-							<AppButton type="submit" variant="secondary">Submit</AppButton>
+							<AppButton type="submit" variant="secondary">{{t('putimage.submit')}}</AppButton>
 						</div>
 					</form>
 

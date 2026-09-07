@@ -4,7 +4,7 @@ import frameDataJSON from './data/frame_data.json'
 import spriteDataJSON from './data/sprite_manifest.json'
 import { select_screen, Icons, reset_icons } from "./select_screen.js"
 
-
+const ip = import.meta.env.VITE_IP
 let token = localStorage.getItem("token")
 let ws = null
 const game = new GameState("joining_queue", "")
@@ -288,7 +288,7 @@ function connectWebSocket() {
     const token = getToken()
 
     ws = new WebSocket(
-        `ws://10.11.4.3:3000/ws/play?token=${encodeURIComponent(token)}`
+        `ws://${ip}:3000/ws/play?token=${encodeURIComponent(token)}`
     )
 }
 
@@ -563,7 +563,6 @@ function updateGamepadInput() {
             !inCountdown &&
             player.lastLeftPress > player.lastRightPress
         ) {
-            send_message({type: "DASH", opponent: roll, direction: "left"})
             startDash(player, "left", opp)
         }
 
@@ -582,7 +581,6 @@ function updateGamepadInput() {
             !inCountdown &&
             player.lastLeftPress < player.lastRightPress
         ) {
-            send_message({type: "DASH", opponent: roll, direction: "right"})
             startDash(player, "right", opp)
         }
         player.lastRightPress = now

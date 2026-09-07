@@ -2,19 +2,20 @@
 	import { ref } from 'vue'
 	import AppButton from './AppButton.vue'
 	import { useTokenStore } from '../Stores/token.js'
+	import SignUp from './SignUp.vue'
+	import { UserName } from '../Stores/Username.js'
+	import User from './User.vue'
+	import { useI18n } from 'vue-i18n'
 
-	defineProps({
-	title: { type: String, required: true }
-	})
-	import SignUp from './SignUp.vue';
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	const emit = defineEmits(['close'])
-
 	const showModalUp = ref(false)
 	const email = ref('')
 	const password = ref('')
 	const errorMsg = ref('')
 	const TokenStore = useTokenStore()
+	const userStore = UserName()
 
 	async function fetchLogin() {
 		errorMsg.value = ''
@@ -37,10 +38,10 @@
 			}
 			TokenStore.connect(data)
 			emit('close')
-			window.location.reload()
 		} catch (err) {
 			errorMsg.value = err.message
 		}
+		await userStore.getUsername()
 	}
 </script>
 
@@ -49,7 +50,7 @@
 		<div class="modal-content">
 			<template v-if="!showModalUp">
 			<div class="modal-header">
-				<h1 class="modal-title">{{ title }}</h1>
+				<h1 class="modal-title">{{t('signin.signin')}}</h1>
 			</div>
 			<div class="modal-body">
 				<form class="login-form" @submit.prevent="fetchLogin">
@@ -58,19 +59,16 @@
 						<input id="email" v-model="email" type="text" required>
 					</div>
 					<div class="field">
-						<label for="password">Password</label>
+						<label for="password">{{t('signin.password')}}</label>
 						<input id="password" v-model="password" type="password" required>
-					</div>
-					<div class="forgot-pass">
-						<a href="#">Forgot Password ?</a>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">
-						<AppButton type="submit" variant="secondary">Submit</AppButton>
+						<AppButton type="submit" variant="secondary">{{t('signin.submit')}}</AppButton>
 					</div>
 					<div class="signup-link">
-						<p>Don't have an account ? <AppButton type="button" variant="secondary" @click="showModalUp = true">Sign up</AppButton></p>
-						<SignUp title="SIGN UP" v-if="showModalUp" @close="showModalUp = false"></SignUp>
+						<p>{{t('signin.no_account')}} <AppButton type="button" variant="secondary" @click="showModalUp = true">{{t('signin.signup')}}</AppButton></p>
+						<SignUp v-if="showModalUp" @close="showModalUp = false"></SignUp>
 					</div>
 				</form>
 			</div>
@@ -107,7 +105,7 @@
 	}
 
 	.modal-title {
-		color: black;
+		color: rgb(1, 1, 1);
 		font-size: 35px;
 		margin: 0;
 	}
@@ -138,24 +136,6 @@
 
 	.field input:focus {
 		outline: none;
-	}
-
-	.forgot-pass {
-		align-self: flex-start;
-		margin-bottom: 10px;
-	}
-
-	.forgot-pass a,
-	.signup-link a {
-		color: blue;
-		text-decoration: none;
-		font-size: 15px;
-	}
-
-	.forgot-pass a:hover,
-	.signup-link a:hover {
-		transform: translateY(-2px);
-		color: rgb(15, 15, 70)
 	}
 
 	.submit {
