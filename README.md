@@ -1,102 +1,187 @@
-# ft_transcendence — Footsies Fighting Game
+*This project has been created as part of the 42 curriculum by <login1>, <login2>, <login3>, <login4>.*
 
-Projet de tronc commun 42 : un jeu de combat 2 joueurs inspiré de **Footsies (Rollback Edition)**, intégré dans une plateforme web complète (comptes, amis, messagerie, jeu en ligne).
+# 料理 — ft_transcendence
 
-> ⚠️ **La version la plus avancée et fonctionnelle du projet se trouve sur la branche d'Ana.** C'est celle-ci qui contient l'intégration complète (backend + frontend + moteur de jeu) prête à être lancée via Docker.
+## Description
 
-## Concept du jeu
+`ft_transcendence` is a full-stack web application built around a real-time 2-player
+fighting game, inspired by *Footsies (Rollback Edition)*. Players face off in short,
+spacing-focused matches (best of 3 rounds) with normals, special moves, and a guard-shield
+system, either locally, against a CPU opponent, or online against a remote player.
 
-Contrairement à un jeu de combat classique, il n'y a **pas de saut** — tout se joue sur le neutral game : gestion de la distance, dash, whiff punish et confirms. Chaque personnage dispose de 4 coups :
+Around the game, the app provides a full social layer: account creation and login (email/
+password, 42 OAuth, optional 2FA), user profiles with avatars, a friends system, and
+real-time chat — all served over HTTPS through a single nginx reverse proxy in front of a
+Fastify/PostgreSQL backend and a Vue 3 SPA frontend.
 
-- **2 coups normaux** : rapide à courte portée (neutre) et plus lent à plus longue portée (directionnel), déclenchés par un appui court
-- **2 coups spéciaux** : neutre et directionnel, déclenchés en maintenant la touche d'attaque, ou en enchaînant depuis un normal via un **cancel** (fenêtre de confirm courte après un hit/block, matérialisée par une barre de progression à l'écran)
+**Key features**
+- Real-time 1v1 fighting game (local, vs. CPU, and online via WebSocket)
+- Account system: email/password signup & login, 42 OAuth, optional 2FA (TOTP)
+- User profiles, avatar upload, friends list, online status
+- Real-time private chat
+- French/English interface
+- Fully containerized (Docker Compose), HTTPS via nginx with a self-signed certificate
 
-## Roster
+## Instructions
 
-9 personnages, chacun avec ses propres animations et coups signature :
+### Prerequisites
 
-| Personnage | Spécial directionnel | Spécial neutre |
-|---|---|---|
-| Evil-Ryu | Metsu Shoryuken | Metsu Tenma Kuujinkyaku |
-| Chun-Li | Spinning Bird Kick | Hyakuretsukyaku |
-| Haohmaru | Kogetsuzan | Sanren Zan |
-| M. Bison | Devil Reverse | Psycho Crusher |
-| Mai | Ryuenbu | Kacho Sen |
-| Sakura | Shouoken | Haru Ichiban |
-| Shermie | Super Shermie Kick | Shermie Clutch |
-| Terry | Power Dunk | Burning Knuckle |
-| Zangief | Spinning Piledriver | Double Lariat |
+- [Docker](https://docs.docker.com/get-docker/) and Docker Compose
+- A `.env` file at the repository root (see `env.example` for the full list of required
+  variables: database credentials, `JWT_SECRET`, `VITE_API_URL`, and the `FORTYTWO_*` /
+  `VITE_FORTYTWO_*` OAuth variables from a [42 API application](https://profile.intra.42.fr/oauth/applications))
+- `SERVER_IP` in `.env` must match the machine's actual IP (used to generate the nginx TLS
+  certificate and must also match the Redirect URI registered on the 42 API application)
 
-## Mécaniques de jeu
-
-- **Boucliers** : 3 par round, perdus un par un sur un coup bloqué. À 0, la garde peut être cassée (guard break)
-- **Dash avant/arrière** : double-tap sur une direction, avec cooldown anti-spam
-- **Cancel / Confirm** : après un normal qui touche, une fenêtre courte permet d'enchaîner vers un special. Un input arrivé après la fenêtre est mis en attente et part quand même à la fin du recovery, mais bien plus tard — donc punissable
-- **Whiff punish / Counter hit** : toucher un adversaire pendant sa recovery (punish) ou pendant son propre startup/active (counter hit) déclenche un popup dédié et étend légèrement la portée du coup suivant
-- **K.O.** : seul un special en hit direct (hors garde) termine un round
-- **Rounds / Matchs** : au meilleur des 3 rounds, compteur de matchs gagnés affiché à l'écran
-- **Stage aléatoire** parmi plusieurs décors
-
-## Architecture du projet
-
-Le dépôt est structuré en plusieurs parties, développées en parallèle par l'équipe :
-
-```
-game/               → moteur de jeu (canvas, physique, combat, animations, IA)
-  game_local.js / local.js   → boucle de jeu et mode local
-  select_screen.js           → écran de sélection de personnage
-  cpu.js / ennemy.js         → adversaire IA
-  GameState.js               → gestion de l'état de partie
-  data/                       → frame data, manifest de sprites, assets
-
-backend/app/        → API (Fastify + Prisma/PostgreSQL, auth JWT)
-  routes/           → auth, users, friends, messages, games
-
-frontend/app/       → interface (Vue 3 + Vite)
-  src/              → MainMenu, Arcade, Online, Multiplayer, Training,
-                       Keybinding, Options, Audio, Credits, PauseMenu...
-
-docs/ws-protocol.md → protocole WebSocket pour le jeu en ligne (en cours de rédaction)
-docker-compose.yml  → orchestration des 3 services (base de données, backend, frontend)
-```
-
-### Répartition du travail
-
-- **Moteur de combat (`game/`)** : logique de mouvement, animations sprite, système de coups (normaux/spéciaux, cancel, hitstun/blockstun), whiff punish, gestion des rounds — développé et itéré au fil du projet, avec sprites recalibrés perso par perso
-- **IA / sélection de personnage** : adversaire contrôlé par ordinateur et écran de sélection, intégrés au moteur de jeu
-- **Backend** : API Fastify avec base PostgreSQL via Prisma, authentification JWT, gestion des comptes, amis et messagerie
-- **Frontend** : application Vue découpée en plusieurs écrans (menu principal, arcade, entraînement, multijoueur local/en ligne, réglages, crédits)
-- **Infrastructure** : conteneurisation Docker (base de données, backend, frontend) via `docker-compose.yml`
-
-## Lancer le projet (branche d'Ana)
+### Running the project
 
 ```bash
-cp env.example .env   # à compléter avec les bonnes valeurs
+cp env.example .env   # then fill in the values
 docker compose up --build
 ```
 
-Le frontend sert l'application (Vite/Nginx) et fait office de reverse-proxy vers le backend ; la base de données PostgreSQL tourne dans son propre conteneur, accessible uniquement depuis le réseau Docker interne.
+The whole stack (PostgreSQL, backend, frontend, nginx) starts with this single command.
+Once it's up, open `https://<SERVER_IP>/` in the browser — the self-signed certificate will
+trigger a one-time browser warning, which is expected in a local/campus dev setup.
 
-Pour lancer uniquement le moteur de jeu en local (hors plateforme, mode développement) :
+### Local (non-Docker) development
 
-1. Servir le dossier `game/` via un serveur HTTP local (ex. Live Server)
-2. Ouvrir la page du jeu dans le navigateur — **nécessaire** car les données (`frame_data.json`, sprites) sont chargées via `fetch()`, incompatible avec une ouverture directe en `file://`
+```bash
+npm run dev   # runs backend (nodemon) and frontend (vite) concurrently, from repo root
+```
 
-## Contrôles (mode local)
+## Resources
 
-| Action | Joueur 1 | Joueur 2 |
+- [Fastify documentation](https://fastify.dev/docs/latest/)
+- [Prisma documentation](https://www.prisma.io/docs)
+- [Vue 3 documentation](https://vuejs.org/guide/introduction.html)
+- [Pinia documentation](https://pinia.vuejs.org/)
+- [42 API OAuth guide](https://api.intra.42.fr/apidoc/guides/getting_started)
+- [nginx reverse proxy documentation](https://nginx.org/en/docs/)
+
+**AI usage**: [Claude Code](https://claude.com/claude-code) was used during development to:
+diagnose and fix a browser-specific OAuth redirect loop (Chrome's automatic HTTPS-upgrade
+behavior conflicting with a plain-HTTP `redirect_uri`), design and implement the nginx
+HTTPS reverse-proxy setup (Dockerfile, entrypoint self-signed cert generation, proxy config
+for the frontend, REST API, and WebSocket routes), and locate stale hardcoded campus IPs in
+the WebSocket connection code. All AI-assisted changes were reviewed and understood by the
+team before being committed.
+
+<!-- TODO: add/replace with any other references your team actually used. -->
+
+## Team Information
+
+<!-- TODO: fill in with your team's actual 42 logins and confirmed roles. -->
+
+| Login | Role(s) | Responsibilities |
 |---|---|---|
-| Déplacement | `A` / `D` | `←` / `→` |
-| Dash | double-tap `A` ou `D` | double-tap `←` ou `→` |
-| Attaque (tap = normal, hold = special) | `Espace` | `Shift` |
+| `<login1>` (JD / nisalmon) | Developer — Game | Fighting game engine: local/CPU mode, online mode, matchmaking/WebSocket protocol on the game side. |
+| `<login2>` | Developer — Game | Fighting game engine (see above). |
+| `<login3>` (Ethann) | Tech Lead / Developer — Backend & Infra | Fastify backend, Prisma/PostgreSQL schema, authentication (password + 42 OAuth + 2FA), Docker/nginx deployment, HTTPS. |
+| `<login4>` (Ana) | Developer — Frontend | Vue SPA hub: profile, friends, settings, chat, Privacy Policy/ToS pages, notifications/i18n. |
 
-## Crédits & sources des assets
+## Project Management
 
-Certains sprites de personnages ont été fournis par un développeur tiers (fan-game inspiré de Pocket Fighter), avec son accord pour un usage privé dans le cadre de ce projet scolaire. **Ces assets ne sont pas destinés à une distribution publique.**
+<!-- TODO: describe how the team actually organized work — meeting cadence, task tracking
+tool (GitHub Issues / Trello / shared doc), and communication channel (Discord/Slack/etc.). -->
 
-## Statut
+- **Task organization**: <TODO>
+- **Communication channel**: <TODO>
+- **Meeting cadence**: <TODO>
 
-- Moteur de combat local : fonctionnel (mouvement, dash, normaux/spéciaux, garde, hitstun/blockstun, K.O., rounds, feedback visuel et sonore)
-- Plateforme (backend/frontend/Docker) : en place sur la branche d'Ana, intégration la plus avancée
-- Jeu en ligne (WebSocket) : en cours
-- Reste à finaliser : équilibrage (frame data par personnage), polish des menus
+## Technical Stack
+
+| Layer | Technology | Why |
+|---|---|---|
+| Frontend | Vue 3 (Composition/Options API) + Pinia + Vite | Component-based SPA with reactive state management; view switching is done through a Pinia store rather than a router, since the app is menu-driven. |
+| Backend | Fastify (Node.js, ESM) | Lightweight, schema-validated REST + native WebSocket support (`@fastify/websocket`) for the game and chat. |
+| Database | PostgreSQL via Prisma ORM (`@prisma/adapter-pg`) | Relational data (users, friendships, messages, match history) with clear foreign-key relations; Prisma gives type-safe queries and migrations. |
+| Auth | `@fastify/jwt` (access + refresh tokens), bcrypt, `otplib`/`qrcode` (2FA), 42 OAuth | Stateless auth suited to a WebSocket-heavy app; 2FA and OAuth cover the optional auth modules. |
+| Reverse proxy | nginx (self-signed TLS) | Single HTTPS entry point in front of the frontend dev server and backend, terminating TLS and proxying REST/WebSocket traffic — required since all connections to the backend must use HTTPS. |
+| Game engine | Vanilla JS + Canvas | Standalone engine (`game/`), not a Vue component tree, imported directly by the frontend. |
+| Deployment | Docker Compose | Single-command startup for the whole stack (`docker compose up --build`). |
+
+## Database Schema
+
+Managed by Prisma (`backend/app/prisma/schema.prisma`):
+
+- **User** — `id`, `email` (unique), `username` (unique), `password` (bcrypt hash),
+  `status` (online/offline), `avatarBase64`, `isTwoFactorEnabled`, `twoFactorSecret`,
+  `role` (`ADMIN` / `USER` / `GUEST` / `MODERATOR`), `createdAt`.
+- **Friendship** — `id`, `senderId` → User, `receiverId` → User, `status`
+  (`PENDING` / `ACCEPTED` / `DECLINED` / `BLOCKED`), `createdAt`.
+- **Message** — `id`, `senderId` → User, `receiverId` → User, `content`, `createdAt`.
+- **Game** — `id`, `player1Id` → User, `player2Id` → User, `winnerId` → User (nullable),
+  `p1RoundsWon`, `p2RoundsWon`, `status` (`INPROGRESS` / `FINISHED` / `CANCELLED`),
+  `createdAt`, `endedAt`.
+
+All foreign keys cascade on delete. `User` is the hub of the schema: it owns its sent/
+received friendships, sent/received messages, and matches played (as player 1, player 2,
+or winner).
+
+## Features List
+
+<!-- TODO: complete with anything implemented after this README was drafted, and fill in
+"Who" for each line. -->
+
+| Feature | Description | Who |
+|---|---|---|
+| Signup / Login | Email + hashed password authentication | `<login>` |
+| 42 OAuth login | Login via the 42 API (`/login/42`) | `<login>` |
+| 2FA | TOTP two-factor authentication (enable/verify) | `<login>` |
+| JWT session | Access token (15 min) + refresh token (7 days) | `<login>` |
+| Profile & avatar | View/update profile, upload avatar (default provided) | `<login>` |
+| Friends system | Send/accept/decline friend requests, online status | `<login>` |
+| Real-time chat | Private messaging over WebSocket (`/api/messages/ws/chat`) | `<login>` |
+| Local game | 2-player local match (keyboard) | `<login>` |
+| CPU game | Match against an AI opponent | `<login>` |
+| Online game | Real-time matchmaking + remote play over WebSocket (`/ws/play`) | `<login>` |
+| French / English UI | Language switcher, translated strings | `<login>` |
+| Privacy Policy / ToS | Accessible pages linked from the main menu | `<login>` |
+
+## Modules
+
+Point target: **14**. Major = 2 points, Minor = 1 point. Only fully functional modules
+count toward the final grade — this list must be kept honest and up to date as the project
+progresses.
+
+| Module | Category | Type | Points | Status | Justification |
+|---|---|---|---|---|---|
+| Use a frontend framework | Web | Minor | 1 | ✅ Implemented | Vue 3 SPA (`frontend/app`). |
+| Use a backend framework | Web | Minor | 1 | ✅ Implemented | Fastify (`backend/app`). |
+| Real-time features (WebSockets) | Web | Major | 2 | ✅ Implemented | `/ws/play` (game) and `/api/messages/ws/chat` (chat), with graceful connect/disconnect handling. |
+| User interaction (chat, profile, friends) | Web | Major | 2 | ✅ Implemented | Basic chat, profile view, friends add/remove — see `Components/Chat.vue`, `Components/User.vue`, `Stores/friends.js`. |
+| Use an ORM | Web | Minor | 1 | ✅ Implemented | Prisma (`@prisma/adapter-pg`). |
+| Standard user management | User Management | Major | 2 | ✅ Implemented | Profile update, avatar upload, friends + online status, profile page. |
+| Remote authentication (OAuth) | User Management | Minor | 1 | ✅ Implemented | 42 OAuth (`/api/auth/login/42`). |
+| 2FA | User Management | Minor | 1 | ✅ Implemented | TOTP via `otplib`/`qrcode` (`/api/auth/2fa/enable`, `/2fa/verify`). |
+| Web-based game | Gaming and UX | Major | 2 | ✅ Implemented | Fighting game, 2D canvas, clear win/loss conditions (`game/`). |
+| Remote players | Gaming and UX | Major | 2 | ✅ Implemented | Online mode with matchmaking, reconnection handling (`game_online.js`, `routes/games_r.js`). |
+| AI Opponent | Artificial Intelligence | Major | 2 | 🚧 Planned | CPU logic exists (`game/ennemy.js`, `game/cpu.js`) — to confirm it meets "challenging but beatable" before claiming. |
+| Tournament system | Gaming and UX | Minor | 1 | 🚧 Planned | Not yet implemented. |
+| Game customization | Gaming and UX | Minor | 1 | 🚧 Planned | Not yet implemented. |
+| Multiple languages (i18n) | Accessibility & i18n | Minor | 1 | 🚧 In progress | Currently 2 languages (FR/EN); the module requires 3. |
+| Public API | Web | Major | 2 | 🚧 In progress | REST endpoints exist under `/api/`, but secured API key + rate limiting + documentation are not yet implemented. |
+
+Confirmed points so far: **1+1+2+2+1+2+1+1+2+2 = 15** (already above the 14-point target from
+the Web / User Management / Gaming modules alone), before counting the modules still in
+progress.
+
+<!-- TODO: update statuses as work progresses, and remove/adjust any module that ends up
+not fully functional by evaluation time — non-functional modules score 0. -->
+
+## Individual Contributions
+
+<!-- TODO: for each team member, describe concretely what they built, which challenges
+they ran into, and how they solved them. Required by the subject for peer-evaluation. -->
+
+- **`<login1>` / `<login2>` (game)**: <TODO>
+- **`<login3>` (backend/infra)**: <TODO>
+- **`<login4>` (frontend hub)**: <TODO>
+
+## Known Limitations
+
+- `game/todo.md` tracks known issues in the local game engine (dash move, P2 hit range).
+- The `/api` Public API module is not yet secured (no API key, no rate limiting).
+- Only 2 of the 3 languages required for the i18n module are currently translated.
+- Self-signed TLS certificate: browsers will show a one-time security warning on first visit.

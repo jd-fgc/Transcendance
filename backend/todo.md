@@ -1,26 +1,26 @@
-Apprendre le js et les frameworks
-Implementer
 
 
-## Base de donée a continuer
-model Friend {
-  id        Int      @id @default(autoincrement())
-  status    String
-}
+FAIRE LE BOUTON 2FA ET OAUTH
 
-model Message {
-  id        Int      @id @default(autoincrement())
-  content   String
-}
+VERIF FRONT PUIS APPEL BACKEND
 
-model Auth {
-  id        Int      @id @default(autoincrement())
-}
+NGINX 
 
-model Game {
-  id        Int      @id @default(autoincrement())
-  in_game   Boolean  @default(false)
-}
+WS CHAT DE UP
+
+MULTI LANGUAGE
+
+
+API PUBLIC
+
+
+
+
+
+
+
+
+
 
 
 
@@ -33,57 +33,46 @@ model Game {
     GET     /api/auth/me	    Récupérer les infos de l'utilisateur connecté ✅
 
 
-👤 Utilisateurs & Profil (obligatoire) 🚧
+👤 Utilisateurs & Profil (obligatoire)  ✅
     Méthode	Route	                Description ✅
     GET	    /api/users	            Liste des utilisateurs ✅
     GET	    /api/users/:id	        Profil d'un utilisateur précis ✅
     PUT	    /api/users/:id	        Modifier son profil ✅
     DELETE	/api/users/:id	        Supprimer son compte ✅
-    POST	/api/users/:id/avatar	Uploader un avatar 🚧
+    POST	/api/users/:id/avatar	Uploader un avatar ✅
     GET	    /api/users/:id/status	Statut en ligne/hors ligne ✅
 
 
 🤝 Amis (obligatoire — "User interaction" module) ✅
     GET	    /api/friends	        Liste de mes amis ✅
-    POST	/api/friends/:id	    Ajouter un ami ✅ 
+    POST	/api/friends/:id	    Ajouter un ami ✅
     DELETE	/api/friends/:id	    Retirer un ami ✅
     GET	    /api/friends/requests	Demandes d'amis en attente ✅
     POST	/api/friends/accept/:id	Accepter une demande ✅
 
 
-💬 Chat (si module "User interaction / Chat") 🚧
+💬 Chat (si module "User interaction / Chat") ✅
+💬 Chat (si module "User interaction / Chat") ✅
     GET	    /api/messages/:userId	Historique des messages avec un user ✅
     POST	/api/messages	        Envoyer un message ✅
-    DELETE	/api/messages/:id	    Supprimer un message ✅
     POST	/api/users/:id/block	Bloquer un utilisateur (chat avancé) ✅
-    WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel 🚧
+    WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel ✅
+    WS	    /ws/chat	            Connexion WebSocket pour le chat en temps réel ✅
 
 
-🎮 Jeu / Game (si module Gaming) 🚧
-    POST	/api/games	Créer/démarrer une partie
-    GET	    /api/games/:id	État d'une partie en cours
-    POST	/api/games/:id/move	Envoyer une action de jeu
-    GET	    /api/games/history	Historique des parties d'un user
-    WS	    /ws/game/:id	Connexion WebSocket pour jouer en temps réel
+🎮 Jeu / Game (si module Gaming)  ✅
+    GET	    /api/games/history	Historique des parties d'un user  ✅
+    WS	    /ws/game/:id	Connexion WebSocket pour jouer en temps réel ✅
+
+📊 Stats & Notifications (si modules concernés) 🚧
+    GET	/api/users/:id/stats	    Stats de jeu (victoires, défaites, ranking) 🚧
+    GET	/api/leaderboard	        Classement général 🚧
+    GET	/api/notifications	        Notifications de l'utilisateur 🚧
+    PUT	/api/notifications/:id/read	Marquer comme lue 🚧
 
 
-🏆 Tournois (si module Tournament)
-    POST	/api/tournaments	            Créer un tournoi
-    GET	    /api/tournaments	            Liste des tournois
-    GET	    /api/tournaments/:id	        Détails + bracket d'un tournoi
-    POST	/api/tournaments/:id/join	    S'inscrire à un tournoi
-    GET	    /api/tournaments/:id/matches	Liste des matchs du tournoi
-
-
-📊 Stats & Notifications (si modules concernés)
-    GET	/api/users/:id/stats	    Stats de jeu (victoires, défaites, ranking)
-    GET	/api/leaderboard	        Classement général
-    GET	/api/notifications	        Notifications de l'utilisateur
-    PUT	/api/notifications/:id/read	Marquer comme lue
-
-
-🔑 OAuth / 2FA (si modules concernés)
-    GET	    /api/auth/google	        Redirection vers OAuth Google
-    GET	    /api/auth/google/callback	Retour d'OAuth Google
-    POST	/api/auth/2fa/enable	    Activer le 2FA
-    POST	/api/auth/2fa/verify	    Vérifier le code 2FA
+🔑 OAuth / 2FA (si modules concernés) ✅
+    GET	    /api/auth/google	        Redirection vers OAuth 42  ✅
+    GET	    /api/auth/google/callback	Retour d'OAuth 42  ✅
+    POST	/api/auth/2fa/enable	    Activer le 2FA ✅
+    POST	/api/auth/2fa/verify	    Vérifier le code 2FA ✅

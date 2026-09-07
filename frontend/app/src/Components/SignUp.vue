@@ -3,11 +3,9 @@
 	import AppButton from './AppButton.vue'
 	import { useTokenStore } from '../Stores/token.js'
 	import { UserName } from '../Stores/Username.js'
+	import { useI18n } from 'vue-i18n'
 
-	defineProps({
-	title: { type: String, required: true }
-	})
-	const emit = defineEmits(['close'])
+	const { t, locale } = useI18n({useScope: 'global'})
 
 	const email = ref('')
 	const password = ref('')
@@ -16,6 +14,8 @@
 	const errorMsg = ref('')
 	const TokenStore = useTokenStore()
 	const NewUserName = UserName()
+
+	const emit = defineEmits(['close'])
 
 	async function fetchSubmit() {
 		errorMsg.value = ''
@@ -47,9 +47,17 @@
 			TokenStore.connect(data)
 			NewUserName.setName(username.value)
 			emit('close')
-			} catch (err) {
-				errorMsg.value = err.message
-			}
+		} catch (err) {
+			errorMsg.value = err.message
+		}
+	}
+
+	function openTerms() {
+		window.open('/terms.html', '_blank', 'noopener,noreferrer')
+	}
+
+	function openPolicy() {
+		window.open('/policy.html', '_blank', 'noopener,noreferrer')
 	}
 </script>
 
@@ -57,7 +65,7 @@
 	<div class="modal-overlay" @click.self="emit('close')">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h1 class="modal-title">SIGN UP</h1>
+				<h1 class="modal-title">{{t('signup.signup')}}</h1>
 			</div>
 			<div class="modal-body">
 				<form class="sign-up-form" @submit.prevent="fetchSubmit">
@@ -66,20 +74,33 @@
 						<input id="email" v-model="email" type="text" required>
 					</div>
 					<div class="field">
-						<label for="password">Password</label>
+						<label for="password">{{t('signup.password')}}</label>
 						<input id="password" v-model="password" type="password" required>
 					</div>
 					<div class="field">
-						<label for="confirmpassword">Confirm Password</label>
+						<label for="confirmpassword">{{t('signup.conf_password')}}</label>
 						<input id="confirmpassword" v-model="confirmpassword" type="password" required>
 					</div>
 					<div class="field">
-						<label for="username">Username</label>
+						<label for="username">{{t('signup.username')}}</label>
 						<input id="username" v-model="username" type="text" required>
+					</div>
+					<div class="field-policy">
+						<input type="checkbox" id="confidentiality" name="confidentiality" required>
+						<label for="confidentiality">
+							{{t('signup.read')}}
+							<a href="#" @click.prevent="openPolicy()">{{t('signup.privacy')}}</a>
+						</label>
+						<br>
+						<input type="checkbox" id="terms" name="terms" required>
+						<label for="terms">
+							{{t('signup.read')}}
+							<a href="#" @click.prevent="openTerms()">{{t('signup.terms')}}</a>
+						</label>
 					</div>
 					<p v-if="errorMsg" style="color: red;">{{ errorMsg }}</p>
 					<div class="submit">
-						<AppButton type="submit">Submit</AppButton>
+						<AppButton type="submit">{{t('signup.submit')}}</AppButton>
 					</div>
 				</form>
 			</div>
@@ -145,6 +166,10 @@
 
 	.field input:focus {
 		outline: none;
+	}
+
+	.field-policy {
+		margin-bottom: 15px;
 	}
 
 	.submit {

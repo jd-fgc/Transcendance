@@ -1,51 +1,10 @@
+import { Character } from "./utils.js"
 import { AI, ai_opponent } from "./ennemy.js"
 import { GameState } from "./GameState.js"
 import { select_screen, Icons } from "./select_screen.js"
 import frameDataJSON from './data/frame_data.json'
 import spriteDataJSON from './data/sprite_manifest.json'
 
-
-class Character {
-    constructor(x, y) {
-        this.x = x
-        this.y = y
-        this.verticalOffset = 0
-        this.left = false
-        this.right = false
-        this.facing = "right"
-        this.isDashing = false
-        this.dashTimer = 0
-        this.dashCooldown = 0
-        this.dashType = null
-        this.state = "idle"
-        this.lastState = ""
-        this.isAttacking = false
-        this.attackTimer = 0
-        this.hitConfirmed = false
-        this.lastLeftPress = 0
-        this.lastRightPress = 0
-        this.chargingAttack = false
-        this.attackPressTime = 0
-        this.canCancel = false
-        this.cancelTimer = 0
-        this.isStunned = false
-        this.stunTimer = 0
-        this.isBlocking = false
-        this.shields = 3
-        this.isGuardBroken = false
-        this.currentFrame = 0
-        this.frameTimer = 0
-        this.name = ""
-        this.roundsWon = 0
-        this.matchesWon = 0
-        this.whiffSoundPlayed = false
-        this.pendingPunish = false
-        this.pendingCounter = false
-        this.punishRangeBonus = 0
-        this.cancelWindowFrames = 16
-        this.queuedState = null
-    }
-}
 
 export let canvas = null
 export let ctx = null
@@ -78,6 +37,7 @@ const PUSHBOX_WIDTH = () => size_x * 0.5
 const CANCEL_WINDOW_FRAMES = 19
 p1.name = ""
 p2.name = ""
+let gp = null
 
 // Load data
 let frameData = null
@@ -116,6 +76,9 @@ async function loadGameData() {
 
 export
 function getMoveData(characterName, moveName) {
+    if (!frameData) {
+        return
+    }
     return frameData.characters[characterName][moveName]
 }
 
@@ -217,7 +180,7 @@ document.addEventListener("keydown", function(event) {
         }
     }
     // Player 1
-    if (event.key === "a") {
+    if (event.key === "a" || event.key === "A") {
         let now = performance.now()
         if ((now - p1.lastLeftPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && inCountdown === false && p1.lastLeftPress > p1.lastRightPress) {
             startDash(p1, "left", p2)
@@ -226,7 +189,7 @@ document.addEventListener("keydown", function(event) {
         p1.left = true
     }
 
-    if (event.key === "d") {
+    if (event.key === "d" || event.key === "D") {
         let now = performance.now()
         if ((now - p1.lastRightPress) < 300 && p1.isDashing == false && p1.isAttacking == false && p1.isStunned == false && p1.dashCooldown <= 0 && inCountdown === false && p1.lastLeftPress < p1.lastRightPress) {
             startDash(p1, "right", p2)
@@ -276,11 +239,11 @@ document.addEventListener("keydown", function(event) {
 })
 
 document.addEventListener("keyup", function(event) {
-    if (event.key === "a") {
+    if (event.key === "a" || event.key === "A") {
         p1.left = false
     }
 
-    if (event.key === "d") {
+    if (event.key === "d" || event.key === "D") {
         p1.right = false
     }
 
@@ -861,16 +824,27 @@ function clampPosition(player, opponent) {
 }
 
 //Sound Assets
-const b_Dash_S = loadSound("../../game/data/Assets/UI/backDash.mp3")
-const break_S = loadSound("../../game/data/Assets/UI/break.mp3")
-const hit_S = loadSound("../../game/data/Assets/UI/dmg.mp3")
-const f_dash_S = loadSound("../../game/data/Assets/UI/forwardDash.mp3")
-const block_S = loadSound("../../game/data/Assets/UI/guard.mp3")
-const ko_S = loadSound("../../game/data/Assets/UI/KO.mp3")
-const normal_d_S = loadSound("../../game/data/Assets/UI/normalDirectionnel.mp3")
-const normal_n_S = loadSound("../../game/data/Assets/UI/normalNeutral.mp3")
-const special_d_S = loadSound("../../game/data/Assets/UI/specialDirectionnel.mp3")
-const special_n_S = loadSound("../../game/data/Assets/UI/specialNeutral.mp3")
+import backDashSound from "../../game/data/Assets/UI/backDash.mp3"
+import breakSound from "../../game/data/Assets/UI/break.mp3"
+import dmgSound from "../../game/data/Assets/UI/dmg.mp3"
+import forwardDashSound from "../../game/data/Assets/UI/forwardDash.mp3"
+import guardSound from "../../game/data/Assets/UI/guard.mp3"
+import koSound from "../../game/data/Assets/UI/KO.mp3"
+import normalDirectionalSound from "../../game/data/Assets/UI/normalDirectionnel.mp3"
+import normalNeutralSound from "../../game/data/Assets/UI/normalNeutral.mp3"
+import specialDirectionalSound from "../../game/data/Assets/UI/specialDirectionnel.mp3"
+import specialNeutralSound from "../../game/data/Assets/UI/specialNeutral.mp3"
+
+const b_Dash_S = new Audio(backDashSound)
+const break_S = new Audio(breakSound)
+const hit_S = new Audio(dmgSound)
+const f_dash_S = new Audio(forwardDashSound)
+const block_S = new Audio(guardSound)
+const ko_S = new Audio(koSound)
+const normal_d_S = new Audio(normalDirectionalSound)
+const normal_n_S = new Audio(normalNeutralSound)
+const special_d_S = new Audio(specialDirectionalSound)
+const special_n_S = new Audio(specialNeutralSound)
 
 function loadSound(path) {
     let audio = new Audio(path)
@@ -1003,7 +977,7 @@ function resetForRound(character, startX) {
 // Refresh screen
 function ScreenRefresh(timestamp) {
     if (game.state === "selection") {
-        select_screen(Object.keys(frameData.characters))
+        select_screen(Object.keys(frameData.characters), canvas, ctx)
     } else if (game.state === "game" && game.gamemode === "cpu") {
         cpu_fight(timestamp, true)
     } else if (game.state === "game" && game.gamemode === "training") {
@@ -1015,6 +989,8 @@ function ScreenRefresh(timestamp) {
     } else if (game.state === "game" && game.gamemode === "local") {
         cpu_fight(timestamp, false)
     }
+    if (gp && gp.buttons[15].pressed)
+        console.log(gp)
     requestAnimationFrame(ScreenRefresh)
 }
 
@@ -1170,6 +1146,7 @@ function cpu_fight(timestamp, is_ai) {
         checkBlocking(p2)
         updateStun(p1, dt)
         updateStun(p2, dt)
+
         checkMove(p1, p2)
         checkMove(p2, p1)
         if (is_ai) {
@@ -1269,29 +1246,29 @@ function cpu_fight(timestamp, is_ai) {
     // debugPrint(p2, "p2", canvas.width - 250, 20)
 
     // DEBUG HITBOX
-    if (p1.isAttacking) {
-        let move = getMoveData(p1.name, p1.state)
-        if (move) {
-            let phase = getAttackPhase(p1, move)
-            if (phase === "active") {
-                let hitbox = getHitboxPosition(p1, move)
-                ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
-                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
-            }
-        }
-    }
+    // if (p1.isAttacking) {
+    //     let move = getMoveData(p1.name, p1.state)
+    //     if (move) {
+    //         let phase = getAttackPhase(p1, move)
+    //         if (phase === "active") {
+    //             let hitbox = getHitboxPosition(p1, move)
+    //             ctx.fillStyle = "rgba(255, 0, 0, 0.5)"
+    //             ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+    //         }
+    //     }
+    // }
 
-    if (p2.isAttacking) {
-        let move = getMoveData(p2.name, p2.state)
-        if (move) {
-            let phase = getAttackPhase(p2, move)
-            if (phase === "active") {
-                let hitbox = getHitboxPosition(p2, move)
-                ctx.fillStyle = "rgba(0, 100, 255, 0.5)"
-                ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
-            }
-        }
-    }
+    // if (p2.isAttacking) {
+    //     let move = getMoveData(p2.name, p2.state)
+    //     if (move) {
+    //         let phase = getAttackPhase(p2, move)
+    //         if (phase === "active") {
+    //             let hitbox = getHitboxPosition(p2, move)
+    //             ctx.fillStyle = "rgba(0, 100, 255, 0.5)"
+    //             ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height)
+    //         }
+    //     }
+    // }
 }
 
 function random_opponent() {

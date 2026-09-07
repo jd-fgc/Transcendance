@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { userAvatar } from './avatar';
 
 export const useTokenStore = defineStore( 'tokenstore', {
 	state: () => ({
@@ -7,29 +8,33 @@ export const useTokenStore = defineStore( 'tokenstore', {
 	}),
 	actions: {
 		connect(data) {
+			const avatarStore = userAvatar()
 			localStorage.setItem('token', data.token)
 			this.token = data.token
 			localStorage.setItem('refreshtoken', data.refreshtoken)
 			this.refreshtoken = data.refreshtoken
+			avatarStore.getAvatar()
 		},
 		disconnect() {
+			const avatarStore = userAvatar()
 			localStorage.removeItem('token')
 			localStorage.removeItem('refreshtoken')
 			localStorage.removeItem('username')
+			avatarStore.resetAvatar()
 			this.token = null
-            this.refreshtoken = null
+			this.refreshtoken = null
 		},
 		async logout() {
-            try {
-                await fetch(import.meta.env.VITE_API_URL + "api/auth/logout", {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${this.token}` }
-                })
-            } catch (err) {
-                console.error(err)
-            } finally {
-                this.disconnect()
-            }
+			try {
+				await fetch(import.meta.env.VITE_API_URL + "api/auth/logout", {
+					method: 'POST',
+					headers: { 'Authorization': `Bearer ${this.token}` }
+				})
+			} catch (err) {
+				console.error(err)
+			} finally {
+				this.disconnect()
+			}
 		},
 		async extractID() {
 			if (!this.token) return
@@ -55,15 +60,54 @@ export const useTokenStore = defineStore( 'tokenstore', {
 			}
 
 			const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
-			const r = await fetch(`${baseURL}api/users/${userID}`, {
+			const url = `${baseURL}api/users/${userID}`
+			const options = {
 				method: 'DELETE',
 				headers: { 'Authorization': `Bearer ${this.token}` }
-			})
+			}
+			let r = await fetch(url, options)
+			if (r.status === 401) {
+				console.log("Error 401 : Invalid Token")
+				const newToken = await this.fetchRefreshToken()
+				if (newToken) {
+					options.headers['Authorization'] = `Bearer ${newToken}`
+					r = await fetch(url, options)
+				} else {
+					await this.logout()
+				}
+			}
 			if (!r.ok) {
 				const errorData = await r.json().catch(() => ({}))
 				throw new Error(errorData.message || "Error during delete")
 			}
 			this.disconnect()
+		},
+		async fetchRefreshToken() {
+			if (!this.refreshtoken) {
+				this.disconnect()
+				return
+			}
+			try {
+				const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
+				const r = await fetch(`${baseURL}api/auth/refresh`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ refreshtoken: this.refreshtoken })
+				})
+				if (!r.ok) {
+					this.disconnect()
+					throw new Error("Session expired, please log in again.")
+				}
+				const data = await r.json()
+				const receivedToken = data.token || data.new_token
+				this.token = receivedToken
+				localStorage.setItem('token', receivedToken)
+				console.log("New token !")
+				return receivedToken
+			} catch (err) {
+				console.error("Error during token refreshing :", err)
+				this.disconnect()
+			}
 		}
 	}
 })

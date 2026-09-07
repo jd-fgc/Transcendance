@@ -1,0 +1,43 @@
+export
+class Character {
+    constructor(x, y) {
+        this.x = x
+        this.y = y
+        this.verticalOffset = 0
+        this.left = false
+        this.right = false
+        this.facing = "right"
+        this.isDashing = false
+        this.dashTimer = 0
+        this.dashCooldown = 0
+        this.dashType = null
+        this.state = "idle"
+        this.lastState = ""
+        this.isAttacking = false
+        this.attackTimer = 0
+        this.hitConfirmed = false
+        this.lastLeftPress = 0
+        this.lastRightPress = 0
+        this.chargingAttack = false
+        this.attackPressTime = 0
+        this.canCancel = false
+        this.cancelTimer = 0
+        this.isStunned = false
+        this.stunTimer = 0
+        this.isBlocking = false
+        this.shields = 3
+        this.isGuardBroken = false 
+        this.currentFrame = 0
+        this.frameTimer = 0
+        this.name = ""
+        this.roundsWon = 0
+        this.matchesWon = 0
+        this.whiffSoundPlayed = false
+        this.pendingPunish = false
+        this.pendingCounter = false
+        this.punishRangeBonus = 0
+        this.cancelWindowFrames = 16
+        this.queuedState = null
+        this.role = ""
+    }
+}
