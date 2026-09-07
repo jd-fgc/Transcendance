@@ -7,7 +7,8 @@
     "generate": "prisma generate",
     "postinstall": "prisma generate",
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "studio": "sh -c 'prisma studio --port 5556 --browser none & socat TCP-LISTEN:5555,fork,reuseaddr TCP:127.0.0.1:5556'"
   },
   "engines": {
     "node": ">=20.19"
