@@ -340,11 +340,8 @@ function frameRange(character, start, end) {
     let frames = []
 
     for (let i = start; i <= end; i++) {
-        // Formate le numéro de frame (ex: 0 -> "000", 12 -> "012") selon la convention de tes fichiers
         let frameNum = String(i).padStart(3, '0')
         let fileName = `frame_${frameNum}.png`
-
-        // Construit la clé de recherche relative (sensible/insensible à la casse)
         let searchPath = `/${character}/${fileName}`.toLowerCase()
         let matchKey = Object.keys(characterFrames).find(key =>
             key.toLowerCase().includes(searchPath)
@@ -352,7 +349,6 @@ function frameRange(character, start, end) {
 
         let img = new Image()
         if (matchKey) {
-            // allCharacterSprites[matchKey] contient la vraie URL /@fs/... générée par Vite
             img.src = characterFrames[matchKey]
         } else {
             console.error(`Frame introuvable pour ${character} : ${fileName}`)

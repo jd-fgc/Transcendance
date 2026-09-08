@@ -11,6 +11,10 @@ export const userAction = defineStore( 'useraction', {
 			this.action = new_action
 		},
 		async fetchChangeMail(email) {
+			const safeEmail = email ? email.trim() : ''
+            if (!safeEmail || !safeEmail.includes('@') || !safeEmail.includes('.')) {
+                throw new Error("Invalid email format.")
+            }
 			const TokenStore = useTokenStore()
 			if (!TokenStore.token) {
 				TokenStore.logout()
@@ -28,12 +32,12 @@ export const userAction = defineStore( 'useraction', {
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json',
 						   'Authorization': `Bearer ${TokenStore.token}` },
-				body: JSON.stringify({ email })
+				body: JSON.stringify({ email: safeEmail })
 			}
 
 			let r = await fetch(url, options)
 
-			if (r.status === 401) {
+			if (r.status === 401) {``
 				console.log("Error 401 : Invalid token")
 				const newToken = await TokenStore.fetchRefreshToken()
 				if (newToken) {
@@ -49,6 +53,12 @@ export const userAction = defineStore( 'useraction', {
 			}
 		},
 		async fetchChangePassword(password, confirmpassword) {
+			if (!password || !confirmpassword) {
+                throw new Error("Passwords cannot be empty.")
+            }
+			if (password.length < 8) {
+                throw new Error("Password must be at least 8 characters long.")
+            }
 			if (password !== confirmpassword) {
 				throw new Error("Invalid passwords")
 			}
@@ -88,6 +98,16 @@ export const userAction = defineStore( 'useraction', {
 			}
 		},
 		async fetchChangeName(username) {
+			const safeUsername = username ? username.trim() : ''
+            if (!safeUsername) {
+                throw new Error("Username cannot be empty.")
+            }
+            if (safeUsername.includes(' ')) {
+                throw new Error("Username cannot contain spaces.")
+            }
+            if (safeUsername.length < 1 || safeUsername.length > 20) {
+				throw new Error("Username must be between 1 and 20 characters.")
+			}
 			const UsernameStore = UserName()
 			const TokenStore = useTokenStore()
 			const userID = await TokenStore.extractID()
@@ -104,7 +124,7 @@ export const userAction = defineStore( 'useraction', {
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json',
 						   'Authorization': `Bearer ${TokenStore.token}` },
-				body: JSON.stringify({ username })
+				body: JSON.stringify({ username: safeUsername })
 			}
 
 			let r = await fetch(url, options)
@@ -123,7 +143,7 @@ export const userAction = defineStore( 'useraction', {
 				const errorData = await r.json().catch(() => ({}))
 				throw new Error(errorData.message || "Error during username modification")
 			} else {
-				UsernameStore.setName(username)
+				UsernameStore.setName(safeUsername)
 			}
 		}
 	}

@@ -21,10 +21,12 @@ export async function apiFetch(endpoint, options = {}) {
         throw new Error('Session expired');
     }
 
+    const isFormData = options.body instanceof FormData;
+
     const config = {
         ...options,
         headers: {
-            'Content-Type': 'application/json',
+            ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
             ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
             ...options.headers,
         },
@@ -35,12 +37,12 @@ export async function apiFetch(endpoint, options = {}) {
     if (response.status === 401) {
         localStorage.removeItem('token');
         if (window.location.pathname !== '/') window.location.href = '/'; 
-        throw new Error('Non autorisé');
+        throw new Error('Not authorized');
     }
 
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Errorr HTTP ${response.status}`);
+        throw new Error(errorData.message || `Error HTTP ${response.status}`);
     }
 
     if (response.status !== 204) {

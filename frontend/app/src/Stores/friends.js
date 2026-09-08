@@ -42,6 +42,11 @@ export const userFriends = defineStore( 'userFriends', {
 			}
 		},
 		async getInfoUser(userID) {
+
+			if (userID === undefined || userID === null || isNaN(Number(userID))) {
+                throw new Error("Invalid user ID provided.")
+            }
+
 			try {
 				const TokenStore = useTokenStore()
 				const baseURL = import.meta.env.VITE_API_URL.replace(/\/+$/, '')
@@ -73,6 +78,9 @@ export const userFriends = defineStore( 'userFriends', {
 			}
 		},
 		async addFriend(receiverId) {
+			if (receiverId === undefined || receiverId === null || isNaN(Number(receiverId))) {
+                throw new Error("Invalid receiver ID to add as friend.")
+            }
 			const TokenStore = useTokenStore()
 			const userId = await TokenStore.extractID()
 			const baseURL = import.meta.env.VITE_API_URL.replace(/\/+$/, '')
@@ -133,6 +141,9 @@ export const userFriends = defineStore( 'userFriends', {
 			return data
 		},
 		async AcceptRequest(friendshipId) {
+			if (friendshipId === undefined || friendshipId === null || isNaN(Number(friendshipId))) {
+                throw new Error("Invalid friendship ID to accept.")
+            }
 			const TokenStore = useTokenStore()
 			const userId = await TokenStore.extractID()
 			const baseURL = import.meta.env.VITE_API_URL.replace(/\/+$/, '')
@@ -165,6 +176,9 @@ export const userFriends = defineStore( 'userFriends', {
 			}
 		},
 		async DeleteFriend(friendshipId) {
+			if (friendshipId === undefined || friendshipId === null || isNaN(Number(friendshipId))) {
+                throw new Error("Invalid friendship ID to delete.")
+            }
 			const TokenStore = useTokenStore()
 			const userId = await TokenStore.extractID()
 			const baseURL = import.meta.env.VITE_API_URL.replace(/\/+$/, '')

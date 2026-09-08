@@ -2,84 +2,86 @@ import { defineStore } from 'pinia';
 import bisonAvatar from '../../../game/data/Assets/M-Bison/M-Bison_select_screen.png?inline'
 import { useTokenStore } from './token';
 import { userFriends } from './friends';
+import { apiFetch } from '../api.js';
 
 export const userAvatar = defineStore('useravatar', {
-	state: () => ({
-		avatar: bisonAvatar
-	}),
-	actions: {
-		async setAvatar(new_avatar) {
-			this.avatar = new_avatar || bisonAvatar
-		},
-		resetAvatar() {
-			this.avatar = bisonAvatar
-		},
-		async getAvatar() {
-			const TokenStore = useTokenStore()
-			try {
-				const userID = await TokenStore.extractID()
-				if (userID) {
-					const userFriendsStore = userFriends()
-					const userinfo = await userFriendsStore.getInfoUser(userID)
-					if (userinfo && userinfo.avatarBase64) {
-						this.avatar = userinfo.avatarBase64
-						return userinfo.avatarBase64}
-			}} catch (error) {
-				console.error("Avatar error :", error)
-			}
-			this.avatar = bisonAvatar
-			return bisonAvatar
-		},
-		async fetchAvatarImage(file) {
-			const TokenStore = useTokenStore()
-			if (!TokenStore.token) {
-				TokenStore.logout()
-				throw new Error("You have to be connected.")
-			}
+    state: () => ({
+        avatar: bisonAvatar
+    }),
+    actions: {
+        async setAvatar(new_avatar) {
+            this.avatar = new_avatar || bisonAvatar
+        },
+        resetAvatar() {
+            this.avatar = bisonAvatar
+        },
+        async getAvatar() {
+            const TokenStore = useTokenStore()
+            try {
+                const userID = await TokenStore.extractID()
+                if (userID) {
+                    const userFriendsStore = userFriends()
+                    const userinfo = await userFriendsStore.getInfoUser(userID)
+                    if (userinfo && userinfo.avatarBase64) {
+                        this.avatar = userinfo.avatarBase64
+                        return userinfo.avatarBase64
+                    }
+                }
+            } catch (error) {
+                console.error("Avatar error :", error)
+            }
+            this.avatar = bisonAvatar
+            return bisonAvatar
+        },
+        async fetchAvatarImage(file) {
+            const TokenStore = useTokenStore()
+            if (!TokenStore.token) {
+                TokenStore.logout()
+                throw new Error("You have to be connected.")
+            }
 
-			const userID = await TokenStore.extractID()
-			if (!userID) {
-				throw new Error("Can't find user's ID")
-			}
+            const userID = await TokenStore.extractID()
+            if (!userID) {
+                throw new Error("Can't find user's ID")
+            }
 
-			const formData = new FormData()
-			formData.append('avatar', file)
+            const formData = new FormData()
+            formData.append('avatar', file)
 
-			try {
-				const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
-				const url = `${baseURL}api/users/${userID}/avatar`
-				const options = {
-					method: 'POST',
-					headers: { 'Authorization': `Bearer ${TokenStore.token}` },
-					body: formData
-				}
+            try {
+                const url = `/api/users/${userID}/avatar`
+                const options = {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${TokenStore.token}` },
+                    body: formData
+                }
 
-				let r = await fetch(url, options)
-				if (r.status === 401) {
-					console.log("Error 401 : Invalid token")
-					const newToken = await TokenStore.fetchRefreshToken()
-					if (newToken) {
-						options.headers['Authorization'] = `Bearer ${newToken}`
-						r = await fetch(url, options)
-					} else {
-						TokenStore.logout()
-						return
-					}
-				}
+                let r = await fetch(url, options)
+                if (r.status === 401) {
+                    console.log("Error 401 : Invalid token")
+                    const newToken = await TokenStore.fetchRefreshToken()
+                    if (newToken) {
+                        options.headers['Authorization'] = `Bearer ${newToken}`
+                        r = await fetch(url, options)
+                    } else {
+                        TokenStore.logout()
+                        return
+                    }
+                }
 
-				if (!r.ok) {
-					const errorData = await r.json().catch(() => ({}))
-					throw new Error(errorData.message || "Error during file transmission")
-				}
+                if (!r.ok) {
+                    const errorData = await r.json().catch(() => ({}))
+                    throw new Error(errorData.message || "Error during file transmission")
+                }
 
-				const data = await r.json()
+                const data = await r.json()
 
-				await this.getAvatar()
-				return data.avatar
-			} catch (error) {
-				console.error('Error :', error.message)
-				throw error
-			}
-		}
-	}
+                await this.getAvatar()
+                return data.avatar
+            } catch (error) {
+                console.error('Error :', error.message)
+                throw error
+            }
+        }
+    }
 })

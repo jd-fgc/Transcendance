@@ -6,6 +6,7 @@
 	import { UserName } from '../Stores/Username.js'
 	import User from './User.vue'
 	import { useI18n } from 'vue-i18n'
+	import { apiFetch } from '../api.js'
 
 	const { t, locale } = useI18n({useScope: 'global'})
 
@@ -33,28 +34,33 @@
 	async function fetchLogin() {
 		errorMsg.value = ''
 
+		if (!email.value.trim() || !password.value.trim()) {
+			errorMsg.value = "Email and password cannot be empty."
+			return
+		}
+
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+		if (!emailRegex.test(email.value)) {
+			errorMsg.value = "Invalid email format."
+			return
+		}
+
 		try {
-			const r = await fetch(import.meta.env.VITE_API_URL + "api/auth/login", {
+			const data = await apiFetch('/api/auth/login', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({email: email.value,
-									  password: password.value})
+				body: JSON.stringify({
+					email: email.value,
+					password: password.value
+				})
 			})
-			let data
-			try {
-				data = await r.json()
-			} catch {
-				throw new Error(`Invalid server response (status ${r.status})`)
-			}
-			if (!r.ok) {
-				throw new Error(data.error || "Unknown error")
-			}
+
 			TokenStore.connect(data)
 			emit('close')
+			await UserNameStore.getUsername()
+
 		} catch (err) {
 			errorMsg.value = err.message
 		}
-		await UserNameStore.getUsername()
 	}
 </script>
 

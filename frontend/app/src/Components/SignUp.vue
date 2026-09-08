@@ -4,6 +4,7 @@
 	import { useTokenStore } from '../Stores/token.js'
 	import { UserName } from '../Stores/Username.js'
 	import { useI18n } from 'vue-i18n'
+	import { apiFetch } from '../api.js'
 
 	const { t, locale } = useI18n({useScope: 'global'})
 
@@ -20,44 +21,51 @@
 	async function fetchSubmit() {
 		errorMsg.value = ''
 
+		const trimmedEmail = email.value.trim()
+		const trimmedUsername = username.value.trim()
+		const trimmedPassword = password.value.trim()
+
+		if (!trimmedEmail || !trimmedUsername || !trimmedPassword) {
+			errorMsg.value = "All fields are required."
+			return
+		}
+
+		if (!trimmedEmail.includes('@') || !trimmedEmail.includes('.')) {
+			errorMsg.value = "Invalid email format."
+			return
+		}
+
+		if (trimmedUsername.length < 1) {
+			errorMsg.value = "Username must mor than 1."
+			return
+		}
+		if (trimmedUsername.includes(' ')) {
+			errorMsg.value = "Username cannot contain spaces."
+			return
+		}
+
 		if (password.value !== confirmpassword.value) {
-			errorMsg.value = "Invalid passwords"
+			errorMsg.value = "Passwords do not match."
 			return
 		}
 
 		try {
-			const r = await fetch(import.meta.env.VITE_API_URL + "api/auth/register", {
+			const data = await apiFetch('/api/auth/register', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({email: email.value,
-									  password: password.value,
-									  username: username.value})
+				body: JSON.stringify({
+					email: trimmedEmail,
+					password: password.value, 
+					username: trimmedUsername
+				})
 			})
 
-			let data
-			try {
-				data = await r.json()
-			} catch {
-				throw new Error(`Invalid server response (status ${r.status})`)
-			}
-
-			if (!r.ok) {
-				throw new Error(data.error || "Unknown error")
-			}
 			TokenStore.connect(data)
-			NewUserName.setName(username.value)
+			NewUserName.setName(trimmedUsername)
 			emit('close')
+			
 		} catch (err) {
 			errorMsg.value = err.message
 		}
-	}
-
-	function openTerms() {
-		window.open('/terms.html', '_blank', 'noopener,noreferrer')
-	}
-
-	function openPolicy() {
-		window.open('/policy.html', '_blank', 'noopener,noreferrer')
 	}
 </script>
 

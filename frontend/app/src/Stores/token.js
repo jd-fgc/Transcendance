@@ -8,6 +8,10 @@ export const useTokenStore = defineStore( 'tokenstore', {
 	}),
 	actions: {
 		connect(data) {
+			if (!data || !data.token || !data.refreshtoken) {
+                console.error("Invalid connection data: missing tokens.")
+                return
+            }
 			const avatarStore = userAvatar()
 			localStorage.setItem('token', data.token)
 			this.token = data.token
@@ -25,6 +29,10 @@ export const useTokenStore = defineStore( 'tokenstore', {
 			this.refreshtoken = null
 		},
 		async logout() {
+			if (!this.token) {
+                this.disconnect()
+                return
+            }
 			try {
 				const baseURL = import.meta.env.VITE_API_URL.endsWith('/') ? import.meta.env.VITE_API_URL : `${import.meta.env.VITE_API_URL}/`
 				const url = `${baseURL}api/auth/logout`
@@ -70,6 +78,9 @@ export const useTokenStore = defineStore( 'tokenstore', {
 				return}
 		},
 		async deleteAccount() {
+			if (userID === undefined || userID === null || isNaN(Number(userID))) {
+                throw new Error("Can't find valid user's ID to delete account.")
+            }
 			const userID = await this.extractID()
 			if (!userID) {
 				throw new Error("Can't find users' ID")
