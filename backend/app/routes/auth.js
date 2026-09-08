@@ -83,7 +83,6 @@ export default async function authRoutes(fastify, opts) {
   })
 
 
-  // integration de 2fa
   fastify.post('/login', { schema: loginUserSchema }, async (request, reply) => {
     const { email, password, code2fa} = request.body
 
@@ -147,12 +146,13 @@ export default async function authRoutes(fastify, opts) {
       });
       const userData = await userResponse.json();
 
-      let exist = await prisma.user.findUnique({ where: { email: userData.email } });
+      let exist = await prisma.user.findUnique({ where: { fortyTwoId: userData.id } });
       if (!exist) {
         const fakepwd = await bcrypt.hash("42_oauth" + Date.now(), 10)
       
         exist = await prisma.user.create({
           data: {
+            fortyTwoId: userData.id,
             email: userData.email,
             username: userData.login,
             password: fakepwd

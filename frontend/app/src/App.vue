@@ -6,6 +6,7 @@ import Arcade from './Arcade.vue'
 import Training from './Training.vue'
 import { useTokenStore } from './Stores/token.js'
 import { userPlace } from './Stores/UserPlace.js'
+import { apiFetch } from './api.js'
 
 export default {
     components: { MainMenu, Game, Multiplayer, Arcade, Training },
@@ -26,20 +27,11 @@ export default {
     methods: {
         async fetchLogin42(code) {
             try {
-                const r = await fetch(import.meta.env.VITE_API_URL + "api/auth/login/42", {
+                const data = await apiFetch('/api/auth/login/42', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ code: code })
                 })
-                let data
-                try {
-                    data = await r.json()
-                } catch {
-                    throw new Error(`Invalid server response (status ${r.status})`)
-                }
-                if (!r.ok) {
-                    throw new Error(data.error || "Unknown error")
-                }
+
                 this.TokenStore.connect(data)
                 
             } catch (err) {
