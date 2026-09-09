@@ -563,6 +563,7 @@ function updateGamepadInput() {
             !inCountdown &&
             player.lastLeftPress > player.lastRightPress
         ) {
+            send_message({type: "DASH", opponent: roll, direction: "left"})
             startDash(player, "left", opp)
         }
 
@@ -581,6 +582,7 @@ function updateGamepadInput() {
             !inCountdown &&
             player.lastLeftPress < player.lastRightPress
         ) {
+            send_message({type: "DASH", opponent: roll, direction: "right"})
             startDash(player, "right", opp)
         }
         player.lastRightPress = now
