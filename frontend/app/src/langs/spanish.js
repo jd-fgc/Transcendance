@@ -100,4 +100,4 @@ const spanish = {
 	},
 }
 
-export default english
+export default spanish
