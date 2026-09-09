@@ -21,6 +21,7 @@
 	const isWsConnected = ref(false)
 	const ip = import.meta.env.VITE_IP
 	let ws = null
+	const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://'
 
 	onMounted(async() => {
 		try {
@@ -30,7 +31,7 @@
 			}
 			const token = storeToken.token
 			ws = new WebSocket(
-				`ws://${ip}:3000/api/messages/ws/chat?token=${encodeURIComponent(token)}`
+				`${protocol}${ip}:3000/api/messages/ws/chat?token=${encodeURIComponent(token)}`
 			)
 			ws.onopen = () => {
 				isWsConnected.value = true

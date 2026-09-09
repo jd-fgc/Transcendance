@@ -9,6 +9,7 @@ let token = localStorage.getItem("token")
 let ws = null
 const game = new GameState("joining_queue", "")
 let listening_inputs = false
+const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://'
 game.state = "pending_queue"
 
 let p1 = new Character(0, 0)
@@ -288,7 +289,7 @@ function connectWebSocket() {
     const token = getToken()
 
     ws = new WebSocket(
-        `ws://${ip}:3000/ws/play?token=${encodeURIComponent(token)}`
+        `${protocol}${ip}:3000/ws/play?token=${encodeURIComponent(token)}`
     )
 }
 
