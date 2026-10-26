@@ -118,7 +118,7 @@ or winner).
 |---|---|---|
 | Signup / Login | Email + hashed password authentication | `erifflar, anacharp` |
 | 42 OAuth login | Login via the 42 API (`/login/42`) | `erifflar` |
-| TOTP two-factor authentication (enable/verify) | `erifflar` |
+| TOTP two-factor authentication (enable/verify) | | `erifflar` |
 | JWT session | Access token (15 min) + refresh token (7 days) | `erifflar, anacharp` |
 | Profile & avatar | View/update profile, upload avatar (default provided) | `erifflar, anacharp` |
 | Friends system | Send/accept/decline friend requests, online status | `erifflar, anacharp` |
