@@ -71,10 +71,10 @@ team before being committed.
 
 | Login | Role(s) | Responsibilities |
 |---|---|---|
-| `<login1>` (Jogamber) | Developer — Game | Fighting game engine: local/CPU mode, online mode, matchmaking/WebSocket protocol on the game side. |
-| `<login2>` (Nisalmon) | Developer — Game | Fighting game engine (see above). |
-| `<login3>` (Erifflar) | Tech Lead / Developer — Backend & Infra | Fastify backend, Prisma/PostgreSQL schema, authentication (password + 42 OAuth +), Docker/nginx deployment, HTTPS. |
-| `<login4>` (Anacharp) | Developer — Frontend | Vue SPA hub: profile, friends, settings, chat, Privacy Policy/ToS pages, notifications/i18n. |
+| `<Jogamber>` | Developer — Game | Fighting game engine: local/CPU mode, online mode, matchmaking/WebSocket protocol on the game side. |
+| `<Nisalmon>` | Developer — Game | Fighting game engine (see above). |
+| `<Erifflar>` | Tech Lead / Developer — Backend & Infra | Fastify backend, Prisma/PostgreSQL schema, authentication (password + 42 OAuth +), Docker/nginx deployment, HTTPS. |
+| `<Anacharp>` | Developer — Frontend | Vue SPA hub: profile, friends, settings, chat, Privacy Policy/ToS pages, notifications/i18n. |
 
 ## Project Management
 
